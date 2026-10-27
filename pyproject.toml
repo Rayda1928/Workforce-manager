@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "callverse-workforce-rl"
+version = "0.1.0"
+description = "CallVerse Workforce Manager RL agent: minimal Digital Twin foundation (phase 1)."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.5",
+    "PyYAML>=6.0",
+    "simpy>=4.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+# Phase E reinforcement learning (MaskablePPO). Installed separately: torch is large.
+rl = ["torch>=2.2", "gymnasium>=0.29", "stable-baselines3>=2.3", "sb3-contrib>=2.3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-q"

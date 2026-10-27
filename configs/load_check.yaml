@@ -1,0 +1,189 @@
+# ============================================================================
+# DEVELOPMENT_LOAD_CHECK_ONLY
+# ----------------------------------------------------------------------------
+# NOT a scientific scenario. NOT a test scenario of the research protocol.
+# Its only purpose is to exercise stressed execution paths of the Digital Twin
+# (long human queues, waiting, abandonment, missed deadlines, pending callbacks,
+# unfinished contacts). Never use it to tune or report scientific conclusions.
+# Differences from normal_day.yaml are marked "LOAD_CHECK:"; every other value is the
+# same SYNTHETIC_ASSUMPTION_V1 placeholder as in normal_day.yaml (not calibrated).
+# ============================================================================
+
+seed: 42
+
+scenario:
+  name: load_check
+  purpose: DEVELOPMENT_LOAD_CHECK_ONLY
+  day_type: WEEKDAY
+  start_hour: 8              # simulated t=0 is 08:00
+  arrival_window_minutes: 720  # arrivals 08:00-20:00
+  drain_minutes: 0             # LOAD_CHECK: no drain, the day ends at 20:00
+  # HIDDEN TRUTH: today's contacts/hour for each hour of the arrival window (08h, ..., 19h).
+  # Never read by the forecaster or the policy (see `forecasting.reference_hourly_arrival_rates`).
+  hourly_arrival_rates: [64, 96, 128, 144, 128, 104, 104, 128, 136, 112, 88, 64]  # LOAD_CHECK: 1.6x normal
+
+request_types:
+  FAQ:
+    share: 0.40
+    urgency_probs: {LOW: 0.80, MEDIUM: 0.18, HIGH: 0.02}
+    sensitivity_probs: {LOW: 0.90, MEDIUM: 0.10, HIGH: 0.00}
+    request_value_beta: {a: 1.0, b: 6.0}
+    human_service_minutes: {mean: 4.0, cv: 0.5}
+    ai_service_minutes: {mean: 2.0, cv: 0.5}
+    patience_mean_minutes: 6.0
+    ai_correct_prob: 0.85
+    ai_false_resolution_prob: 0.05
+    callback_allowed_prob: 0.50
+    human_requested_prob: 0.05
+  BOOKING:
+    share: 0.30
+    urgency_probs: {LOW: 0.50, MEDIUM: 0.40, HIGH: 0.10}
+    sensitivity_probs: {LOW: 0.60, MEDIUM: 0.35, HIGH: 0.05}
+    request_value_beta: {a: 4.0, b: 3.0}
+    human_service_minutes: {mean: 9.0, cv: 0.6}
+    ai_service_minutes: {mean: 5.0, cv: 0.6}
+    patience_mean_minutes: 8.0
+    ai_correct_prob: 0.60
+    ai_false_resolution_prob: 0.10
+    callback_allowed_prob: 0.80
+    human_requested_prob: 0.10
+  CHANGE_CANCEL:
+    share: 0.20
+    urgency_probs: {LOW: 0.30, MEDIUM: 0.45, HIGH: 0.25}
+    sensitivity_probs: {LOW: 0.40, MEDIUM: 0.45, HIGH: 0.15}
+    request_value_beta: {a: 3.0, b: 3.0}
+    human_service_minutes: {mean: 10.0, cv: 0.6}
+    ai_service_minutes: {mean: 6.0, cv: 0.6}
+    patience_mean_minutes: 7.0
+    ai_correct_prob: 0.50
+    ai_false_resolution_prob: 0.12
+    callback_allowed_prob: 0.70
+    human_requested_prob: 0.15
+  COMPLAINT_INCIDENT:
+    share: 0.10
+    urgency_probs: {LOW: 0.20, MEDIUM: 0.40, HIGH: 0.40}
+    sensitivity_probs: {LOW: 0.10, MEDIUM: 0.40, HIGH: 0.50}
+    request_value_beta: {a: 3.0, b: 2.0}
+    human_service_minutes: {mean: 14.0, cv: 0.7}
+    ai_service_minutes: {mean: 7.0, cv: 0.6}
+    patience_mean_minutes: 10.0
+    ai_correct_prob: 0.25
+    ai_false_resolution_prob: 0.15
+    callback_allowed_prob: 0.60
+    human_requested_prob: 0.35
+
+# True deadline offset after arrival, uniform in [min, max], by TRUE urgency.
+deadlines:
+  HIGH: {min: 20, max: 150}   # LOAD_CHECK: tighter urgent deadlines
+  MEDIUM: {min: 240, max: 1440}
+  LOW: {min: 1440, max: 4320}
+
+channels:
+  PHONE: {share: 0.50, patience_multiplier: 1.0}
+  CHAT: {share: 0.30, patience_multiplier: 1.5}
+  WHATSAPP: {share: 0.15, patience_multiplier: 3.0}
+  EMAIL: {share: 0.05, patience_multiplier: 20.0}
+
+languages:
+  FR: {share: 0.40, ai_correct_multiplier: 1.00}
+  EN: {share: 0.20, ai_correct_multiplier: 1.00}
+  AR_MSA: {share: 0.10, ai_correct_multiplier: 0.95}
+  AR_DIALECT: {share: 0.30, ai_correct_multiplier: 0.80}
+
+# Customer patience = cumulative online waiting tolerated. The MEAN per request type x channel is
+# patience_mean_minutes x patience_multiplier (unchanged from B1) for every model.
+patience:
+  model: weibull             # B1.5. "exponential" = B1 model, kept for paired comparison only.
+  weibull:                   # SYNTHETIC_ASSUMPTION_V1: floor + scale * Weibull(shape), mean preserved
+    shape: 1.5
+    floor_minutes: 0.5
+  lognormal:                 # alternative, not selected: floor + LogNormal(mean - floor, cv)
+    cv: 0.6
+    floor_minutes: 0.5
+
+humans:
+  n_advisors: 4              # LOAD_CHECK: half the normal staff
+
+ai:
+  available: true
+  max_concurrency: 30        # simultaneous AI sessions; excess requests queue
+
+callback:
+  model: b1_5                # b1 = B1 model kept for paired comparison; b1_5 = current model
+  available: true
+  max_pending: 60            # LOAD_CHECK: smaller callback capacity
+  retry_delay_minutes: 30
+  attempt_minutes: 1.0       # advisor time per callback dial attempt
+  b1:                        # B1 (too reliable, kept only for reproducible before/after comparison)
+    reach_probability: 0.85
+    max_attempts: 3
+  b1_5:                      # SYNTHETIC_ASSUMPTION_V1 (not agency-calibrated)
+    answer_probability: 0.65         # per dial attempt
+    max_attempts: 2
+    max_delay_minutes: 120           # completion window after creation -> WINDOW_EXPIRED
+    dropout_probability_per_hour: 0.05  # constant hazard: P(customer gives up within 60 min pending)
+
+wait:
+  reevaluation_minutes: 2.0  # frozen design decision
+  max_waits: 3               # frozen design decision
+
+mask:
+  urgent_deadline_threshold_minutes: 180   # SYNTHETIC_ASSUMPTION_V1 (3 hours)
+
+false_ai_discovery:
+  min_delay_minutes: 15
+  mean_extra_delay_minutes: 120  # delay = min + Exponential(mean_extra)
+  settle_at_horizon: true        # undiscovered false resolutions are charged at end of day
+
+# Delayed recontact after a DISCOVERED false AI resolution (same root customer problem).
+recontact:
+  enabled: true
+  max_depth: 1                     # frozen design decision: a root problem has at most one recontact
+  probability: 0.70                # P(customer comes back after the false resolution is discovered)
+  min_delay_minutes: 5
+  mean_extra_delay_minutes: 30     # recontact arrives discovery + min + Exponential(mean_extra)
+  patience_multiplier: 0.8         # a customer who was given a wrong answer is less patient
+  human_service_multiplier: 1.2    # fixing a wrong answer takes longer
+  human_requested_prob: 0.5        # many returning customers explicitly ask for a human
+  min_remaining_deadline_minutes: 30  # inherited absolute deadline, floored at arrival + this
+
+# Observable-only forecast: historical reference profile x correction from observed arrivals.
+forecasting:
+  # HISTORICAL reference profile (known before the day). Equal to the normal-day truth by
+  # construction for V1; other days/scenarios must NOT copy their hidden profile here.
+  reference_hourly_arrival_rates: [40, 60, 80, 90, 80, 65, 65, 80, 85, 70, 55, 40]  # historical; unchanged
+  lookback_minutes: 60
+  smoothing_pseudo_count: 10       # shrinks the correction towards 1 when few arrivals were observed
+  min_correction: 0.5
+  max_correction: 2.0
+
+intake_noise:
+  request_type_error_prob: 0.05   # misclassified to a uniformly random other type
+  urgency_error_prob: 0.10        # shifted to an adjacent urgency level
+  sensitivity_error_prob: 0.10    # shifted to an adjacent sensitivity level
+  deadline_log_sigma: 0.20        # predicted offset = true offset * exp(N(0, sigma))
+  ai_score_noise_std: 0.10        # score = clip(true P(correct) + N(0, std), 0, 1)
+
+observation:
+  arrival_rate_window_minutes: 30
+  ai_failure_window_minutes: 60
+  abandonment_window_minutes: 60
+  service_level_window_minutes: 60
+  service_level_threshold_minutes: 3
+  forecast_horizon_minutes: 30
+
+# V1 reward coefficients (frozen design decision). V_i = 1 + request_value_i.
+reward:
+  resolution_multiplier: 2.0        # +2 V_i per correct resolution
+  human_busy_per_minute: 0.08
+  ai_busy_per_minute: 0.01
+  online_waiting_per_minute: 0.05   # per online-waiting contact-minute
+  callback_pending_per_minute: 0.02 # per pending-callback contact-minute
+  abandonment_multiplier: 3.0       # -3 V_i
+  missed_deadline_multiplier: 4.0   # -4 V_i
+  false_ai_extra_penalty: 4.0       # false AI detected: -(2 V_i + 4)
+  callback_failure_penalty: 1.0     # -1
+  unfinished_multiplier: 2.0        # -2 V_i at end of day
+
+smdp:
+  gamma_per_minute: 0.995

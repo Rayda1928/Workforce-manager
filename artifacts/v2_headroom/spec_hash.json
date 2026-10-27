@@ -1,0 +1,7 @@
+{
+ "file": "docs/v2_headroom_spec.md",
+ "sha256": "da5c1f18647f08c201988c10d31220abe9d46b8a1c7188e72cd2979c97b31117",
+ "revision": "Stage 1 final: K=32, K=64 verdict-stability rule, A1 f_ref procedure, exact restoration semantics, historical E.1 test amendment",
+ "previous_sha256": "95dff6139e3704b85305ed2c29b54ec6f9e3fc5ff4e19b95b75985f130ca0b19",
+ "status": "FROZEN WITH THE EXECUTABLE PROTOCOL (see protocol_freeze.json); not a result; DEV run requires separate explicit authorization"
+}

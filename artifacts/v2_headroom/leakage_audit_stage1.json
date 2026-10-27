@@ -1,0 +1,21 @@
+{
+ "checks": {
+  "identical_hidden_source_swap": true,
+  "identical_after_hidden_mutation": true,
+  "zero_live_future_arrival_overlap": true,
+  "live_rng_untouched": true,
+  "seeds_ge_2_40": true,
+  "no_forbidden_attributes": true,
+  "planner_input_snapshot_only": true
+ },
+ "passed": true,
+ "label": "LEAKAGE TEST PASSED",
+ "forbidden_found": [],
+ "days": [
+  "DaySpec(family='NORMAL', cell=Cell(handoff=0.0, multiplier=1.0, hangup=0.0), seed=1681)",
+  "DaySpec(family='AI_DEGRADATION', cell=Cell(handoff=4.0, multiplier=0.4, hangup=0.05), seed=1724)"
+ ],
+ "n_returns": 9,
+ "note": "re-run after the restoration rewrite; already-opened E.1 dev days 1681 (NORMAL h0) and 1724 (AI_DEGRADATION h4); f_ref=0.30 is a test value (the real f_ref is computed by rule A1 in the authorised DEV stage)",
+ "run_at_utc": "2026-10-27T17:51:12.463230+00:00"
+}

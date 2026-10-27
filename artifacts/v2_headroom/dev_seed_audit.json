@@ -1,0 +1,74 @@
+{
+ "artifact_seed_collisions": {},
+ "audited_at_utc": "2026-10-27T15:44:09.581821+00:00",
+ "code_literal_hits": {
+  "src\\callverse_workforce\\headroom\\stats.py": [
+   [
+    4000,
+    107
+   ]
+  ]
+ },
+ "code_literal_review": {
+  "src/callverse_workforce/headroom/stats.py:107": "cluster_bootstrap_mean(b=4000): bootstrap resample count, not a seed"
+ },
+ "mapping": "seed 4000+i -> FAMILIES[i // 10], MIXTURE_CELLS[(i % 10) % 4]",
+ "n": 80,
+ "n_collisions": 0,
+ "positive_control": {
+  "hits": {
+   "1681": 11,
+   "2005": 11,
+   "3080": 202
+  },
+  "known_used_seeds": {
+   "1681": "E.1 dev",
+   "2005": "V1.1 final test",
+   "3080": "Phase F DEV"
+  },
+  "scanner_found_all": true
+ },
+ "proposed_v2_headroom_dev_range": [
+  4000,
+  4079
+ ],
+ "registry_collisions": {},
+ "scope": {
+  "artifact_bytes_scanned": 420402593,
+  "artifact_files_scanned": 493,
+  "artifact_rule": "every integer under a JSON key containing 'seed' in artifacts/**/*.json|jsonl|gz|txt|csv",
+  "not_covered": [
+   "simulations run outside this repository",
+   "deleted artifacts",
+   "what-if seeds (>= 2**40, disjoint by construction)"
+  ],
+  "registry_and_logged_sources": {
+   "b2_load_check_eval": 20,
+   "b2_normal_eval": 20,
+   "b2_validation": 10,
+   "calibration": 10,
+   "final_test_reserved_registry": 1000,
+   "headroom_extension": 10,
+   "headroom_primary": 10,
+   "logged_training_days": 24537,
+   "phase_d_audit": 10,
+   "phase_d_extension": 10,
+   "phase_d_headroom": 10,
+   "phase_d_validation": 10,
+   "phase_e_audit_days": 10,
+   "phase_f_dev_3000_3159": 160,
+   "phase_f_test_reserved_3500_3769": 270,
+   "ppo_dev_eval": 80,
+   "ppo_e1_dev_eval": 80,
+   "ppo_init_seeds": 15,
+   "ppo_validation": 80,
+   "regenerated_sampler_streams": 89998,
+   "targeted_initial_headroom_days": 74,
+   "v1_1_final_test_2000_2239": 240,
+   "v2_final_test_reserved_2240_2999": 760
+  },
+  "static_code_scan": "integer literals in src/, tests/, scripts/ (AST)"
+ },
+ "simulations_run": 0,
+ "verdict": "PROPOSED V2 HEADROOM DEV RANGE 4000-4079: 0 COLLISIONS (within the stated scope)"
+}

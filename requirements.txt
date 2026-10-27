@@ -1,0 +1,5 @@
+numpy>=1.26
+pydantic>=2.5
+PyYAML>=6.0
+simpy>=4.1
+pytest>=7.4

@@ -1,0 +1,203 @@
+{
+ "source": {
+  "config": "configs/normal_day.yaml",
+  "config_sha256": "315cea0035d0ac2dbfaf19e6d19916ba4de6b6bfef9681830b1926d869edb933",
+  "patience_section": "configs/normal_day.yaml patience: model weibull, weibull.shape 1.5, weibull.floor_minutes 0.5",
+  "implementation": [
+   "src/callverse_workforce/twin/patience.py PatienceDistribution.from_config / sample / cdf / quantile",
+   "src/callverse_workforce/twin/generator.py ContactGenerator._make_contact (patience mean, independent type/channel draws)",
+   "src/callverse_workforce/phase_e/scenarios.py family_overrides('NORMAL') == {}"
+  ]
+ },
+ "parameterization": "X = f + s * W, W ~ standard Weibull(shape k) (numpy Generator.weibull(k): CDF 1 - exp(-w^k)); s = (m - f) / Gamma(1 + 1/k) so E[X] = m; CDF F(x) = 1 - exp(-((x - f)/s)^k) for x > f, 0 otherwise",
+ "class_definition": "request type x channel; m = request_types[type].patience_mean_minutes x channels[channel].patience_multiplier",
+ "weights": "w = share(type) x share(channel) (independent categorical draws), normalized",
+ "scope": "exogenous (depth-0) arrivals of the frozen NORMAL scenario; recontacts (patience x 0.8) are policy-dependent and not part of the configured exogenous mix; frustration multiplier NOT applied (base patience)",
+ "numerical_method": "bisection on F_mix(t) = sum_c w_c F_c(t) over [0.5, max_c Q_c(0.999999)], stop when interval < 1e-12 min (51 iterations); F_mix monotone non-decreasing, so t = inf{t: F_mix(t) >= 0.5}",
+ "classes": [
+  {
+   "request_type": "FAQ",
+   "channel": "PHONE",
+   "weight": 0.2,
+   "mean_minutes": 6.0,
+   "shape_k": 1.5,
+   "scale_s": 6.092526920878599,
+   "floor_f": 0.5,
+   "median_closed_form": 5.271787526223875,
+   "median_via_quantile": 5.271787526223875
+  },
+  {
+   "request_type": "FAQ",
+   "channel": "CHAT",
+   "weight": 0.12,
+   "mean_minutes": 9.0,
+   "shape_k": 1.5,
+   "scale_s": 9.415723423176015,
+   "floor_f": 0.5,
+   "median_closed_form": 7.874580722345987,
+   "median_via_quantile": 7.874580722345987
+  },
+  {
+   "request_type": "FAQ",
+   "channel": "WHATSAPP",
+   "weight": 0.06,
+   "mean_minutes": 18.0,
+   "shape_k": 1.5,
+   "scale_s": 19.385312930068267,
+   "floor_f": 0.5,
+   "median_closed_form": 15.682960310712328,
+   "median_via_quantile": 15.682960310712328
+  },
+  {
+   "request_type": "FAQ",
+   "channel": "EMAIL",
+   "weight": 0.020000000000000004,
+   "mean_minutes": 120.0,
+   "shape_k": 1.5,
+   "scale_s": 132.37399400818046,
+   "floor_f": 0.5,
+   "median_closed_form": 104.17792897886419,
+   "median_via_quantile": 104.17792897886419
+  },
+  {
+   "request_type": "BOOKING",
+   "channel": "PHONE",
+   "weight": 0.15,
+   "mean_minutes": 8.0,
+   "shape_k": 1.5,
+   "scale_s": 8.307991255743543,
+   "floor_f": 0.5,
+   "median_closed_form": 7.006982990305284,
+   "median_via_quantile": 7.006982990305284
+  },
+  {
+   "request_type": "BOOKING",
+   "channel": "CHAT",
+   "weight": 0.09,
+   "mean_minutes": 12.0,
+   "shape_k": 1.5,
+   "scale_s": 12.738919925473432,
+   "floor_f": 0.5,
+   "median_closed_form": 10.477373918468102,
+   "median_via_quantile": 10.477373918468102
+  },
+  {
+   "request_type": "BOOKING",
+   "channel": "WHATSAPP",
+   "weight": 0.045,
+   "mean_minutes": 24.0,
+   "shape_k": 1.5,
+   "scale_s": 26.0317059346631,
+   "floor_f": 0.5,
+   "median_closed_form": 20.888546702956553,
+   "median_via_quantile": 20.888546702956553
+  },
+  {
+   "request_type": "BOOKING",
+   "channel": "EMAIL",
+   "weight": 0.015,
+   "mean_minutes": 160.0,
+   "shape_k": 1.5,
+   "scale_s": 176.68328070547935,
+   "floor_f": 0.5,
+   "median_closed_form": 138.88183826049237,
+   "median_via_quantile": 138.88183826049237
+  },
+  {
+   "request_type": "CHANGE_CANCEL",
+   "channel": "PHONE",
+   "weight": 0.1,
+   "mean_minutes": 7.0,
+   "shape_k": 1.5,
+   "scale_s": 7.20025908831107,
+   "floor_f": 0.5,
+   "median_closed_form": 6.1393852582645785,
+   "median_via_quantile": 6.1393852582645785
+  },
+  {
+   "request_type": "CHANGE_CANCEL",
+   "channel": "CHAT",
+   "weight": 0.06,
+   "mean_minutes": 10.5,
+   "shape_k": 1.5,
+   "scale_s": 11.077321674324724,
+   "floor_f": 0.5,
+   "median_closed_form": 9.175977320407045,
+   "median_via_quantile": 9.175977320407045
+  },
+  {
+   "request_type": "CHANGE_CANCEL",
+   "channel": "WHATSAPP",
+   "weight": 0.03,
+   "mean_minutes": 21.0,
+   "shape_k": 1.5,
+   "scale_s": 22.708509432365684,
+   "floor_f": 0.5,
+   "median_closed_form": 18.285753506834443,
+   "median_via_quantile": 18.285753506834443
+  },
+  {
+   "request_type": "CHANGE_CANCEL",
+   "channel": "EMAIL",
+   "weight": 0.010000000000000002,
+   "mean_minutes": 140.0,
+   "shape_k": 1.5,
+   "scale_s": 154.5286373568299,
+   "floor_f": 0.5,
+   "median_closed_form": 121.52988361967827,
+   "median_via_quantile": 121.52988361967827
+  },
+  {
+   "request_type": "COMPLAINT_INCIDENT",
+   "channel": "PHONE",
+   "weight": 0.05,
+   "mean_minutes": 10.0,
+   "shape_k": 1.5,
+   "scale_s": 10.523455590608489,
+   "floor_f": 0.5,
+   "median_closed_form": 8.742178454386693,
+   "median_via_quantile": 8.742178454386693
+  },
+  {
+   "request_type": "COMPLAINT_INCIDENT",
+   "channel": "CHAT",
+   "weight": 0.03,
+   "mean_minutes": 15.0,
+   "shape_k": 1.5,
+   "scale_s": 16.06211642777085,
+   "floor_f": 0.5,
+   "median_closed_form": 13.080167114590214,
+   "median_via_quantile": 13.080167114590214
+  },
+  {
+   "request_type": "COMPLAINT_INCIDENT",
+   "channel": "WHATSAPP",
+   "weight": 0.015,
+   "mean_minutes": 30.0,
+   "shape_k": 1.5,
+   "scale_s": 32.678098939257936,
+   "floor_f": 0.5,
+   "median_closed_form": 26.09413309520078,
+   "median_via_quantile": 26.09413309520078
+  },
+  {
+   "request_type": "COMPLAINT_INCIDENT",
+   "channel": "EMAIL",
+   "weight": 0.005000000000000001,
+   "mean_minutes": 200.0,
+   "shape_k": 1.5,
+   "scale_s": 220.99256740277826,
+   "floor_f": 0.5,
+   "median_closed_form": 173.58574754212054,
+   "median_via_quantile": 173.58574754212054
+  }
+ ],
+ "mixture_median_minutes": 8.38737371807968,
+ "F_mix_at_median": 0.5000000000000241,
+ "unweighted_mean_of_class_medians_NOT_USED": 42.930951582615705,
+ "primary_aging_threshold_minutes": 8.38737371807968,
+ "sensitivity_aging_threshold_minutes": 3.0,
+ "computed_at_utc": "2026-10-27T16:36:52.388330+00:00",
+ "simulations_run": 0,
+ "samples_drawn": 0
+}
