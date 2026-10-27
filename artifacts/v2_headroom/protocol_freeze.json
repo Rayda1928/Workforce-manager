@@ -1,10 +1,16 @@
 {
- "status": "V2 PROTOCOL FROZEN \u2014 READY FOR EXPLICIT DEV AUTHORIZATION",
- "authorizes": "ONLY a later DEV headroom experiment on 4000-4079, after the user's explicit approval (artifacts/v2_headroom/dev_authorization.json). It does NOT authorize running it now, PPO V2 training, or any protected TEST range.",
- "frozen_at_utc": "2026-10-27T17:59:33.137320+00:00",
+ "status": "V2 AMENDMENT APPLIED AND RE-FROZEN — AWAITING EXPLICIT DEV AUTHORIZATION",
+ "authorizes": "NOTHING by itself. Each DEV stage (calibrate, collect, branches, analyze) requires a separate explicit user authorization recorded in artifacts/v2_headroom/dev_authorization.json naming this code commit, this spec hash and the stage. No PPO V2 training. No protected TEST range.",
+ "supersedes": {
+  "record": "artifacts/v2_headroom/protocol_freeze_superseded_f37bbe39.json",
+  "code_commit": "f37bbe39fb047515cdd8692421e67502fe3a5cd3",
+  "freeze_commit": "a18bbac960ea6c3e17c9c5b8d77c6f03b98a06be",
+  "reason": "calibration/evaluation overlap: f_ref was derived from NORMAL days 4000-4009 that were also evaluation days"
+ },
+ "frozen_at_utc": "2026-10-27T18:44:10.934052+00:00",
+ "code_commit": "bec8294503f7fb649a495c8e0ad193a14e3ef3a9",
  "spec_file": "docs/v2_headroom_spec.md",
- "spec_sha256": "da5c1f18647f08c201988c10d31220abe9d46b8a1c7188e72cd2979c97b31117",
- "git_commit": "f37bbe39fb047515cdd8692421e67502fe3a5cd3",
+ "spec_sha256": "5bcfbf686bc878ad21d1d123237bf0a2f066326468fd1270d5cb03165d3d76b2",
  "frozen_paths": [
   "src",
   "tests",
@@ -12,57 +18,107 @@
   "configs",
   "docs"
  ],
- "verification_rule": "scripts/run_v2_headroom.py verify_freeze(): spec SHA-256 must match and `git diff --quiet <git_commit> -- src tests scripts configs docs` must be clean",
+ "seed_sets": {
+  "evaluation": {
+   "seeds": [
+    4000,
+    4079
+   ],
+   "mapping": "FAMILIES[i // 10], MIXTURE_CELLS[(i % 10) % 4]; 8 x 10; cells per family h0 x3, h1 x3, h2 x2, h4 x2"
+  },
+  "calibration": {
+   "seeds": [
+    4080,
+    4089
+   ],
+   "mapping": "10 NORMAL days, MIXTURE_CELLS[(i % 10) % 4] -> h0 x3, h1 x3, h2 x2, h4 x2",
+   "use": "f_ref only"
+  },
+  "disjoint": true,
+  "protected_closed": [
+   [
+    2240,
+    2999
+   ],
+   [
+    3500,
+    3769
+   ]
+  ]
+ },
  "protocol_constants": {
   "K_primary": 32,
   "K_stability": 64,
   "stability_subsample": 0.25,
   "stability_seed": 20261027,
-  "stability_rule": "same 25% subsample per primary comparison; any H1/H2/H3 verdict difference K32 vs K64 -> UNSTABLE, no PPO V2",
+  "stability_rule": "same frozen 25% subsample of COLLECTED state ids (dev/k64_state_ids.json), per primary comparison; any H1/H2/H3 verdict difference K32 vs K64, or an unverifiable subset -> UNSTABLE, no PPO V2",
   "states_per_day": 20,
   "state_sample_seed": 20261028,
-  "dev_seeds": [
-   4000,
-   4079
-  ],
+  "eligible_states": "live-B1 POST_AI_FAILURE decisions with wait_count == 0; <= 20 -> all; else 20 uniform without replacement",
   "A_age_primary": 8.387374,
   "A_age_sensitivity": 3.0,
   "gamma_per_minute": 0.995,
   "horizon_minutes": 780,
-  "H1_threshold": 0.1,
-  "H1_weak": 0.05,
-  "H2_threshold": 0.5,
-  "H3": "day-clustered 95% CI lower > 0"
+  "H1": ">= 10% of states with a held-out clearly better action (clearly_positive, two-sided 95% paired t, df = K/2 - 1)",
+  "H2": "mean cross-fitted advantage > +0.5",
+  "H3": "day-clustered 95% CI lower bound > 0",
+  "comparisons": [
+   "B1 (HUMAN_NORMAL)",
+   "B2 (B2-CTX-v1)"
+  ],
+  "gate": "MEANINGFUL vs B1 AND vs B2, STABLE, aging guarantee; UNSTABLE takes precedence; meaningful vs B1 only -> B2 already captures the value"
  },
  "f_ref": {
-  "status": "NOT COMPUTED IN STAGE 1",
-  "procedure": "spec \u00a77.0a A1: Rule/B1 routing; NORMAL DEV days 4000-4009; first decision at/after each 15-min boundary; window [t-30, t]; n = AI_APPARENT_RESOLUTION + AI_VISIBLE_FAILURE; numerator = AI_VISIBLE_FAILURE + FALSE_AI_DISCOVERED; windows with n < 10 (incl. 0) excluded; median of retained window rates pooled; single value for all comparisons",
-  "artifact_when_computed": "artifacts/v2_headroom/dev/f_ref.json (written before any branch)"
+  "status": "NOT COMPUTED",
+  "procedure": "A1 (spec §7.0a): RulePolicy / B1 routing; calibration seeds 4080-4089 only; first decision at/after each 15-min boundary; window [t-30, t]; n = AI_APPARENT_RESOLUTION + AI_VISIBLE_FAILURE; numerator = AI_VISIBLE_FAILURE + FALSE_AI_DISCOVERED; n < 10 (incl. 0) excluded; median of retained rates; fail closed if none or >= 1; single value for every comparison",
+  "used_by": "hypothetical-world AI multiplier only (agent.whatif.ai_multiplier); not a B2 threshold, not a decision-state feature",
+  "artifacts_when_computed": [
+   "artifacts/v2_headroom/dev/f_ref.json",
+   "artifacts/v2_headroom/dev/calibration_traces.json",
+   "artifacts/v2_headroom/dev/calibration_freeze.json"
+  ]
+ },
+ "artifact_integrity_design": "calibrate -> calibration_freeze.json (commit) -> collect verifies it, writes states.pkl + k64_state_ids.json + pre_branch_freeze.json (commit) -> branches verifies both and loads the frozen states / K=64 list / f_ref, writes branches_manifest.json (commit) -> analyze verifies all; hashes held in separate records; source integrity: git diff (working tree and --cached) against code_commit plus untracked check on src tests scripts configs docs only",
+ "L6": "State-distribution limitation: The headroom results apply to POST_AI_FAILURE states generated by the live B1 policy. Results must not be presented as an exhaustive measure of B2 on its own state distribution.",
+ "seed_audit": {
+  "artifact": "artifacts/v2_headroom/dev_seed_audit_amended.json",
+  "verdict": "0 COLLISIONS (evaluation 4000-4079 and calibration 4080-4089)",
+  "n_collisions": 0,
+  "unexpected_literals": {},
+  "positive_control_detected": true,
+  "simulations_run": 0
+ },
+ "leakage_gate": {
+  "artifact": "artifacts/v2_headroom/leakage_audit_stage1b.json",
+  "result": "LEAKAGE TEST PASSED (7/7)"
  },
  "verification": {
   "full_suite": {
    "command": "CALLVERSE_PACKAGING_TEST=1 .venv/Scripts/python.exe -m pytest -p no:cacheprovider -o addopts=\"\" -q",
-   "result": "410 passed, 0 failed"
+   "result": "431 passed, 0 failed"
   },
-  "v2_spec_tests": {
-   "command": ".venv/Scripts/python.exe -m pytest tests/integration/test_v2_headroom.py -p no:cacheprovider -o addopts=\"\" -q",
-   "result": "67 passed (tests 1-48 incl. test 26 x 8 days, restoration 49-53 x 2 fixtures, 53b, K-consistency)"
+  "v2_tests": {
+   "command": ".venv/Scripts/python.exe -m pytest tests/integration/test_v2_amendment.py tests/integration/test_v2_headroom.py tests/integration/test_v2_isolation.py -p no:cacheprovider -o addopts=\"\" -q",
+   "result": "91 passed (21 amendment, 67 spec, 3 isolation)"
   },
-  "isolation_and_amended_e1": {
-   "command": "pytest tests/integration/test_v2_isolation.py tests/integration/test_phase_e1.py::test_masks_observation_and_actions_unchanged",
-   "result": "4 passed"
-  },
-  "leakage_gate": {
-   "artifact": "artifacts/v2_headroom/leakage_audit_stage1.json",
-   "result": "LEAKAGE TEST PASSED (7/7)"
-  },
-  "v1_1_regression": "test 25 (V1.1 Rule and e1_s500 rewards reproduced on opened E.1 days), test 26 (V2+B1 bit-identical to V1.1 Rule on 8 opened E.1 days, all families and cells), test 27 (frozen V1.1/E/E.1/targeted/final-test trees and twin/reward/encoding/routing/domain sources unchanged; e1_s500 hash unchanged)"
+  "regressions": {
+   "command": "pytest test_phase_e1.py::test_masks_observation_and_actions_unchanged, test_v2_isolation.py, test_v2_headroom.py::test_25/test_26 (8 days)/test_27",
+   "result": "14 passed"
+  }
  },
  "historical_test_amendment": {
   "file": "tests/integration/test_phase_e1.py",
   "sha256_before": "437d1f113e6f176114e0c8558bf6edd6051954f7b5688169dabc728f58676bcc",
   "sha256_after": "4367dec0ff1c86ae959968c30d669f48acbcc28e89496f60823313647cdfa0e2",
+  "agrees_with_spec": true,
   "change": "string scan excludes exactly src/callverse_workforce/v2_postfail/; runtime assertions unchanged"
  },
- "seeds_used_in_stage_1": "only already-opened E.1 development days (1681-1760) and synthetic fixtures; no V2 DEV seed, no 2240-2999, no 3500-3769"
+ "dev_executed": {
+  "calibrate": false,
+  "collect": false,
+  "branches": false,
+  "analyze": false
+ },
+ "ppo_v2_trained": false,
+ "protected_test_seeds_used": false
 }

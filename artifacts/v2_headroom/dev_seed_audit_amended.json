@@ -1,0 +1,133 @@
+{
+ "artifact_bytes_scanned": 420402593,
+ "artifact_files_scanned": 493,
+ "artifact_scope_note": "all artifacts/**/*.json|jsonl|gz|txt|csv except artifacts/v2_headroom/ (protocol records)",
+ "artifact_seed_collisions": {},
+ "audited_at_utc": "2026-10-27T18:44:10.503317+00:00",
+ "candidate_sets": {
+  "calibration": [
+   4080,
+   4089
+  ],
+  "evaluation": [
+   4000,
+   4079
+  ]
+ },
+ "classified_as_declarations": {
+  "scripts/run_v2_headroom.py": {
+   "reason": "this audit's own declaration table (SEED_DECLARATIONS lists the values classified here)",
+   "values": [
+    4000,
+    4001,
+    4002,
+    4003,
+    4080,
+    4090
+   ]
+  },
+  "src/callverse_workforce/headroom/stats.py": {
+   "reason": "cluster_bootstrap_mean(b=4000): bootstrap resample count, not a seed",
+   "values": [
+    4000
+   ]
+  },
+  "src/callverse_workforce/seeds.py": {
+   "reason": "declaration of V2_HEADROOM_EVAL_SEEDS / V2_HEADROOM_CAL_SEEDS ranges",
+   "values": [
+    4000,
+    4080,
+    4090
+   ]
+  },
+  "tests/integration/test_v2_amendment.py": {
+   "reason": "assertions on the registered ranges; sample_indices(4003, 57) is a pure numpy draw (no simulation)",
+   "values": [
+    4000,
+    4003,
+    4080,
+    4090
+   ]
+  },
+  "tests/integration/test_v2_headroom.py": {
+   "reason": "range assertion; synthetic collision fixture of test 43 (collision_audit({4001, 4002}, ...), no simulation)",
+   "values": [
+    4000,
+    4001,
+    4002
+   ]
+  }
+ },
+ "code_literals_in_range": {
+  "scripts/run_v2_headroom.py": [
+   4000,
+   4001,
+   4002,
+   4003,
+   4080,
+   4090
+  ],
+  "src/callverse_workforce/headroom/stats.py": [
+   4000
+  ],
+  "src/callverse_workforce/seeds.py": [
+   4000,
+   4080,
+   4090
+  ],
+  "tests/integration/test_v2_amendment.py": [
+   4000,
+   4003,
+   4080,
+   4090
+  ],
+  "tests/integration/test_v2_headroom.py": [
+   4000,
+   4001,
+   4002
+  ]
+ },
+ "eval_cal_overlap": [],
+ "n_collisions": 0,
+ "positive_control": {
+  "all_detected": true,
+  "expected_used_seeds": {
+   "1681": "E.1 dev",
+   "2005": "V1.1 final test",
+   "3080": "Phase F DEV"
+  },
+  "hits": {
+   "1681": 11,
+   "2005": 11,
+   "3080": 202
+  }
+ },
+ "protected_test_data_opened": false,
+ "registry_and_logged_sources": {
+  "b2_load_check_eval": 20,
+  "b2_normal_eval": 20,
+  "b2_validation": 10,
+  "calibration": 10,
+  "headroom_extension": 10,
+  "headroom_primary": 10,
+  "logged_training_days": 24537,
+  "phase_d_audit": 10,
+  "phase_d_extension": 10,
+  "phase_d_headroom": 10,
+  "phase_d_validation": 10,
+  "phase_e_audit_days": 10,
+  "phase_f_dev": 160,
+  "ppo_dev_eval": 80,
+  "ppo_e1_dev_eval": 80,
+  "ppo_init_seeds": 15,
+  "ppo_validation": 80,
+  "protected": 1030,
+  "regenerated_sampler_streams": 89998,
+  "targeted_initial_headroom_days": 74,
+  "v1_1_final_test": 240
+ },
+ "registry_collisions": {},
+ "simulations_run": 0,
+ "unexpected_literals": {},
+ "verdict": "0 COLLISIONS (evaluation 4000-4079 and calibration 4080-4089)"
+}
