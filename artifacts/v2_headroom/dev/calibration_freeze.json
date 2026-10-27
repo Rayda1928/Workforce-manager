@@ -1,0 +1,121 @@
+{
+ "artifacts": {
+  "artifacts/v2_headroom/dev/calibration_traces.json": "b053413ee225342103731b89bfd4b99ab5f58590969ea44a31433825180107f8",
+  "artifacts/v2_headroom/dev/f_ref.json": "cfa287a85b5760dcb56ed9c0f75702a2b882dc8367f1101d33fad98fed1450ab"
+ },
+ "calibration_seeds": [
+  4080,
+  4081,
+  4082,
+  4083,
+  4084,
+  4085,
+  4086,
+  4087,
+  4088,
+  4089
+ ],
+ "code_commit": "bec8294503f7fb649a495c8e0ad193a14e3ef3a9",
+ "f_ref": 0.2777777777777778,
+ "frozen_at_utc": "2026-10-27T20:48:12.199886+00:00",
+ "mapping": [
+  {
+   "cell": "h0_m1_p0",
+   "family": "NORMAL",
+   "seed": 4080
+  },
+  {
+   "cell": "h1_m0.8_p0",
+   "family": "NORMAL",
+   "seed": 4081
+  },
+  {
+   "cell": "h2_m0.6_p0.05",
+   "family": "NORMAL",
+   "seed": 4082
+  },
+  {
+   "cell": "h4_m0.4_p0.05",
+   "family": "NORMAL",
+   "seed": 4083
+  },
+  {
+   "cell": "h0_m1_p0",
+   "family": "NORMAL",
+   "seed": 4084
+  },
+  {
+   "cell": "h1_m0.8_p0",
+   "family": "NORMAL",
+   "seed": 4085
+  },
+  {
+   "cell": "h2_m0.6_p0.05",
+   "family": "NORMAL",
+   "seed": 4086
+  },
+  {
+   "cell": "h4_m0.4_p0.05",
+   "family": "NORMAL",
+   "seed": 4087
+  },
+  {
+   "cell": "h0_m1_p0",
+   "family": "NORMAL",
+   "seed": 4088
+  },
+  {
+   "cell": "h1_m0.8_p0",
+   "family": "NORMAL",
+   "seed": 4089
+  }
+ ],
+ "n_eligible_windows": 456,
+ "n_excluded_windows": 35,
+ "n_windows": 491,
+ "next_step": "commit dev/calibration_freeze.json, dev/f_ref.json, dev/calibration_traces.json before 'collect'",
+ "procedure": "A1 (spec \u00a77.0a): INITIAL RulePolicy, POST B1; calibration seeds 4080-4089 only; first decision at or after each 15-min boundary; window [t-30, t]; n = AI_APPARENT_RESOLUTION + AI_VISIBLE_FAILURE; numerator = AI_VISIBLE_FAILURE + FALSE_AI_DISCOVERED; windows with n < 10 (incl. 0) excluded; median of retained rates; fail closed if none",
+ "provenance": {
+  "4080": {
+   "eligible": 45,
+   "windows": 49
+  },
+  "4081": {
+   "eligible": 45,
+   "windows": 49
+  },
+  "4082": {
+   "eligible": 47,
+   "windows": 49
+  },
+  "4083": {
+   "eligible": 42,
+   "windows": 49
+  },
+  "4084": {
+   "eligible": 46,
+   "windows": 50
+  },
+  "4085": {
+   "eligible": 46,
+   "windows": 49
+  },
+  "4086": {
+   "eligible": 47,
+   "windows": 49
+  },
+  "4087": {
+   "eligible": 46,
+   "windows": 49
+  },
+  "4088": {
+   "eligible": 46,
+   "windows": 50
+  },
+  "4089": {
+   "eligible": 46,
+   "windows": 48
+  }
+ },
+ "spec_sha256": "5bcfbf686bc878ad21d1d123237bf0a2f066326468fd1270d5cb03165d3d76b2"
+}

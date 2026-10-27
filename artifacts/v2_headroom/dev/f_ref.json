@@ -1,0 +1,12 @@
+{
+ "f_ref": 0.2777777777777778,
+ "procedure": "A1 (spec \u00a77.0a): INITIAL RulePolicy, POST B1; calibration seeds 4080-4089 only; first decision at or after each 15-min boundary; window [t-30, t]; n = AI_APPARENT_RESOLUTION + AI_VISIBLE_FAILURE; numerator = AI_VISIBLE_FAILURE + FALSE_AI_DISCOVERED; windows with n < 10 (incl. 0) excluded; median of retained rates; fail closed if none",
+ "single_value_for": [
+  "primary_B1",
+  "primary_B2",
+  "robustness_B1",
+  "robustness_B2",
+  "all sensitivities"
+ ],
+ "used_by": "hypothetical-world AI multiplier only (agent.whatif.ai_multiplier); not a B2 threshold, not a decision-state feature"
+}
