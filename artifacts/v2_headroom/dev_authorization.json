@@ -1,0 +1,31 @@
+{
+ "protocol_code_commit": "bec8294503f7fb649a495c8e0ad193a14e3ef3a9",
+ "freeze_commit": "ca131dfd4a393bf94907da24a0721f52f3d7d6fa",
+ "spec_sha256": "5bcfbf686bc878ad21d1d123237bf0a2f066326468fd1270d5cb03165d3d76b2",
+ "date": "2026-10-27",
+ "authorized_by": "user (explicit Stage 2 DEV authorization message)",
+ "stages": [
+  "calibrate",
+  "collect",
+  "branches",
+  "analyze"
+ ],
+ "stage_seed_sets": {
+  "calibrate": [
+   4080,
+   4089
+  ],
+  "collect": [
+   4000,
+   4079
+  ],
+  "branches": "frozen states of 4000-4079 only",
+  "analyze": "frozen branch outputs only"
+ },
+ "run_order": "calibrate -> commit -> collect -> commit -> branches (primary B1/B2 K=32 + K=64 subsample first) -> commit manifest -> analyze (report 1); then AIFirst robustness (report 2)",
+ "prohibited": [
+  "PPO V2 training",
+  "protected seeds 2240-2999 and 3500-3769",
+  "any code/spec/threshold/K/seed change"
+ ]
+}
