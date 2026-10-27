@@ -46,6 +46,12 @@ PHASE_F_DEV_SEEDS: tuple[int, ...] = tuple(range(3000, 3160))  # 8 families x 20
 PHASE_F_TEST_SEEDS: tuple[int, ...] = tuple(range(3500, 3770))  # 8 x 30 + 30 extra AI_DEGRADATION (3740-3769)
 
 
+# V2 post-AI-failure headroom (docs/v2_headroom_spec.md): disjoint evaluation and calibration sets
+V2_HEADROOM_EVAL_SEEDS: tuple[int, ...] = tuple(range(4000, 4080))  # 8 families x 10 (evaluation states only)
+V2_HEADROOM_CAL_SEEDS: tuple[int, ...] = tuple(range(4080, 4090))  # 10 NORMAL days (f_ref calibration only)
+assert not set(V2_HEADROOM_EVAL_SEEDS) & set(V2_HEADROOM_CAL_SEEDS)
+
+
 def assert_v2_reserved_untouched(seeds) -> None:
     bad = sorted(set(seeds) & set(V2_RESERVED_SEEDS))
     if bad:

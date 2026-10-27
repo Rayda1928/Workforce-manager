@@ -1,34 +1,46 @@
-"""V2 headroom experiment runner (docs/v2_headroom_spec.md). EXECUTION IS GUARDED.
+"""V2 headroom experiment runner (docs/v2_headroom_spec.md). EXECUTION IS GUARDED (v2_postfail/pipeline.py).
 
-Every experimental stage refuses to run unless
-  * artifacts/v2_headroom/protocol_freeze.json exists and the current spec / code match the frozen hashes, and
-  * artifacts/v2_headroom/dev_authorization.json exists (created only after the user's explicit DEV approval).
-Stages (strict order): audit -> collect (B1 live states + A1 f_ref) -> branches -> analyze.
+Stages (strict order, each requires artifacts/v2_headroom/dev_authorization.json naming the frozen code commit, the
+spec hash and the stage; none exists unless the user explicitly authorises DEV):
+    calibrate  f_ref from calibration seeds 4080-4089 only        -> dev/calibration_freeze.json (commit it)
+    collect    evaluation states from seeds 4000-4079 (2-pass)    -> dev/pre_branch_freeze.json (commit it)
+    branches   K=32 sets + K=64 subsample sets (frozen state list) -> dev/branches_manifest.json
+    analyze    H1/H2/H3, K-stability rule, gate
+Static (no simulation, no authorization needed):
+    audit      formal seed-collision audit of the amended evaluation + calibration seed sets
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
+import ast
+import datetime as dt
+import gzip
 import json
-import pickle
-import subprocess
+import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from callverse_workforce.seeds import FINAL_V1_1_SEEDS, PHASE_F_TEST_SEEDS, V2_RESERVED_SEEDS  # noqa: E402
+from callverse_workforce.seeds import (  # noqa: E402
+    FINAL_V1_1_SEEDS,
+    PHASE_F_DEV_SEEDS,
+    PHASE_F_TEST_SEEDS,
+    V2_HEADROOM_CAL_SEEDS,
+    V2_HEADROOM_EVAL_SEEDS,
+    V2_RESERVED_SEEDS,
+)
+from callverse_workforce.v2_postfail import guards as G  # noqa: E402
+from callverse_workforce.v2_postfail import pipeline as PL  # noqa: E402
 from callverse_workforce.v2_postfail import protocol as P  # noqa: E402
 
 OUT = ROOT / "artifacts" / "v2_headroom"
-SPEC = ROOT / "docs" / "v2_headroom_spec.md"
 BASE_PATH = str(ROOT / "configs" / "normal_day.yaml")
 V11_FROZEN = ROOT / "artifacts" / "v1_1" / "baselines" / "frozen" / "frozen_v1_1_policies.json"
 PROTECTED = frozenset(V2_RESERVED_SEEDS) | frozenset(PHASE_F_TEST_SEEDS)
-# branch sets: name -> (setting, comparison, world_model, a_age, k, subsample_only)
-SETS = {
+SETS = {  # name -> (setting, comparison, world_model, a_age key, k, K=64 subsample only)
     "primary_B1": ("primary", "B1", "persistence", "primary", P.K_PRIMARY, False),
     "primary_B2": ("primary", "B2", "persistence", "primary", P.K_PRIMARY, False),
     "robust_B1": ("robustness", "B1", "persistence", "primary", P.K_PRIMARY, False),
@@ -40,23 +52,32 @@ SETS = {
     "k64_B1": ("primary", "B1", "persistence", "primary", P.K_STABILITY, True),
     "k64_B2": ("primary", "B2", "persistence", "primary", P.K_STABILITY, True),
 }
-
-
-class ProtocolGuardError(SystemExit):
-    pass
+ProtocolGuardError = G.GuardError
+# Code literals in the audited range that are NOT seed reuse, each with its exact file, values and reason
+SEED_DECLARATIONS = {
+    "src/callverse_workforce/seeds.py": ({4000, 4080, 4090}, "declaration of V2_HEADROOM_EVAL_SEEDS / V2_HEADROOM_CAL_SEEDS ranges"),
+    "scripts/run_v2_headroom.py": ({4000, 4001, 4002, 4003, 4080, 4090},
+                                   "this audit's own declaration table (SEED_DECLARATIONS lists the values classified here)"),
+    "src/callverse_workforce/headroom/stats.py": ({4000}, "cluster_bootstrap_mean(b=4000): bootstrap resample count, not a seed"),
+    "tests/integration/test_v2_amendment.py": ({4000, 4003, 4080, 4090},
+                                              "assertions on the registered ranges; sample_indices(4003, 57) is a pure numpy "
+                                              "draw (no simulation)"),
+    "tests/integration/test_v2_headroom.py": ({4000, 4001, 4002}, "range assertion; synthetic collision fixture of test 43 "
+                                                                  "(collision_audit({4001, 4002}, ...), no simulation)"),
+}
 
 
 def assert_not_protected(seeds) -> None:
     bad = sorted(set(seeds) & PROTECTED)
     if bad:
-        raise ProtocolGuardError(f"protected TEST seeds requested: {bad[:5]}")
+        raise G.GuardError(f"protected TEST seeds requested: {bad[:5]}")
 
 
 def collision_audit(candidate: set[int], sources: dict[str, set[int]]) -> dict:
     hits = {k: sorted(v & candidate) for k, v in sources.items() if v & candidate}
     out = {"n_collisions": sum(len(v) for v in hits.values()), "collisions": hits, "sources_checked": {k: len(v) for k, v in sources.items()}}
     if out["n_collisions"]:
-        raise ProtocolGuardError(f"SEED COLLISION — ABORT: {hits}")
+        raise G.GuardError(f"SEED COLLISION — ABORT: {hits}")
     return out
 
 
@@ -66,137 +87,106 @@ def known_sources() -> dict[str, set[int]]:
     src = {k: set(v) for k, v in consumed_seed_sources(ROOT).items()}
     src["v1_1_final_test"] = set(FINAL_V1_1_SEEDS)
     src["protected"] = set(PROTECTED)
-    src["phase_f_dev"] = set(range(3000, 3160))
+    src["phase_f_dev"] = set(PHASE_F_DEV_SEEDS)
     return src
-
-
-def verify_freeze() -> dict:
-    f = OUT / "protocol_freeze.json"
-    if not f.exists():
-        raise ProtocolGuardError("protocol not frozen")
-    freeze = json.loads(f.read_text(encoding="utf-8"))
-    if hashlib.sha256(SPEC.read_bytes()).hexdigest() != freeze["spec_sha256"]:
-        raise ProtocolGuardError("specification changed after the freeze")
-    if freeze.get("git_commit"):
-        diff = subprocess.run(["git", "diff", "--quiet", freeze["git_commit"], "--", "src", "tests", "scripts", "configs", "docs"],
-                              cwd=ROOT).returncode
-        if diff != 0:
-            raise ProtocolGuardError("frozen code changed after the freeze")
-    return freeze
-
-
-def require_authorization() -> None:
-    verify_freeze()
-    if not (OUT / "dev_authorization.json").exists():
-        raise ProtocolGuardError("DEV headroom run NOT authorised (artifacts/v2_headroom/dev_authorization.json missing)")
-    assert_not_protected(P.DEV_SEEDS)
 
 
 def rule_params() -> dict:
     return json.loads(V11_FROZEN.read_text(encoding="utf-8"))["frozen"]["RulePolicy"]
 
 
-def dump(path: Path, data) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=1, sort_keys=True, default=str), encoding="utf-8")
-
-
-# ------------------------------------------------------------------------------------------------- stages
-def stage_audit(_w: int) -> None:
-    require_authorization()
-    dump(OUT / "dev" / "pre_run_seed_audit.json", collision_audit(set(P.DEV_SEEDS), known_sources()))
-
-
-def _collect_day(args):
-    day_t, rule = args
-    from callverse_workforce.phase_d.grid import MIXTURE_CELLS
-    from callverse_workforce.phase_e.scenarios import DaySpec
-
-    day = DaySpec(day_t[0], {c.cell_id: c for c in MIXTURE_CELLS}[day_t[1]], day_t[2])
-    first = P.live_b1_day(day, BASE_PATH, rule, f_ref_trace=(day.family == "NORMAL"))
-    idx = P.sample_indices(day.seed, first["n_post"])
-    second = P.live_b1_day(day, BASE_PATH, rule, capture=set(idx))
-    return day_t, first["n_post"], idx, second["snapshots"], first["f_ref_trace"]
-
-
-def stage_collect(workers: int) -> None:
-    require_authorization()
+def ctx() -> PL.Ctx:
     from callverse_workforce.phase_e.evaluation import pmap
 
-    if (OUT / "dev" / "f_ref.json").exists():
-        raise ProtocolGuardError("states already collected")
-    rule = rule_params()
-    res = pmap(_collect_day, [((d.family, d.cell.cell_id, d.seed), rule) for d in P.dev_days()], workers, chunksize=1)
-    states = {r[0][2]: {"day": r[0], "n_post": r[1], "indices": r[2], "snapshots": r[3]} for r in res}
-    (OUT / "dev").mkdir(parents=True, exist_ok=True)
-    with open(OUT / "dev" / "states.pkl", "wb") as fh:
-        pickle.dump(states, fh)
-    f_ref = P.f_ref_from_traces([r[4] for r in res if r[0][0] == "NORMAL"])
-    dump(OUT / "dev" / "f_ref.json", {"f_ref": f_ref, "rule": "A1 (spec §7.0a)", "computed_before_any_branch": True})
-    dump(OUT / "dev" / "collection_summary.json", {str(k): {"n_post": v["n_post"], "n_sampled": len(v["indices"])} for k, v in states.items()})
+    return PL.Ctx(root=ROOT, rule_params=rule_params(), base_path=BASE_PATH, pmap=pmap)
 
 
-def _branch_job(args):
-    snap_rec, day_t, row, rule, k, world, a_age, f_ref = args
-    from callverse_workforce.config import load_config
-    from callverse_workforce.phase_d.grid import MIXTURE_CELLS
-    from callverse_workforce.phase_e.scenarios import DaySpec
-
-    day = DaySpec(day_t[0], {c.cell_id: c for c in MIXTURE_CELLS}[day_t[1]], day_t[2])
-    return P.state_returns(snap_rec, day, load_config(BASE_PATH), row, rule, k, world, a_age, f_ref)
+def require_authorization(stage: str = "branches") -> dict:
+    return PL.require_authorization(ctx(), stage)
 
 
-def stage_branches(workers: int) -> None:
-    require_authorization()
-    from callverse_workforce.phase_e.evaluation import pmap
-    from callverse_workforce.v2_postfail.twin import A_AGE_PRIMARY, A_AGE_SENSITIVITY
-
-    f_ref = json.loads((OUT / "dev" / "f_ref.json").read_text(encoding="utf-8"))["f_ref"]
-    with open(OUT / "dev" / "states.pkl", "rb") as fh:
-        states = pickle.load(fh)
-    all_ids = [f"{seed}:{s['state_index']}" for seed, v in states.items() for s in v["snapshots"]]
-    sub = set(P.stability_subsample(all_ids))
-    rule = rule_params()
-    for name, (setting, comp, world, age, k, sub_only) in SETS.items():
-        path = OUT / "dev" / "branches" / f"{name}.jsonl"
-        if path.exists():
+def static_seed_audit(candidate: set[int], positive_control: dict[int, str]) -> dict:
+    """Formal, static (no simulation) collision audit: registry + logged/regenerable sources, every seed-keyed integer in
+    all artifact files, AST integer literals in src/tests/scripts (amended seed declarations classified), positive control."""
+    sources = known_sources()
+    reg_hits = {k: sorted(v & candidate) for k, v in sources.items() if v & candidate}
+    seed_key = re.compile(r'"([A-Za-z_]*seed[A-Za-z_]*)"\s*:\s*(\[[^\]]*\]|-?\d+)')
+    art_hits, control, scanned, nbytes = {}, {s: 0 for s in positive_control}, 0, 0
+    for p in (ROOT / "artifacts").rglob("*"):
+        if not p.is_file() or p.suffix not in (".json", ".jsonl", ".gz", ".txt", ".csv"):
             continue
-        row = P.ROWS[(setting, comp)]
-        a_age = A_AGE_PRIMARY if age == "primary" else A_AGE_SENSITIVITY
-        jobs = [(s, v["day"], row, rule, k, world, a_age, f_ref) for seed, v in states.items() for s in v["snapshots"]
-                if not sub_only or f"{seed}:{s['state_index']}" in sub]
-        rows = pmap(_branch_job, jobs, workers, chunksize=1)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as fh:
-            for r in rows:
-                fh.write(json.dumps({k_: v_ for k_, v_ in r.items() if k_ != "classes"}, sort_keys=True) + "\n")
-        print(name, len(rows), flush=True)
+        rel = p.relative_to(ROOT).as_posix()
+        if rel.startswith("artifacts/v2_headroom/"):  # the audit's own records / protocol declarations, not experiment data
+            continue
+        t = gzip.open(p, "rt", encoding="utf-8").read() if p.suffix == ".gz" else p.read_text(encoding="utf-8", errors="ignore")
+        scanned += 1
+        nbytes += len(t)
+        found = set()
+        for _, v in seed_key.findall(t):
+            for x in re.findall(r"-?\d+", v):
+                x = int(x)
+                if x in candidate:
+                    found.add(x)
+                if x in control:
+                    control[x] += 1
+        if found:
+            art_hits[rel] = sorted(found)
+    literals, declared, unexpected = {}, {}, {}
+    for d in ("src", "tests", "scripts"):
+        for p in (ROOT / d).rglob("*.py"):
+            rel = p.relative_to(ROOT).as_posix()
+            vals = sorted({n.value for n in ast.walk(ast.parse(p.read_text(encoding="utf-8")))
+                           if isinstance(n, ast.Constant) and isinstance(n.value, int) and not isinstance(n.value, bool)
+                           and n.value in candidate | {max(candidate) + 1}})
+            if vals:
+                literals[rel] = vals
+                ok = SEED_DECLARATIONS.get(rel)
+                if ok is not None and set(vals) <= ok[0]:
+                    declared[rel] = {"values": vals, "reason": ok[1]}
+                else:
+                    unexpected[rel] = vals
+    return {"candidate_sets": {"evaluation": [min(V2_HEADROOM_EVAL_SEEDS), max(V2_HEADROOM_EVAL_SEEDS)],
+                               "calibration": [min(V2_HEADROOM_CAL_SEEDS), max(V2_HEADROOM_CAL_SEEDS)]},
+            "eval_cal_overlap": sorted(set(V2_HEADROOM_EVAL_SEEDS) & set(V2_HEADROOM_CAL_SEEDS)),
+            "registry_and_logged_sources": {k: len(v) for k, v in sources.items()}, "registry_collisions": reg_hits,
+            "artifact_files_scanned": scanned, "artifact_bytes_scanned": nbytes, "artifact_seed_collisions": art_hits,
+            "artifact_scope_note": "all artifacts/**/*.json|jsonl|gz|txt|csv except artifacts/v2_headroom/ (protocol records)",
+            "code_literals_in_range": literals, "classified_as_declarations": declared, "unexpected_literals": unexpected,
+            "positive_control": {"expected_used_seeds": {str(k): v for k, v in positive_control.items()},
+                                 "hits": {str(k): v for k, v in control.items()}, "all_detected": all(v > 0 for v in control.values())},
+            "n_collisions": sum(len(v) for v in reg_hits.values()) + sum(len(v) for v in art_hits.values()),
+            "simulations_run": 0, "protected_test_data_opened": False,
+            "audited_at_utc": dt.datetime.now(dt.timezone.utc).isoformat()}
 
 
-def stage_analyze(_w: int) -> None:
-    require_authorization()
-    from callverse_workforce.v2_postfail import stats as S
-
-    load = lambda n: [json.loads(l) for l in (OUT / "dev" / "branches" / f"{n}.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    res = {}
-    for name in SETS:
-        rows = [r for r in load(name) if r["status"] == "OK"]
-        res[name] = S.analyze(rows, name) | {"aging_violations": sum(r["aging_violations"] for r in rows),
-                                             "n_failed": sum(1 for r in load(name) if r["status"] != "OK")}
-    mc = {c: S.mc_stability(res[f"primary_{c}"]["rows"], res[f"k64_{c}"]["rows"], f"mc_{c}") for c in ("B1", "B2")}
-    gate = S.decision_gate(res["primary_B1"]["classification"], res["primary_B2"]["classification"], mc["B1"], mc["B2"],
-                           sum(v["aging_violations"] for v in res.values()))
-    dump(OUT / "dev" / "headroom_results.json", {"sets": {k: {kk: vv for kk, vv in v.items() if kk != "rows"} for k, v in res.items()},
-                                                 "mc_stability": mc, "gate": gate})
-    print(gate["verdict"])
+def stage_audit(_w: int) -> None:
+    res = static_seed_audit(set(V2_HEADROOM_EVAL_SEEDS) | set(V2_HEADROOM_CAL_SEEDS),
+                            {3080: "Phase F DEV", 1681: "E.1 dev", 2005: "V1.1 final test"})
+    res["verdict"] = ("0 COLLISIONS (evaluation 4000-4079 and calibration 4080-4089)"
+                      if res["n_collisions"] == 0 and not res["unexpected_literals"] and res["positive_control"]["all_detected"]
+                      and not res["eval_cal_overlap"] else "AUDIT FAILED — STOP")
+    (OUT / "dev_seed_audit_amended.json").write_text(json.dumps(res, indent=1, sort_keys=True), encoding="utf-8")
+    print(res["verdict"])
 
 
 def main() -> None:
+    from callverse_workforce.v2_postfail.twin import A_AGE_PRIMARY, A_AGE_SENSITIVITY
+
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--stage", required=True, choices=["audit", "collect", "branches", "analyze"])
+    ap.add_argument("--stage", required=True, choices=["audit", "calibrate", "collect", "branches", "analyze"])
     ap.add_argument("--workers", type=int, default=1)
     a = ap.parse_args()
-    {"audit": stage_audit, "collect": stage_collect, "branches": stage_branches, "analyze": stage_analyze}[a.stage](a.workers)
+    if a.stage == "audit":
+        return stage_audit(a.workers)
+    c = ctx()
+    if a.stage == "calibrate":
+        PL.stage_calibrate(c, a.workers)
+    elif a.stage == "collect":
+        PL.stage_collect(c, a.workers)
+    elif a.stage == "branches":
+        PL.stage_branches(c, SETS, {"primary": A_AGE_PRIMARY, "sensitivity": A_AGE_SENSITIVITY}, a.workers)
+    else:
+        print(PL.stage_analyze(c, SETS)["gate"]["verdict"])
 
 
 if __name__ == "__main__":

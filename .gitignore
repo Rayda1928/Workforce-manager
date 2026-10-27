@@ -7,3 +7,6 @@ __pycache__/
 # artifacts are versioned
 artifacts/*
 !artifacts/v2_headroom/
+# large DEV data: protected by SHA-256 values held in committed freeze records / manifests
+artifacts/v2_headroom/dev/*.pkl
+artifacts/v2_headroom/dev/branches/

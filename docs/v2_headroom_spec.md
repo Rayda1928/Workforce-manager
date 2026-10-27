@@ -1,7 +1,8 @@
 # V2: post-AI-failure decision context — specification and headroom protocol
 
-**Status: SPECIFICATION + EXECUTABLE PROTOCOL (Stage 1), decisions U1–U7 recorded. Running the headroom experiment on DEV is
-NOT authorised until a separate explicit approval.**
+**Status: SPECIFICATION + EXECUTABLE PROTOCOL (Stage 1B, amended: disjoint calibration and evaluation seeds; linked freeze
+records), decisions U1–U7 recorded. Running ANY DEV stage (calibrate, collect, branches, analyze) is NOT authorised until a
+separate explicit approval.**
 
 - The V2 simulator and the executable protocol are implemented in `src/callverse_workforce/v2_postfail/` (Stage 1). They
   are verified by tests that use only synthetic fixtures and already-opened, non-protected V1.1 / E.1 days.
@@ -293,16 +294,32 @@ hypothetical futures as every candidate.
 
 ## 7. Leakage-free headroom methodology
 
-**Days.** The DEV range is **4000–4079** (audited, §9): 80 days = 8 families × 10. Seed `4000+i` maps to
-`FAMILIES[i // 10]` and `MIXTURE_CELLS[(i % 10) % 4]`.
+**Days (Stage 1B amendment: calibration and evaluation are disjoint).**
+
+| Set | Seeds | Mapping | Use |
+|---|---|---|---|
+| **Evaluation** | `V2_HEADROOM_EVAL_SEEDS` = 4000–4079 | positional over exactly these 80 seeds: seed `4000+i` → `FAMILIES[i // 10]`, cell `MIXTURE_CELLS[(i % 10) % 4]` (`protocol.eval_days`); 8 families × 10 days, each family h0 ×3, h1 ×3, h2 ×2, h4 ×2 | POST_AI_FAILURE states for H1/H2/H3 (B1, B2, robustness, sensitivities, K = 64); **never** for `f_ref` |
+| **Calibration** | `V2_HEADROOM_CAL_SEEDS` = 4080–4089 | its own explicit mapping (`protocol.cal_days`, never the evaluation index): 10 **NORMAL** days, cells h0 h1 h2 h4 h0 h1 h2 h4 h0 h1 (h0 ×3, h1 ×3, h2 ×2, h4 ×2), the cell pattern of the NORMAL evaluation days | **only** `f_ref` (A1); **never** an evaluation state |
+
+**Enforcement of the separation:**
+- **Registry:** both sets are registered in `seeds.py`, which asserts at import time that they are disjoint.
+- **Every entry point checks the set:**
+  - `eval_days`, `cal_days`, `calibration_trace` and `live_b1_day` all go through `require_seeds`;
+  - a calibration day passed to `live_b1_day`, or an evaluation day passed to `calibration_trace`, raises
+    `SeedPolicyError` before any simulation;
+  - `protocol.assert_disjoint` runs at every stage authorization.
+
+The amendment exists because the Stage-1 freeze (`f37bbe39`) derived `f_ref` from NORMAL days 4000–4009, which were
+also evaluation days. That freeze is **superseded**.
 
 **State generation.**
 - Each DEV day is run live with B1. This is equivalent to V1.1 dynamics.
 - The same sampled states are used for every comparison row of §7.1a. Only the branch continuation differs between rows;
   the state distribution does not.
 - Every POST_AI_FAILURE decision state is recorded, as observable data only.
-- **20 states per day** are sampled with a fixed seed (outcome-blind, uniform over the day's POST states), giving about
-  1,600 states. If a day has fewer, all of its states are used.
+- **20 states per day** are sampled with a fixed seed (outcome-blind, uniform over the day's eligible POST states),
+  giving about 1,600 states. If a day has fewer, all of its states are used. The actual per-day counts are recorded in
+  the pre-branch freeze; they are not assumed to be 20.
 
 **Hypothetical worlds.** For each state:
 - A `V2Snapshot` is built with `v2_postfail/snapshot.take_snapshot` (whitelist of observable fields; Phase F perception
@@ -321,18 +338,31 @@ hypothetical futures as every candidate.
 
 ### 7.0a Sampled states, f_ref and in-system restoration (Stage 1 implementation clarifications, before any result)
 
-**Sampled states.** The states sampled are the **first** POST_AI_FAILURE decisions after a visible failure
-(`wait_count == 0`). Under B1, these are all of the POST states, since B1 never WAITs. Indices are drawn
-outcome-blind:
-- seed `SeedSequence(20261028, spawn_key=(day_seed,))`, choosing 20 of the day's first-POST decisions (all of them if
-  the day has 20 or fewer);
-- `state_id = "day_seed:index"`.
+**Sampled states.**
+- **Eligible population:** the live-B1 routing decisions with `decision_type == POST_AI_FAILURE` and `wait_count == 0`.
+  Under B1 that is every POST state, because B1 never WAITs.
+- **Never eligible:** INITIAL decisions.
+- **Dependence on the live run:** a POST state exists only after an observed AI failure in the live B1 run. This
+  dependence on the live trajectory is expected and observable. Selection never depends on branch results, future
+  information or anything unobservable at decision time.
+- **Rule:**
+  - if a day has ≤ 20 eligible states, all are selected;
+  - otherwise 20 are drawn **uniformly without replacement**, with no weighting and no exclusion, using
+    `SeedSequence(20261028, spawn_key=(day_seed,))` (`protocol.sample_indices`);
+  - `state_id = "day_seed:index"`.
+- **Two-pass consistency check** (`protocol.collect_day`):
+  - **pass 1** counts the eligible states and fixes the indices;
+  - **pass 2** replays the same day and captures exactly those snapshots;
+  - pass 2 must reproduce pass 1's eligible count, its sequence of eligible contact ids and the selected indices, and
+    every captured snapshot must target the expected contact. Otherwise `ReplayDivergence` is raised: fail closed.
+  - The per-day eligible counts and selected indices are recorded in `dev/pre_branch_freeze.json`.
 
 **A1, world-model reference `f_ref` (approved; calculation procedure frozen here, value computed only in the authorised
 DEV stage).** The Phase F world model needs a reference "normal" AI failure rate.
-- **Routing used:** INITIAL = frozen `RulePolicy`, POST_AI_FAILURE = B1 (`HUMAN_NORMAL`). This is the live B1
-  state-collection run, `protocol.live_b1_day(..., f_ref_trace=True)`.
-- **Days:** the 10 NORMAL DEV days, 4000–4009.
+- **Routing used:** INITIAL = frozen `RulePolicy`, POST_AI_FAILURE = B1 (`HUMAN_NORMAL`). This is a dedicated
+  calibration run, `protocol.calibration_trace`, which collects **no** evaluation snapshot.
+- **Days:** the 10 **calibration** days 4080–4089 only (NORMAL, cells h0 ×3, h1 ×3, h2 ×2, h4 ×2). Evaluation days
+  4000–4079 never contribute.
 - **Evaluation instants:** the first routing decision at or after each 15-minute boundary `k·15` (k = 1, 2, …) of the
   simulated day. At most one evaluation per boundary.
 - **Window:** the observable events with timestamp in `[t − 30, t]`, where t is the evaluation instant. Events are taken
@@ -344,12 +374,19 @@ DEV stage).** The Phase F world model needs a reference "normal" AI failure rate
 - **Window rate:** `min(1, numerator / n)`.
 - **Zero or small denominators:** a window with `n < 10`, including `n = 0`, is **excluded**. It is neither imputed nor
   counted as 0.
-- **Aggregation:** `f_ref` = the **median** of the retained window rates, pooled over all evaluation instants of all 10
-  NORMAL DEV days (`protocol.f_ref_from_traces`).
+- **Aggregation:** `f_ref` = the **median** of the retained window rates, pooled over all evaluation instants of the 10
+  calibration days (`protocol.f_ref_from_traces`).
+- **Fail closed:** if no eligible window remains, or if the median is ≥ 1 (which makes the multiplier undefined), a
+  `FRefError` is raised and nothing is written.
+- **Where `f_ref` is used:** only in the hypothetical-world AI success model, through `m̂ = clip((1 − f_obs) /
+  (1 − f_ref), 0.3, 1)` (`agent.whatif.ai_multiplier`). It is not a B2-CTX-v1 threshold and not a decision-state
+  feature.
 - **Single value:** `f_ref` is used for **every** comparison, i.e. the B1 and B2 sets, the AIFirst robustness sets and
   every sensitivity. It is never recomputed per baseline, branch or set, and never revised from branch outcomes.
-- **Provenance:** the value, this procedure, the configuration and the code commit are recorded in
-  `artifacts/v2_headroom/dev/f_ref.json` **before** any branch runs (`scripts/run_v2_headroom.py --stage collect`).
+- **Provenance:** the value is recorded in `artifacts/v2_headroom/dev/f_ref.json`. The procedure, seeds and mapping,
+  the number of eligible and excluded windows, per-day provenance, the code commit, the spec hash and the SHA-256 of
+  `f_ref.json` and `calibration_traces.json` are recorded in `dev/calibration_freeze.json`. All of this is written by
+  the separate `calibrate` stage (`scripts/run_v2_headroom.py --stage calibrate`), long before any branch.
 - **Not computed in Stage 1.** The Phase F value (0.364, measured under PPO routing) is not reused.
 
 **Restoration of in-system contacts** (`V2Twin.seed_contact`, `world.restore_world`). Each contact resumes from its exact
@@ -631,7 +668,9 @@ introduces no new statistic. Its implementation must pass two synthetic tests be
 
 ### 8.3 Stability and fairness requirements
 - **Pre-registered stability rule (K = 64, selected summary only).**
-  - **Scope:** the **same** pre-selected 25 % subsample of states (seed 20261027, drawn from the analysed state ids) is
+  - **Scope:** the **same** pre-selected 25 % subsample of states (seed 20261027, drawn **once** from the sorted **collected** state ids at the end of `collect`, saved to
+    `dev/k64_state_ids.json` and frozen by hash in the committed pre-branch freeze; `branches` and `analyze` **load**
+    this list and never recompute it) is
     used for both K values, separately for **each of the two primary comparisons** (vs B1, vs B2). The check is not
     extended to all states, the robustness rows or the sensitivities.
   - **What is compared:** on that subsample, H1, H2 and H3 are computed twice: from the primary K = 32 branches (the
@@ -690,7 +729,8 @@ A negative headroom result is a valid scientific result.
 | 2240–2999 | V2 final test | **closed**, never used |
 | 3500–3769 | Phase F TEST | **closed**, never opened |
 | 3000–3159 | Phase F DEV | used |
-| **4000–4079** | **proposed V2 headroom DEV** | audited: **0 collisions** |
+| **4000–4079** | **V2 headroom evaluation** (`V2_HEADROOM_EVAL_SEEDS`) | audited (amended): **0 collisions** |
+| **4080–4089** | **V2 headroom calibration** (`V2_HEADROOM_CAL_SEEDS`; `f_ref` only) | audited (amended): **0 collisions** |
 | ≥ 2⁴⁰ | what-if futures (tagged) | disjoint by construction |
 
 **Audit** (`artifacts/v2_headroom/dev_seed_audit.json`; read-only, no simulation):
@@ -703,6 +743,23 @@ A negative headroom result is a valid scientific result.
   count, not a seed.
 
 **Not covered:** simulations outside this repository and deleted artifacts.
+
+**Amended audit** (`artifacts/v2_headroom/dev_seed_audit_amended.json`; `scripts/run_v2_headroom.py --stage audit`;
+static, no simulation). It covers evaluation 4000–4079 and calibration 4080–4089:
+- **Registry and logged sources:** the same as above, plus the V1.1 final test, the protected ranges and Phase F DEV.
+- **Artifacts:** every seed-keyed integer in all artifact files except the protocol records under
+  `artifacts/v2_headroom/`.
+- **Code:** AST literals in src/tests/scripts. Each hit is classified **by exact file and value with a stated reason**:
+  - the declarations of the new seed sets in `seeds.py`;
+  - the audit's own declaration table;
+  - `cluster_bootstrap_mean(b=4000)`;
+  - range assertions and synthetic fixtures in the V2 tests, which run no simulation.
+- **Positive control:** the known used seeds 3080, 1681 and 2005 must be detected.
+
+**Result:** 0 collisions, no evaluation/calibration overlap, no unexplained literal, positive control detected.
+
+A first run of the amended audit **failed closed** on an unclassified literal in the audit's own declaration table.
+The table entry was corrected to list exactly its own values, and the audit was re-run.
 
 Later V2 stages each need their own fresh, audited ranges.
 
@@ -817,6 +874,75 @@ Later V2 stages each need their own fresh, audited ranges.
   loads no `v2_postfail` module;
 - the narrowed E.1 scan still detects a V2 action name in any legacy module, and it excludes exactly one directory.
 
+**Stage 1B amendment tests** (`tests/integration/test_v2_amendment.py`; synthetic git repositories and synthetic
+simulation functions only):
+
+54. Seed sets are registered, disjoint and outside the protected ranges.
+55. The calibration mapping is 10 NORMAL days with cells h0 ×3, h1 ×3, h2 ×2, h4 ×2, equal to the NORMAL evaluation
+    cells.
+56. The evaluation design is unchanged: 80 days, 8 × 10, cells per family 3/3/2/2.
+57. Seed roles are enforced at runtime: an evaluation day cannot calibrate, and a calibration day cannot give states.
+58. `f_ref` appears only in the world-model multiplier: never in B2, the encoder, actions, snapshots or the queue.
+59. `f_ref` A1 on synthetic traces: median of the n ≥ 10 windows; excluded counts; fail closed when no window is
+    eligible or the median is ≥ 1.
+60. Two-pass consistency: exact agreement passes; a count, contact-sequence, missing-snapshot or target divergence
+    fails closed; at most 20 eligible means all are taken; sampling is deterministic and without replacement.
+61. An artifact-only commit passes the source guard, and so does an ignored file inside a protected path.
+62. A modification under each of the five protected paths is rejected, both uncommitted and committed after the
+    freeze.
+63. A staged-only change (working tree equal to the commit) is rejected, and so is an untracked protected file.
+64. A missing artifact and an artifact hash mismatch are rejected.
+65. A changed spec hash, a non-existent code commit or an abbreviated code commit is rejected.
+66. `calibrate` refuses without authorization, with an authorization for another commit, or for another stage.
+67. Full synthetic sequence:
+    - `collect` refuses without a calibration freeze, and with an uncommitted one;
+    - `branches` refuses with an uncommitted pre-branch freeze, and `analyze` with an uncommitted manifest;
+    - the K = 64 list is loaded, not recomputed;
+    - tampering with `states.pkl`, `k64_state_ids.json`, `f_ref.json` or a branch file is rejected;
+    - the freeze records hold the per-day counts and indices and the family counts.
+68. A missing prescribed K = 64 state gives `UNSTABLE` and the gate verdict `UNSTABLE`.
+69. No real `dev_authorization.json` exists, and every real stage is refused.
+
+---
+
+## 11a. Freeze sequence and runtime guards (Stage 1B)
+
+**Sequence** (`v2_postfail/pipeline.py`; each step also requires `dev_authorization.json` to name the frozen code
+commit, the spec hash and **that stage**):
+1. **Protocol freeze:** code commit, spec hash, `protocol_freeze.json`, committed.
+2. **`calibrate`:** seeds 4080–4089 only → `dev/f_ref.json`, `dev/calibration_traces.json` and
+   `dev/calibration_freeze.json`, which records the code commit, the spec hash, the seeds and mapping, the procedure, the
+   value, the eligible and excluded windows, per-day provenance and the SHA-256 of both outputs.
+   **The operator commits these records.**
+3. **`collect`:** first verifies the calibration freeze (committed and unchanged; same commit and spec; seeds; output
+   hashes; `f_ref` value). It then runs seeds 4000–4079 only, with the two-pass check, and writes:
+   - `dev/states.pkl`;
+   - `dev/k64_state_ids.json`;
+   - `dev/pre_branch_freeze.json`, which records the code commit, the spec hash, the hashes of
+     `calibration_freeze.json`, `f_ref.json`, `states.pkl` and `k64_state_ids.json`, the state total, per-day eligible
+     counts and selected indices, family and family×cell counts, the evaluation seeds, and the K = 64 file reference.
+
+   **The operator commits the pre-branch freeze and the K = 64 list.** `states.pkl` is protected by its hash.
+4. **`branches`** (a later, separate authorization): verifies everything above. It loads the frozen states, the K = 64
+   list and `f_ref`, runs all sets, and writes the branch files plus `dev/branches_manifest.json` (the pre-branch freeze
+   hash and the branch file hashes). **The operator commits the manifest.**
+5. **`analyze`:** verifies everything, including the committed manifest and the branch file hashes. It computes H1, H2
+   and H3, the K-stability rule and the gate.
+
+**Guards** (`v2_postfail/guards.py`):
+- **Source integrity on exactly** `src tests scripts configs docs`:
+  - `git diff --exit-code <FROZEN_CODE_COMMIT> -- <paths>` (working tree);
+  - `git diff --cached --exit-code <FROZEN_CODE_COMMIT> -- <paths>` (staged);
+  - `git ls-files --others --exclude-standard -- <paths>` must be empty (untracked, non-ignored).
+
+  Artifact-only commits pass, and any later change to a protected path, committed or not, is rejected.
+- **Commits:** the frozen code commit must be a full 40-character SHA that exists in the repository.
+- **Artifacts:** every frozen artifact is checked against its SHA-256 held in a **separate** record, never inside the
+  artifact itself. Freeze records must be committed and unchanged since their commit.
+- **Refusals:** a missing record or artifact, any mismatch, seed overlap, or an absent or invalid authorization all
+  refuse the stage.
+- **Large data:** `dev/*.pkl` and `dev/branches/` are git-ignored and protected by their hashes.
+
 ---
 
 ## 11. Stopping conditions
@@ -828,6 +954,8 @@ STOP and report, with no workaround, if any of these happen:
 - a WAIT, CALLBACK, handoff or aging regression fails;
 - the held-out H1 validation tests (46–47) fail, or the continuation-identity test (44) fails;
 - the stability rule returns `UNSTABLE` (§8.3);
+- `f_ref` cannot be computed by A1 (`FRefError`), a state-collection replay diverges (`ReplayDivergence`), or any §11a
+  guard refuses;
 - the decision gate is not met. In that case PPO V2 training is not justified.
 
 ---
@@ -856,7 +984,8 @@ about 1,600 states × about 3.9 actions × **32** futures × about 0.4 s per end
 | **C** | the continuation policy is fixed per baseline comparison: INITIAL by the frozen RulePolicy (robustness: AIFirstPolicy), POST_AI_FAILURE by the baseline under evaluation; it is identical across all compared actions (§7.1a) |
 | **R1** | primary assumption: constant observed arrival scale, AI condition and unexplained occupancy until minute 780 (a stated modelling assumption with residual bias). Secondary sensitivity: the existing Phase F mean-reversion model, unchanged (AI condition for 60 min, then normal); arrivals and occupancy have no authoritative reversion model and are not reverted (§7.1b) |
 | **K** | primary **K = 32**; stability **K = 64** on the same fixed 25 % subsample of each primary comparison; any H1/H2/H3 verdict change means `UNSTABLE` and no PPO V2 (§8.3) |
-| **A1** | approved: one `f_ref` under Rule/B1 routing (median of observable 30-minute rates, n ≥ 10, at 15-minute boundaries of NORMAL DEV days 4000–4009), used for every comparison, computed in the authorised DEV stage before any branch (§7.0a) |
+| **A1** | approved, amended: one `f_ref` under Rule/B1 routing (median of observable 30-minute rates, n ≥ 10, at 15-minute boundaries) from the **calibration days 4080–4089 only**, used for every comparison, computed in the separately authorised `calibrate` stage and frozen before evaluation (§7.0a, §11a) |
+| **S** | evaluation 4000–4079 and calibration 4080–4089 are disjoint, registered and enforced at runtime; two-pass state collection; K = 64 list frozen at collection; linked calibration and pre-branch freezes (§7, §11a) |
 | **R2** | H1 uses held-out selection: one alternative is selected per fold on the selection fold only, then tested with `clearly_positive` on the held-out fold; folds are swapped and averaged (§8.2a). H2 and H3 are unchanged |
 | **U5** | aging guarantee as a hard check; other fairness metrics descriptive |
 | **U6** | no HUMAN_HIGH cap |
@@ -885,6 +1014,9 @@ about 1,600 states × about 3.9 actions × **32** futures × about 0.4 s per end
   - (e) the forecaster's warm-up uses observable arrival history only.
 
   All of these are identical across compared branches and covered by tests 49–53b.
+- **L6 — State-distribution limitation:** The headroom results apply to `POST_AI_FAILURE` states generated by the live
+  B1 policy. Results must not be presented as an exhaustive measure of B2 on its own state distribution. B2's result is
+  its continuation value on the states produced by the live B1 policy. No B2-generated state set is added.
 
 ---
 
@@ -902,11 +1034,14 @@ about 1,600 states × about 3.9 actions × **32** futures × about 0.4 s per end
 | `snapshot.py` | the observable snapshot |
 | `world.py` | end-of-day branches |
 | `stats.py` | H1 held-out, H2, H3, classification, MC check and gate |
-| `protocol.py` | constants and harness |
+| `protocol.py` | constants, evaluation and calibration day mappings, calibration trace, two-pass collection, A1 `f_ref`, K = 64 subsample rule, harness |
+| `guards.py` | source-integrity (5 protected paths), artifact-hash and committed-record guards |
+| `pipeline.py` | `calibrate` / `collect` / `branches` / `analyze` with linked freeze records and authorization checks (§11a) |
 | `leakage.py` | the V2 leakage gate |
 
 Also: `scripts/run_v2_headroom.py`, whose execution is guarded by a missing authorization file, and
-`tests/integration/test_v2_headroom.py`, which holds tests 1–53b, and `tests/integration/test_v2_isolation.py`.
+`tests/integration/test_v2_headroom.py`, which holds tests 1–53b, `tests/integration/test_v2_isolation.py`, and
+`tests/integration/test_v2_amendment.py`, which holds tests 54–69.
 
 The package is named `v2_postfail`, not `v2/`. Historical V1.1 and Phase F integrity tests assert that
 `src/callverse_workforce/v2` does not exist, as evidence that no V2 code ran in *those* phases. They stay unchanged and
