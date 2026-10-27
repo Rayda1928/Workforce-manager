@@ -1,0 +1,68 @@
+{
+ "status": "V2 PROTOCOL FROZEN \u2014 READY FOR EXPLICIT DEV AUTHORIZATION",
+ "authorizes": "ONLY a later DEV headroom experiment on 4000-4079, after the user's explicit approval (artifacts/v2_headroom/dev_authorization.json). It does NOT authorize running it now, PPO V2 training, or any protected TEST range.",
+ "frozen_at_utc": "2026-10-27T17:59:33.137320+00:00",
+ "spec_file": "docs/v2_headroom_spec.md",
+ "spec_sha256": "da5c1f18647f08c201988c10d31220abe9d46b8a1c7188e72cd2979c97b31117",
+ "git_commit": "f37bbe39fb047515cdd8692421e67502fe3a5cd3",
+ "frozen_paths": [
+  "src",
+  "tests",
+  "scripts",
+  "configs",
+  "docs"
+ ],
+ "verification_rule": "scripts/run_v2_headroom.py verify_freeze(): spec SHA-256 must match and `git diff --quiet <git_commit> -- src tests scripts configs docs` must be clean",
+ "protocol_constants": {
+  "K_primary": 32,
+  "K_stability": 64,
+  "stability_subsample": 0.25,
+  "stability_seed": 20261027,
+  "stability_rule": "same 25% subsample per primary comparison; any H1/H2/H3 verdict difference K32 vs K64 -> UNSTABLE, no PPO V2",
+  "states_per_day": 20,
+  "state_sample_seed": 20261028,
+  "dev_seeds": [
+   4000,
+   4079
+  ],
+  "A_age_primary": 8.387374,
+  "A_age_sensitivity": 3.0,
+  "gamma_per_minute": 0.995,
+  "horizon_minutes": 780,
+  "H1_threshold": 0.1,
+  "H1_weak": 0.05,
+  "H2_threshold": 0.5,
+  "H3": "day-clustered 95% CI lower > 0"
+ },
+ "f_ref": {
+  "status": "NOT COMPUTED IN STAGE 1",
+  "procedure": "spec \u00a77.0a A1: Rule/B1 routing; NORMAL DEV days 4000-4009; first decision at/after each 15-min boundary; window [t-30, t]; n = AI_APPARENT_RESOLUTION + AI_VISIBLE_FAILURE; numerator = AI_VISIBLE_FAILURE + FALSE_AI_DISCOVERED; windows with n < 10 (incl. 0) excluded; median of retained window rates pooled; single value for all comparisons",
+  "artifact_when_computed": "artifacts/v2_headroom/dev/f_ref.json (written before any branch)"
+ },
+ "verification": {
+  "full_suite": {
+   "command": "CALLVERSE_PACKAGING_TEST=1 .venv/Scripts/python.exe -m pytest -p no:cacheprovider -o addopts=\"\" -q",
+   "result": "410 passed, 0 failed"
+  },
+  "v2_spec_tests": {
+   "command": ".venv/Scripts/python.exe -m pytest tests/integration/test_v2_headroom.py -p no:cacheprovider -o addopts=\"\" -q",
+   "result": "67 passed (tests 1-48 incl. test 26 x 8 days, restoration 49-53 x 2 fixtures, 53b, K-consistency)"
+  },
+  "isolation_and_amended_e1": {
+   "command": "pytest tests/integration/test_v2_isolation.py tests/integration/test_phase_e1.py::test_masks_observation_and_actions_unchanged",
+   "result": "4 passed"
+  },
+  "leakage_gate": {
+   "artifact": "artifacts/v2_headroom/leakage_audit_stage1.json",
+   "result": "LEAKAGE TEST PASSED (7/7)"
+  },
+  "v1_1_regression": "test 25 (V1.1 Rule and e1_s500 rewards reproduced on opened E.1 days), test 26 (V2+B1 bit-identical to V1.1 Rule on 8 opened E.1 days, all families and cells), test 27 (frozen V1.1/E/E.1/targeted/final-test trees and twin/reward/encoding/routing/domain sources unchanged; e1_s500 hash unchanged)"
+ },
+ "historical_test_amendment": {
+  "file": "tests/integration/test_phase_e1.py",
+  "sha256_before": "437d1f113e6f176114e0c8558bf6edd6051954f7b5688169dabc728f58676bcc",
+  "sha256_after": "4367dec0ff1c86ae959968c30d669f48acbcc28e89496f60823313647cdfa0e2",
+  "change": "string scan excludes exactly src/callverse_workforce/v2_postfail/; runtime assertions unchanged"
+ },
+ "seeds_used_in_stage_1": "only already-opened E.1 development days (1681-1760) and synthetic fixtures; no V2 DEV seed, no 2240-2999, no 3500-3769"
+}
