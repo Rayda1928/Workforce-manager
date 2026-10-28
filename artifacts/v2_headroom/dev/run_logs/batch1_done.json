@@ -1,0 +1,21 @@
+{
+ "batch": "batch1",
+ "sets": [
+  "primary_B1",
+  "primary_B2",
+  "k64_B1",
+  "k64_B2"
+ ],
+ "wall_seconds": 24616.417715499992,
+ "manifest": {
+  "pre_branch_freeze_sha256": "377ab932f6ce12d430843d5dfc2c7d0030bdc151d63f1a33e140ac8b47b87cce",
+  "branch_files": {
+   "artifacts/v2_headroom/dev/branches/primary_B1.jsonl": "793969726bb2db2a0b11d1e89e76be65fde9fd7c5159f967d25d037aa59230a7",
+   "artifacts/v2_headroom/dev/branches/primary_B2.jsonl": "2fcf252e3117a300d9ae2652aec4b8dc2a9f009d0f8cc2e48785fe4690e9a217",
+   "artifacts/v2_headroom/dev/branches/k64_B1.jsonl": "92013243d4325962997428c6fb4e4468aef174209612f85be55fcef1b2860785",
+   "artifacts/v2_headroom/dev/branches/k64_B2.jsonl": "e6991c5bb35fc61bd1643a53419461ba32f6b638af3958fd086d3040534976f5"
+  },
+  "f_ref": 0.2777777777777778,
+  "created_at_utc": "2026-10-28T03:40:10.447597+00:00"
+ }
+}

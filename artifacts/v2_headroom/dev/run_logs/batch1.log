@@ -1,0 +1,2 @@
+2026-10-27T21:49:54 batch batch1: sets ['primary_B1', 'primary_B2', 'k64_B1', 'k64_B2'] (workers 14)
+2026-10-28T04:40:10 DONE batch batch1 in 24616s; files ['artifacts/v2_headroom/dev/branches/primary_B1.jsonl', 'artifacts/v2_headroom/dev/branches/primary_B2.jsonl', 'artifacts/v2_headroom/dev/branches/k64_B1.jsonl', 'artifacts/v2_headroom/dev/branches/k64_B2.jsonl']
