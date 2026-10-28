@@ -1,0 +1,3 @@
+attempt 1 started 2026-10-28T04:41:45 (PID 35992), killed externally before 05:25 with no exception, no STOPPED line, empty stderr and no output file; relaunched with identical code/seeds/artifacts (outside the session process tree)
+cause of attempt 1: Windows Update planned restart at 2026-10-28T05:20:34 (event 1074, MoUsoCoreWorker); last boot 05:22:12.
+attempt 2 started 2026-10-28T05:27:31 (driver PID 19772/3792); lost during Modern Standby / sleep (06:18 onward, sleep 09:58-10:58); no exception, empty stderr, no output file. Relaunched with identical code/seeds/artifacts and a keep-awake companion (SetThreadExecutionState).

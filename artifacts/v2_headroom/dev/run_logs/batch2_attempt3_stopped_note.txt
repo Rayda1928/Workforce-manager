@@ -1,0 +1,9 @@
+Batch 2, attempt 3 (started 2026-10-28T11:16:59, sets robust_B1 + robust_B2, frozen code and seeds unchanged)
+was STOPPED BY THE USER on 2026-10-28 about 21:17-21:19 (process tree ended manually; compute time on battery).
+No guard failure, no ReplayDivergence, no STOPPED line in batch2.log; batch2.err holds only "^C" (the interrupt signal of the manual stop), no error text.
+
+- robust_B1.jsonl had been fully written by the frozen pipeline at 2026-10-28T21:16:07 before the stop:
+  1600 rows, SHA-256 a8ec43e692cb55d93bf79afeaa08dd4c67911c6f7dfdad40676bd9da8ff7fd1d (recorded here because the batch manifest is written only at the end of the batch).
+- robust_B2 was not computed. No branches_manifest.json was written for batch 2; batch-1 files and manifest untouched.
+- Robustness (AIFirst INITIAL continuation) is descriptive only and cannot change the frozen primary verdict
+  (V2 HEADROOM — NOT SUPPORTED; gate PPO V2 TRAINING NOT YET JUSTIFIED).
