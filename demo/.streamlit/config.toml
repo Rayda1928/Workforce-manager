@@ -1,0 +1,15 @@
+# Product theme for the demo dashboard (read by Streamlit when started from demo/, see run_dashboard.ps1)
+[theme]
+base = "light"
+primaryColor = "#0B5CAD"
+backgroundColor = "#F5F7FA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1B2330"
+font = "sans serif"
+
+[client]
+showSidebarNavigation = false
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
