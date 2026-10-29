@@ -81,7 +81,7 @@ class FlakyPolicy:
 
 
 def frozen_inputs() -> tuple[str, dict, SupervisionConfig]:
-    return (RD.load(RD.FINAL_MODELS)["models"]["e1_s500"]["path"], RD.load(RD.V11_FROZEN)["frozen"]["RulePolicy"],
+    return (RD.model_path(), RD.load(RD.V11_FROZEN)["frozen"]["RulePolicy"],
             SupervisionConfig(**RD.load(RD.SELECTION)["selected_config"]))
 
 

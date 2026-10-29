@@ -23,7 +23,7 @@ LIVE: LiveOperations | None = None
 def live() -> LiveOperations:
     global LIVE
     if LIVE is None:
-        LIVE = LiveOperations()
+        LIVE = LiveOperations(idle=True)  # business app: nothing runs until a scenario is started
     return LIVE
 
 
@@ -113,14 +113,26 @@ def live_speed(x: float = Query(1.0, ge=0.25, le=8.0)) -> dict:
 
 @app.post("/live/pause")
 def live_pause() -> dict:
-    live().paused = True
-    return {"paused": True}
+    ops = live()
+    if ops.phase() in ("en_cours", "terminee"):  # a finished day stays finished; nothing to pause before the start
+        ops.paused = True
+    return {"paused": ops.paused, "phase": ops.phase()}
 
 
 @app.post("/live/resume")
 def live_resume() -> dict:
-    live().paused = False
-    return {"paused": False}
+    ops = live()
+    if ops.started:
+        ops.paused = False
+    return {"paused": ops.paused, "phase": ops.phase()}
+
+
+@app.get("/live/next")
+def live_next(family: str) -> dict:
+    try:
+        return live().next_day(family)
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
 
 
 @app.get("/live/audit")
@@ -140,3 +152,92 @@ def live_audit() -> dict:
 def perf() -> dict:
     p = performance()
     return p | {"summary": summary_lines(p)}
+
+
+# ---------------------------------------------------------------------------------------------- vues métier (FR)
+from product import business as B  # noqa: E402
+
+
+def _day_by_date(date: str):
+    ops = live()
+    for d in ops.days():
+        if d.date.isoformat() == date:
+            return d
+    raise HTTPException(404, f"journée inconnue : {date}")
+
+
+@app.get("/biz/overview")
+def biz_overview() -> dict:
+    ops = live()
+    with ops.lock:
+        d = ops.day
+        label, level, text = B.ETAT[d.agent.mode.value]
+        return {"jour": B.jour_fr(d), "date": d.date.isoformat(), "scenario": B.scenario_fr(d), "heure": d.state()["clock"],
+                "etat": {"code": d.agent.mode.value, "libelle": label, "niveau": level, "texte": text},
+                "terminee": d.finished, "pause": ops.paused, "vitesse": ops.speed, "kpis": B.kpis(d), "demande": d.pending(),
+                "phase": ops.phase(), "demandes_recues": d.arrivals,
+                "politique": B.DECIDEUR[B.POLITIQUE_PAR_MODE[d.agent.mode.value]], "controle": B.controle_ia(d)}
+
+
+@app.get("/biz/charts")
+def biz_charts() -> dict:
+    ops = live()
+    with ops.lock:
+        return B.charts(ops.day)
+
+
+@app.get("/biz/contacts")
+def biz_contacts(jour_courant: bool = False) -> list:
+    ops = live()
+    with ops.lock:
+        return B.contact_rows([ops.day] if jour_courant else ops.days())
+
+
+@app.get("/biz/contact/{date}/{cid}")
+def biz_contact(date: str, cid: str) -> dict:
+    ops = live()
+    with ops.lock:
+        det = B.contact_detail(_day_by_date(date), cid)
+    if det is None:
+        raise HTTPException(404, f"contact inconnu : {cid}")
+    return det
+
+
+@app.get("/biz/supervision")
+def biz_supervision() -> dict:
+    ops = live()
+    with ops.lock:
+        return B.supervision(ops.days()) | {"journees": [B.day_summary(d) for d in ops.days()]}
+
+
+@app.get("/biz/validation")
+def biz_validation() -> dict:
+    return B.validation()
+
+
+@app.get("/biz/scenarios")
+def biz_scenarios() -> list:
+    ops = live()
+    return [{"code": c, "libelle": lab, "description": desc, "journee": B.jour_fr_index(ops.next_day(c)["index"])}
+            for c, lab, desc in B.SCENARIOS]
+
+
+@app.get("/biz/attention")
+def biz_attention() -> dict:
+    ops = live()
+    with ops.lock:
+        return B.attention(ops.day)
+
+
+@app.get("/biz/alerte-ia")
+def biz_alerte_ia() -> dict:
+    ops = live()
+    with ops.lock:
+        return B.alerte_ia(ops.day)
+
+
+@app.get("/biz/bilan")
+def biz_bilan() -> dict:
+    ops = live()
+    with ops.lock:
+        return B.bilan(ops.day)

@@ -1,0 +1,113 @@
+{
+ "architecture": {
+  "actions": 4,
+  "algorithm": "SMDP-MaskablePPO (unchanged from Phase E)",
+  "net_arch": {
+   "pi": [
+    64,
+    64
+   ],
+   "vf": [
+    128,
+    128
+   ]
+  },
+  "observation_dim": 43
+ },
+ "e1_dev_opened_selected_checkpoints_sha256": "66c9f3ecb6ba6b871502a2087b21a191dccddd4e176758326a0e7328f0dd2cae",
+ "evaluation": "deterministic masked argmax (PPORoutingPolicy), identical to E.1",
+ "learning_configuration": {
+  "algorithm": "SMDP-MaskablePPO (unchanged from Phase E)",
+  "batch_size": 512,
+  "checkpoint_every": 50000,
+  "clip_range": 0.2,
+  "discount": "0.995 ** delta_t_minutes",
+  "ema_polyak_ensemble": "none",
+  "ent_coef": "0.01 linear -> 0",
+  "frozen_problem": {
+   "environment_definition_sha256": "058a3e37ba119c8be0bbb453e80e6238e3f674c4f6a1b5c40776fb25de2d41b9",
+   "scenario_registry_sha256": "eda9c81bd02b442ba8f1731bf0cdd0537ceb894955bfb42f47c988a0aae229e9",
+   "training_distribution": {
+    "AI_DEGRADATION": 0.06,
+    "DEMAND_SHOCK": 0.06,
+    "HIGH_LOAD": 0.125,
+    "HUMAN_SHORTAGE": 0.125,
+    "NORMAL": 0.3,
+    "OMRA_HOLIDAYS": 0.1,
+    "RAMADAN": 0.1,
+    "SUMMER": 0.1,
+    "WORST_DAY": 0.03
+   }
+  },
+  "gae_lambda": 0.95,
+  "gamma_minute": 0.995,
+  "learning_rate": "1e-4 linear -> 0",
+  "max_grad_norm": 0.5,
+  "n_envs": 8,
+  "n_epochs": 5,
+  "n_steps": 2048,
+  "net_arch": {
+   "pi": [
+    64,
+    64
+   ],
+   "vf": [
+    128,
+    128
+   ]
+  },
+  "normalize_advantage": true,
+  "reward_scale": "/100 (unchanged)",
+  "rollout_transitions": 16384,
+  "seeds": [
+   500,
+   501,
+   502,
+   503,
+   504
+  ],
+  "target_kl": 0.015,
+  "tie_tolerance": 1.0,
+  "total_timesteps": 2998272,
+  "vec_env": "SubprocVecEnv",
+  "vf_coef": 0.5
+ },
+ "models": {
+  "e1_s500": {
+   "path": "C:\\Users\\bouda\\Desktop\\PI2\\callverse-workforce-rl\\artifacts\\ppo_v1_1_e1\\training\\e1_s500\\checkpoints\\step_1700000.zip",
+   "selected_step": 1700000,
+   "sha256": "da078ace1d6b7a7d13d3b533cc9915a339181e3c83aeb7af01db90a81fc22dec",
+   "training_seed": 500,
+   "val_mean_raw_reward": 1546.4054682811823
+  },
+  "e1_s501": {
+   "path": "C:\\Users\\bouda\\Desktop\\PI2\\callverse-workforce-rl\\artifacts\\ppo_v1_1_e1\\training\\e1_s501\\checkpoints\\step_350000.zip",
+   "selected_step": 350000,
+   "sha256": "3dbde67905b0abc622bfb7fe632ac6905eaafc51d86c62e5713aa78dcafc5905",
+   "training_seed": 501,
+   "val_mean_raw_reward": 1538.7422012639092
+  },
+  "e1_s502": {
+   "path": "C:\\Users\\bouda\\Desktop\\PI2\\callverse-workforce-rl\\artifacts\\ppo_v1_1_e1\\training\\e1_s502\\checkpoints\\step_1450000.zip",
+   "selected_step": 1450000,
+   "sha256": "d950f9530a4a1511f8d5a7df0969206fa0de1d23310b504cde509cfe5e2b3f2b",
+   "training_seed": 502,
+   "val_mean_raw_reward": 1541.357357651143
+  },
+  "e1_s503": {
+   "path": "C:\\Users\\bouda\\Desktop\\PI2\\callverse-workforce-rl\\artifacts\\ppo_v1_1_e1\\training\\e1_s503\\checkpoints\\step_300000.zip",
+   "selected_step": 300000,
+   "sha256": "8b0cb9b0d022aa42dff41985f488653749896f499ff41ea2094e866a6eb5a3b9",
+   "training_seed": 503,
+   "val_mean_raw_reward": 1538.7422012639092
+  },
+  "e1_s504": {
+   "path": "C:\\Users\\bouda\\Desktop\\PI2\\callverse-workforce-rl\\artifacts\\ppo_v1_1_e1\\training\\e1_s504\\checkpoints\\step_250000.zip",
+   "selected_step": 250000,
+   "sha256": "2d4d4117b0db5131e9ccd35d18c7c5a54a091fdd4a69ade912222945f2d54e95",
+   "training_seed": 504,
+   "val_mean_raw_reward": 1538.7422012639092
+  }
+ },
+ "selected_checkpoints_sha256": "66c9f3ecb6ba6b871502a2087b21a191dccddd4e176758326a0e7328f0dd2cae"
+}

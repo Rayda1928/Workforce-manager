@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -59,6 +60,19 @@ def say(t: float, color: str, tag: str, text: str, pace: float) -> None:
 
 def load(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+def model_path(name: str = "e1_s500") -> str:
+    """Frozen checkpoint of model_hashes.json, portable: the recorded absolute path is re-rooted on this clone of the
+    repository (from its artifacts/ part) and the file must match the recorded SHA-256 (same frozen model)."""
+    rec = load(FINAL_MODELS)["models"][name]
+    p = Path(rec["path"])
+    if not p.exists():
+        parts = Path(rec["path"].replace("\\", "/")).parts  # a Windows path recorded on another machine
+        p = ROOT.joinpath(*parts[[x.lower() for x in parts].index("artifacts"):])
+    if hashlib.sha256(p.read_bytes()).hexdigest() != rec["sha256"]:
+        raise SystemExit(f"checkpoint {p} does not match the frozen SHA-256 of {name}")
+    return str(p)
 
 
 def narrate(agent, pace: float, every: int) -> None:
@@ -116,7 +130,7 @@ def main() -> None:
     if a.seed not in DEMO_SEEDS:
         raise SystemExit(f"demo seeds must be in {DEMO_SEEDS.start}-{DEMO_SEEDS.stop - 1} (registered ranges stay untouched)")
 
-    model = load(FINAL_MODELS)["models"]["e1_s500"]["path"]
+    model = model_path()
     rule = load(V11_FROZEN)["frozen"]["RulePolicy"]
     cfg = SupervisionConfig(**load(SELECTION)["selected_config"])
     day = DaySpec(a.family, MIXTURE_CELLS[a.cell], a.seed)

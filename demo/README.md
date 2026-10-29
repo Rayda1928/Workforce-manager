@@ -7,7 +7,52 @@ is the pre-registered final test V1.1 (240 days, `reports/final_test_v1_1_report
 Both demos use the project code read-only: nothing under `src/`, `tests/`, `scripts/`, `configs/`, `docs/` or
 `artifacts/` is written.
 
-## 0. Product dashboard: "Ozone Voyages Contact Centre — Workforce Manager" (default)
+## Installation sur un autre PC (Windows, Python 3.12)
+
+```powershell
+git clone https://github.com/Rayda1928/Workforce-manager.git callverse-workforce-rl
+cd callverse-workforce-rl
+py -3.12 -m venv demo\.venv
+demo\.venv\Scripts\python.exe -m pip install -r demo\requirements.txt
+"$PWD\src" | Out-File -Encoding ascii demo\.venv\Lib\site-packages\callverse_src.pth
+powershell -ExecutionPolicy Bypass -File demo\run_dashboard.ps1     # puis http://localhost:8501
+```
+The repository versions only the frozen artifacts the demo reads (about 27 MB: the PPO `e1_s500` checkpoint, the
+Phase F selection, the frozen RulePolicy, the V1.1 final-test outputs and the V2 headroom summary); the other
+artifacts (training runs, logs, large evaluation data) stay local. The checkpoint path recorded in
+`artifacts/final_test_v1_1/model_hashes.json` is absolute; `run_demo.model_path()` re-roots it on the current clone
+and checks its recorded SHA-256, so the same frozen model is used on every PC. Check: `demo\.venv\Scripts\python.exe
+-m pytest demo/tests -q`.
+
+## Application métier « Ozone Voyages — Centre de relation client » (page unique)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File demo\run_dashboard.ps1     # puis http://localhost:8501
+```
+ONE business page, entirely in French (`dashboard/metier/ozone.py`, data in `product/business.py`, `GET /biz/*`):
+
+| Zone | Contenu |
+|---|---|
+| **En-tête** | « Ozone Voyages — Centre de relation client », « Pilotage intelligent des demandes clients », « Simulation — Données synthétiques »; simulated time, scénario, day, simulation status, **politique active** (from the supervisor mode, = POLICY_BY_MODE) and supervisor state; the state-dependent command (Pause / Reprendre / Consulter le bilan) and **🎬 Préparer une démonstration** |
+| **Indicateurs** | contacts reçus, décisions vers l'IA, taux de résolution observé, taux d'abandon, demandes en attente (online; pending callbacks stated separately), conseillers disponibles; then occupation, échecs IA at the last supervisor check (rate, failures and AI treatments on the same window), charge humaine cumulée, rappels programmés / résolus / échoués. Each card states its numerator / denominator or its observation time. Validation card only when the supervisor asks; « À surveiller » chips |
+| **Suivi des demandes clients** | contacts, most recent first (Contact, Heure, Demande, Canal, Priorité = urgence estimée, Routage, Statut, Résultat observé, Attente), search + statut / routage / résultat filters; clicking a row opens the 7-step journey (demande reçue → analyse → charge du centre → décision de routage with the recorded mask and `policy_used` → orientation → traitement simulé, tagged « Parcours simulé par le Digital Twin » → résultat) |
+| **Activité, routage et qualité de service** | contacts reçus / 15 min by channel; routing totals for the 4 actions (zeros kept); advisor occupation; online waiting vs pending callbacks; résolutions / abandons / échecs IA per 15 min |
+| **Superviseur** | centre state and active policy, last check (AI failures, abandonment, queue) with the factual reason an alert did or did not fire, recent alerts and recommendations, journal on demand |
+
+KPI definitions (recorded decisions, observable events or observed state only; a rate on an empty denominator is
+« Indisponible »): `kpis()` in `product/business.py`. CALLBACK is a simulated routing path (no real call is made).
+
+**Mode démonstration** (dialog): choose one of the 8 implemented scenarios; the day is selected automatically (the
+next day of that type in the fixed order 9010–9099, shown before starting); speed Lente / Normale / Rapide (1 simulated
+hour ≈ 40 / 20 / 10 s; decisions are identical at every speed, tested); Démarrer. Before the first start nothing runs
+(`LiveOperations(idle=True)`). Restarting while a day runs requires ticking « Interrompre la journée en cours ».
+At the end: « Consulter le bilan » (business summary of the day actually simulated, no comparison between policies).
+
+Not shown in the business page by design: reward, confidence intervals, policy comparisons, the 240-day evaluation,
+headroom, training details, artefact paths. The selected client is kept in the URL (`?client=`), so a browser
+refresh keeps it; the day itself lives in the service and is never reset by a refresh.
+
+## 0. Product dashboard: "Ozone Voyages Contact Centre — Workforce Manager" (earlier version, not registered)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File demo\run_dashboard.ps1

@@ -142,8 +142,8 @@ def test_live_advances_and_chains_days_in_fixed_order():
     assert len(feed) == 3 and re.match(r"^\d\d:\d\d · \w+ · .+ · AI confidence \d\.\d\d → ", feed[-1]["text"])
     ch = client.get("/live/charts").json()
     assert ch["alert_threshold"] == frozen_inputs()[2].t_ai and ch["arrivals"] and ch["routing"] and ch["queue"]
-    assert client.post("/live/pause").json() == {"paused": True} and ops.paused
-    assert client.post("/live/resume").json() == {"paused": False} and not ops.paused
+    assert client.post("/live/pause").json() == {"paused": True, "phase": "pause"} and ops.paused
+    assert client.post("/live/resume").json() == {"paused": False, "phase": "en_cours"} and not ops.paused
 
 
 # ---------------------------------------------------------------------------------------------- manager inbox

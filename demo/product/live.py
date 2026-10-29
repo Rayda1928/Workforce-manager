@@ -111,7 +111,9 @@ class CapturingPerception:
         o = p.observation
         self.sink.append({"contact_id": p.contact_id, "t": p.timestamp, "channel": o.channel.value,
                           "request_type": o.request_type.value, "language": o.language_dialect.value,
-                          "ai_confidence": float(o.ai_resolution_score), "first_contact": o.routing_attempt_count == 0})
+                          "ai_confidence": float(o.ai_resolution_score), "first_contact": o.routing_attempt_count == 0,
+                          "obs": o.to_dict(), "mask": list(p.action_mask.valid),
+                          "mask_reasons": {k: list(v) for k, v in p.action_mask.reasons.items()}})
         return p
 
 
@@ -127,6 +129,8 @@ class LiveDay(DemoSession):
         self.perception = CapturingPerception(self.perception, self.percepts)
         self.service_waits: list[float] = []
         self.ai_failures = 0
+        self.contact_events: dict[str, list[dict[str, Any]]] = defaultdict(list)  # observable events per contact
+        self.arrivals = 0
 
     def _observe(self) -> None:  # same events, same order as DemoSession._observe; adds observable counters
         events = self.perception.new_events()
@@ -134,7 +138,19 @@ class LiveDay(DemoSession):
         self.service_waits += [float(e.data["online_wait"]) for e in events
                                if e.event_type == "HUMAN_SERVICE_STARTED" and "online_wait" in e.data]
         self.ai_failures += sum(1 for e in events if e.event_type in ("AI_VISIBLE_FAILURE", "FALSE_AI_DISCOVERED"))
+        self.arrivals += sum(1 for e in events if e.event_type == "ARRIVAL")
+        for e in events:
+            if e.contact_id is not None:
+                self.contact_events[e.contact_id].append({"t": e.timestamp, "type": e.event_type, "data": dict(e.data)})
         self.agent.observe(events)
+
+    def _sample(self) -> None:  # DemoSession samples plus observable staffing / callback fields (display only)
+        n = len(self.series)
+        super()._sample()
+        obs = self.agent.memory.last_percept.observation
+        for row in self.series[n:]:
+            row |= {"humans_available": int(obs.humans_available), "human_utilization": float(obs.human_utilization),
+                    "callbacks_pending": int(obs.callbacks_pending), "wait_queue": int(obs.wait_queue_size)}
 
     # ---------------------------------------------------------------------------------------------- views
     def pending(self) -> dict[str, Any] | None:
@@ -244,7 +260,8 @@ def feed_row(day: LiveDay, r: dict[str, Any], p: dict[str, Any]) -> dict[str, An
 class LiveOperations:
     """Runs SCHEDULE day after day. Thread-safe; the background clock is optional (tests drive tick() directly)."""
 
-    def __init__(self, schedule=SCHEDULE) -> None:
+    def __init__(self, schedule=SCHEDULE, idle: bool = False) -> None:
+        """idle=True (business app): nothing runs until a scenario is started; idle=False keeps the chained product mode."""
         self.schedule = tuple(schedule)
         for seed, _, _ in self.schedule:
             check_seed(seed)
@@ -259,6 +276,9 @@ class LiveOperations:
         self.chain = True  # False once a day type is chosen: the chosen day then stops at its end
         self.speed = 1.0
         self.used = Counter({self.schedule[0][1]: 1})  # days already started, per day type
+        self.started = True
+        if idle:  # the placeholder day is never run nor counted as used
+            self.started, self.paused, self.chain, self.used = False, True, False, Counter()
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
 
@@ -268,6 +288,8 @@ class LiveOperations:
 
     def tick(self, sim_minutes: float) -> None:
         with self.lock:
+            if not self.started:  # idle business app: nothing runs before a scenario is started
+                return
             if self.day.finished:
                 if not self.chain:
                     return
@@ -280,19 +302,34 @@ class LiveOperations:
             if self.day.finished:
                 self.finished_at = time.monotonic()
 
-    def start_family(self, family: str) -> dict[str, Any]:
-        """Start the NEXT day of this type in the fixed SCHEDULE order (1st, 2nd, ... day of that type): the choice is
-        the type only, never a particular day, so no day is picked for what it shows."""
+    def _family_index(self, family: str) -> int:
         idx = [i for i, (_, f, _) in enumerate(self.schedule) if f == family]
         if not idx:
             raise LookupError(f"no demo day of this type: {family}")
+        return idx[self.used[family] % len(idx)]
+
+    def next_day(self, family: str) -> dict[str, Any]:
+        """The day start_family(family) would run, without starting it (automatic, fixed-order selection)."""
+        i = self._family_index(family)
+        return {"index": i, "date": day_date(i).isoformat(), "day_title": day_title(i)}
+
+    def phase(self) -> str:
+        if not self.started:
+            return "pret"
+        if self.day.finished:
+            return "terminee"
+        return "pause" if self.paused else "en_cours"
+
+    def start_family(self, family: str) -> dict[str, Any]:
+        """Start the NEXT day of this type in the fixed SCHEDULE order (1st, 2nd, ... day of that type): the choice is
+        the type only, never a particular day, so no day is picked for what it shows."""
         with self.lock:
-            i = idx[self.used[family] % len(idx)]
+            i = self._family_index(family)
             self.used[family] += 1
             if self.day.actions:
                 self.history = (self.history + [self.day])[-HISTORY_DAYS:]
             self.index, self.day = i, self._start(i)
-            self.finished_at, self.chain, self.paused = None, False, False
+            self.finished_at, self.chain, self.paused, self.started = None, False, False, True
             return {"day_title": self.day.title}
 
     def respond(self, decision: str) -> dict[str, Any]:

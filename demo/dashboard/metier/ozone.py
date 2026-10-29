@@ -1,0 +1,528 @@
+"""Ozone Voyages — Centre de relation client : page métier unique (pilotage intelligent des demandes clients).
+
+En-tête (scénario, heure simulée, statut de la simulation, politique active) · indicateurs · suivi des demandes clients
+(liste + parcours d'un contact) · activité, routage, ressources et qualité de service · superviseur. Le mode
+démonstration s'ouvre depuis l'en-tête (fenêtre de dialogue). Toutes les données viennent du service
+(demo/product/server.py, GET /biz/*, /live/*) : Digital Twin réel, politique PPO gelée, superviseur Phase F gelé.
+
+Structure Streamlit : l'en-tête et les fenêtres de dialogue sont dans l'exécution principale (elles restent ouvertes
+pendant les rafraîchissements) ; les zones de données sont des fragments rafraîchis toutes les quelques secondes.
+"""
+
+from functools import partial
+
+import altair as alt
+import pandas as pd
+import streamlit as st
+
+from metier import commun as C
+
+ss = st.session_state
+VITESSES = {"Lente": 0.5, "Normale": 1.0, "Rapide": 2.0}
+PHASE = {"pret": ("Prête · en attente de démarrage", "#6B7280"), "en_cours": ("En cours", "#1E8E3E"),
+         "pause": ("En pause", "#E37400"), "terminee": ("Journée terminée", "#1565C0")}
+BADGE_AFF = {"Assistant IA": ("#E8F0FE", "#1A4FA0"), "Conseiller humain": ("#FFF1E0", "#9A4A00"),
+             "En attente": ("#F1F3F5", "#4B5563"), "Rappel programmé": ("#E6F6F4", "#11645B")}
+BADGE_ETAT = {"En cours": ("#E8F0FE", "#1A4FA0"), "En attente": ("#FFF4E5", "#8A4B00"),
+              "Rappel en cours": ("#E6F6F4", "#11645B"), "Terminé": ("#F1F3F5", "#374151")}
+AFF_COULEUR = {"Assistant IA": C.BLEU, "Conseiller humain": C.ORANGE, "En attente": "#90A4AE", "Rappel programmé": "#26A69A"}
+ETATS = ["Tous les statuts", "En cours", "En attente", "Rappel en cours", "Terminé"]
+AFFS = ["Tous les routages", "Assistant IA", "Conseiller humain", "En attente", "Rappel programmé"]
+RESULTATS = ["Tous les résultats", "Résolu", "Abandon", "Échec", "Aucun pour l'instant"]
+ETAPE = {"ARRIVAL": "📥", "AI_ATTEMPT_STARTED": "🤖", "AI_APPARENT_RESOLUTION": "✅", "HUMAN_RESOLVED": "✅",
+         "CALLBACK_RESOLVED": "✅", "AI_VISIBLE_FAILURE": "⚠️", "FALSE_AI_DISCOVERED": "⚠️", "AI_ESCALATION": "↪️",
+         "ABANDONMENT": "⛔", "HUMAN_QUEUE_ENTERED": "⏳", "WAIT_STARTED": "⏳", "HUMAN_SERVICE_STARTED": "🧑‍💼",
+         "CALLBACK_SCHEDULED": "📅", "CALLBACK_ATTEMPT_STARTED": "📞", "CALLBACK_ATTEMPT_FAILED": "📵",
+         "CALLBACK_REACHED": "📞", "CALLBACK_FAILED": "⛔", "CALLBACK_WINDOW_EXPIRED": "⛔", "CALLBACK_DROPOUT": "⛔",
+         "DEADLINE_MISSED": "⛔"}
+ORIENTATION = {"AI": "La demande est confiée à l'assistant IA.", "HUMAN": "La demande rejoint la file des conseillers.",
+               "WAIT": "La demande est mise en attente courte, puis réévaluée.",
+               "CALLBACK": "Un rappel est programmé : un conseiller rappellera le client."}
+
+C.setup()
+st.markdown("""<style>
+[data-testid="stElementToolbar"] {display:none;}
+.stApp {background:#F6F8FC;}
+.ov-head {background:linear-gradient(90deg,#FFFFFF 0%,#EEF5FF 100%); border:1px solid #E1E8F2; border-radius:16px;
+          padding:.75rem 1rem;}
+.ov-h1 {font-size:1.5rem; font-weight:800; color:#0B2545; line-height:1.15;}
+.ov-h2 {color:#1565C0; font-size:.95rem; font-weight:600; margin:.1rem 0 .35rem 0;}
+.ov-chip {display:inline-block; border-radius:999px; padding:.2rem .7rem; font-size:.82rem; font-weight:600; margin:.1rem .25rem .1rem 0;}
+.ov-pill {display:inline-block; border-radius:6px; padding:.05rem .45rem; font-size:.78rem; font-weight:600; margin:.05rem .15rem .05rem 0;}
+.ov-tl {border-left:2px solid #D6DEE8; margin-left:.4rem; padding-left:.8rem;}
+.ov-tl div {margin:.12rem 0; font-size:.86rem;} .ov-tl b {color:#0B2545;}
+.ov-empty {background:#fff; border:1px dashed #CBD5E1; border-radius:12px; padding:1.2rem; text-align:center; color:#4B5563;}
+.ov-kpi .v {font-size:clamp(1.15rem, 1.9vw, 1.7rem);}
+.ov-kpi.s {padding:.45rem .7rem;} .ov-kpi.s .v {font-size:1.15rem;}
+.ov-meta-l {font-size:.72rem; color:#6B7280; text-transform:uppercase; letter-spacing:.3px; font-weight:600;}
+.ov-meta-v {font-size:.95rem; color:#0B2545; font-weight:700;}
+.ov-step {display:flex; gap:.6rem; margin:.35rem 0;}
+.ov-step .n {flex:0 0 1.5rem; height:1.5rem; border-radius:999px; background:#1565C0; color:#fff; font-size:.78rem;
+             font-weight:700; display:flex; align-items:center; justify-content:center;}
+.ov-step .c {font-size:.87rem; color:#374151;} .ov-step .c b {color:#0B2545;}
+.ov-twin {display:inline-block; background:#F3E8FF; color:#6B21A8; border-radius:999px; padding:.05rem .55rem;
+          font-size:.74rem; font-weight:600;}
+</style>""", unsafe_allow_html=True)
+
+
+def badge(text: str, colors: dict, key: str | None = None) -> str:
+    bg, fg = colors.get(key or text, ("#F1F3F5", "#374151"))
+    return f"<span class='ov-pill' style='background:{bg};color:{fg}'>{text}</span>"
+
+
+def badge_resultat(r: str) -> str:
+    if r.startswith("Résolu"):
+        return badge(r, {r: ("#E6F4EA", "#1E6B34")})
+    return badge(r, {r: ("#FDE8E8", "#9B1C1C")}) if r not in ("—", "") else badge("—", {})
+
+
+def carte(col, label: str, m: dict, fmt, small: bool = False, color: str | None = None) -> None:
+    cls = "ov-kpi s" if small else "ov-kpi"
+    top = f" style='border-top:3px solid {color}'" if color else ""
+    if m["available"]:
+        col.markdown(f"<div class='{cls}'{top}><div class='l'>{label}</div><div class='v'>{fmt(m['value'])}</div>"
+                     f"<div class='n'>{m.get('note') or ''}</div></div>", unsafe_allow_html=True)
+    else:
+        col.markdown(f"<div class='{cls} na'><div class='l'>{label}</div><div class='v'>Indisponible</div>"
+                     f"<div class='n'>{m.get('note') or 'aucune donnée pour l’instant'}</div></div>", unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------------------------------------- dialogues
+@st.dialog("Préparer une démonstration", width="large")
+def preparer() -> None:
+    sc = C.get("/biz/scenarios")
+    o = C.get("/biz/overview")
+    lab = {s["code"]: s for s in sc}
+    code = st.radio("Scénario de la journée", list(lab), format_func=lambda c: lab[c]["libelle"], horizontal=True)
+    st.markdown(f"<div class='ov-card'><div class='t'>{lab[code]['libelle']}</div><div class='m'>{lab[code]['description']}<br>"
+                f"Journée sélectionnée automatiquement : <b>{lab[code]['journee']}</b> (prochaine journée de ce type dans un "
+                "ordre fixé à l'avance, quel que soit son résultat)</div></div>", unsafe_allow_html=True)
+    vit = st.radio("Vitesse de la démonstration", list(VITESSES), index=1, horizontal=True,
+                   help="Lente : 1 h simulée ≈ 40 s · Normale ≈ 20 s · Rapide ≈ 10 s. La vitesse ne change pas les décisions.")
+    busy = o["phase"] in ("en_cours", "pause")
+    ok = True
+    if busy:
+        ok = st.checkbox(f"Interrompre la journée en cours ({o['jour']}, {o['scenario']}, {o['heure']})")
+    a, b = st.columns(2)
+    if a.button("▶ Démarrer", type="primary", width="stretch", disabled=not ok):
+        C.post("/live/speed", params={"x": VITESSES[vit]})
+        C.post("/live/start", json={"family": code})
+        ss.pop("client", None)
+        st.query_params.clear()
+        st.rerun()
+    if busy and b.button("Appliquer seulement la vitesse", width="stretch"):
+        C.post("/live/speed", params={"x": VITESSES[vit]})
+        st.rerun()
+
+
+@st.dialog("Bilan de la journée", width="large")
+def bilan() -> None:
+    b = C.get("/biz/bilan")
+    st.markdown(f"**{b['jour']} · {b['scenario']}** — {'journée terminée' if b['terminee'] else 'en cours, à ' + b['heure']}")
+    na = lambda v, f: f(v) if v is not None else "Indisponible"
+    cb = b["rappels"]
+    lignes = ((("Contacts reçus", C.num(b["demandes_recues"], 0)), ("Contacts résolus", C.num(b["resolues"], 0)),
+               ("Contacts abandonnés", C.num(b["abandonnees"], 0)), ("Contacts non terminés", C.num(b["non_termines"], 0))),
+              (("Décisions vers l'IA", na(b["decisions_ia"], C.pct)), ("Charge humaine", C.duree(b["charge_humaine"])),
+               ("Attente moyenne / max.", f"{na(b['attente_moyenne'], C.duree)} / {na(b['attente_max'], C.duree)}"),
+               ("Échecs IA observés", C.num(b["echecs_ia"], 0))),
+              (("Rappels programmés", C.num(cb["programmes"], 0)), ("Rappels résolus", C.num(cb["resolus"], 0)),
+               ("Rappels échoués", C.num(cb["echoues"], 0)), ("Alertes du superviseur", C.num(b["alertes"], 0))))
+    for ligne in lignes:
+        for col, (l, v) in zip(st.columns(4), ligne):
+            col.markdown(f"<div class='ov-kpi s'><div class='l'>{l}</div><div class='v'>{v}</div></div>", unsafe_allow_html=True)
+    st.caption(f"Résolus : dont {b['dont_ia_apparentes']} résolutions IA apparentes (fausses résolutions découvertes exclues). "
+               f"Autres issues sans résolution : {b['autres_echecs']} (rappels échoués, échéances manquées, fausses résolutions "
+               f"découvertes). Non terminés : contacts encore en cours à {b['heure']}. Rappels encore ouverts : {cb['ouverts']}. "
+               f"{b['decisions']} décisions de routage. Calculé sur les événements de la journée simulée.")
+    if b["liste_alertes"]:
+        st.markdown("**Principales alertes**")
+        for a in b["liste_alertes"][:5]:
+            st.markdown(f"- {a['heure']} · {a['alerte']} {C.pct(a['valeur'])} (seuil {C.pct(a['seuil'])}) — {a['decision']}"
+                        + (f" · {a['suite']}" if a["suite"] else ""))
+    for i in b["interventions"]:
+        st.markdown(f"- Proposition de règle de prudence à {i['envoyee']} : **{i['reponse']}**")
+    if st.button("Préparer une nouvelle démonstration", type="primary"):
+        ss.ouvrir = "preparer"
+        st.rerun()
+
+
+# ---------------------------------------------------------------------------------------------- en-tête
+h = st.columns([2.2, 3.6, 1.2], vertical_alignment="center")
+h[0].markdown("<div class='ov-h1'>✈ Ozone Voyages — Centre de relation client</div>"
+              "<div class='ov-h2'>Pilotage intelligent des demandes clients</div>"
+              "<span class='ov-demo'>Simulation — Données synthétiques</span>", unsafe_allow_html=True)
+if h[2].button("🎬 Préparer une démonstration", width="stretch"):
+    preparer()
+if ss.pop("ouvrir", None) == "preparer":
+    preparer()
+if ss.pop("ouvrir_bilan", False):
+    bilan()
+
+
+@st.fragment(run_every=2.0)
+def statut() -> None:
+    o = C.get("/biz/overview")
+    ph = o["phase"]
+    lib, coul = PHASE[ph]
+    meta = lambda l, v: f"<div><div class='ov-meta-l'>{l}</div><div class='ov-meta-v'>{v}</div></div>"
+    c = st.columns([3, 1], vertical_alignment="center")
+    if ph == "pret":
+        c[0].markdown(f"<div style='display:flex;gap:1.1rem;justify-content:flex-end'>{meta('Simulation', lib)}</div>",
+                      unsafe_allow_html=True)
+        return
+    e = o["etat"]
+    c[0].markdown("<div style='display:flex;gap:1.1rem;justify-content:flex-end;align-items:center;flex-wrap:wrap'>"
+                  f"<div><div class='ov-meta-l'>Heure simulée</div><div class='ov-clock'>{o['heure']}</div></div>"
+                  + meta("Scénario", o["scenario"]) + meta("Journée", o["jour"])
+                  + meta("Simulation", f"<span style='color:{coul}'>● {lib}</span>")
+                  + meta("Politique active", o["politique"])
+                  + meta("Superviseur", f"<span style='color:{C.NIVEAU_COULEUR[e['niveau']]}'>● {e['libelle']}</span>")
+                  + "</div>", unsafe_allow_html=True)
+    with c[1]:
+        if ph == "en_cours" and st.button("⏸ Pause", width="stretch", key="pause"):
+            C.post("/live/pause")
+            st.rerun(scope="fragment")
+        elif ph == "pause" and st.button("▶ Reprendre", width="stretch", type="primary", key="reprendre"):
+            C.post("/live/resume")
+            st.rerun(scope="fragment")
+        elif ph == "terminee" and st.button("📋 Consulter le bilan", width="stretch", type="primary", key="bilan_h"):
+            ss.ouvrir_bilan = True
+            st.rerun()
+
+
+with h[1]:
+    statut()
+
+
+# ---------------------------------------------------------------------------------------------- indicateurs
+def selectionner(key: str) -> None:
+    rows = ss[key].selection.rows
+    if rows:
+        date, cid = ss[f"{key}_ids"][rows[0]]
+        ss.client = f"{date}|{cid}"
+        st.query_params["client"] = ss.client
+
+
+def reinitialiser() -> None:
+    ss.recherche, ss.f_statut, ss.f_aff, ss.f_res = "", ETATS[0], AFFS[0], RESULTATS[0]
+
+
+@st.fragment(run_every=2.0)
+def indicateurs() -> None:
+    o = C.get("/biz/overview")
+    k = o["kpis"]
+    entier = lambda v: C.num(v, 0)
+    r = st.columns(6)
+    carte(r[0], "Contacts reçus", k["contacts_recus"], entier)
+    carte(r[1], "Décisions vers l'IA", k["decisions_ia"], C.pct)
+    carte(r[2], "Taux de résolution observé", k["resolution"], lambda v: C.pct(v, 1))
+    carte(r[3], "Taux d'abandon", k["abandon"], lambda v: C.pct(v, 1))
+    en, cb = k["en_ligne"], k["rappels_en_attente"]
+    carte(r[4], "Demandes en attente", en | ({"note": f"en ligne · + {cb['value']} rappel(s) en attente · {cb['note']}"}
+                                             if en["available"] else {}), entier)
+    carte(r[5], "Conseillers disponibles", k["conseillers_disponibles"], entier)
+    ia = k["echec_ia"]
+    lvl = C.ROUGE if ia["available"] and ia["value"] > 0.6 else C.ORANGE if ia["available"] and ia["value"] >= 0.45 else None
+    s = st.columns(6)
+    carte(s[0], "Occupation des conseillers", k["occupation_conseillers"], C.pct, small=True)
+    carte(s[1], "Échecs IA · dernier contrôle", ia | {"note": f"{ia['note']} · seuil 60 %"}, C.pct, small=True, color=lvl)
+    carte(s[2], "Charge humaine cumulée", k["charge_humaine"] | {"note": "interactions terminées depuis 08:00"}, C.duree, small=True)
+    carte(s[3], "Rappels programmés", k["rappels_programmes"] | {"note": f"dont {k['rappels_ouverts']['value']} encore ouvert(s)"},
+          entier, small=True)
+    carte(s[4], "Rappels résolus", k["rappels_resolus"], entier, small=True)
+    carte(s[5], "Rappels échoués", k["rappels_echoues"], entier, small=True)
+
+    if o["phase"] == "pret":
+        st.markdown("<div class='ov-empty' style='margin-top:.8rem'><b>Aucune journée en cours.</b><br>Cliquez sur « Préparer une "
+                    "démonstration » pour choisir un scénario : les contacts arriveront progressivement et la politique de "
+                    "routage les orientera en direct.</div>", unsafe_allow_html=True)
+        return
+    if o["phase"] == "terminee":
+        st.success("Journée terminée. Consultez le bilan ou préparez une nouvelle démonstration (en haut à droite).")
+
+    att = C.get("/biz/attention")
+    v = att["validation"]
+    if v:
+        with st.container(border=True):
+            a = v.get("alert") or {}
+            w = a.get("whatif") or {}
+            st.markdown(f"#### 🔔 Validation demandée · {v['sent']}")
+            st.markdown(f"**Situation détectée :** {C.TRIGGER_FR.get(a.get('trigger'), 'indicateur')} de "
+                        f"**{C.pct(a.get('observed', 0))}** (seuil {C.pct(a.get('threshold', 0.6))}).  \n**Proposition du "
+                        "superviseur :** appliquer la règle de prudence pendant 30 minutes, puis retour automatique à PPO.")
+            if w:
+                st.markdown(f"**Estimation du superviseur :** sur {w['k']} évolutions simulées des 2 prochaines heures, la règle de "
+                            f"prudence fait mieux dans {C.pct(w['share_positive'])} des cas (effet estimé "
+                            f"{C.num(w['estimated_gain'], 1, True)} points sur l'indicateur de service du simulateur).")
+            st.caption(f"Sans réponse, la règle standard du responsable s'applique à {v['auto_answer_at']}.")
+            b1, b2, _ = st.columns([1, 1, 4])
+            if b1.button("✅ Approuver", type="primary", key=f"ok{v['request_id']}", width="stretch"):
+                C.post("/live/manager", json={"decision": "approve"})
+                st.toast("Proposition approuvée : règle de prudence pendant 30 minutes.")
+                st.rerun(scope="fragment")
+            if b2.button("❌ Refuser", key=f"no{v['request_id']}", width="stretch"):
+                C.post("/live/manager", json={"decision": "refuse"})
+                st.toast("Proposition refusée : PPO continue d'orienter les demandes.")
+                st.rerun(scope="fragment")
+    chips = []
+    if att["en_attente"]:
+        chips.append((f"⏳ {len(att['en_attente'])} demande(s) en attente en ligne", "#FFF4E5", "#8A4B00"))
+    if att["rappels"]:
+        chips.append((f"📞 {len(att['rappels'])} rappel(s) en cours", "#E6F6F4", "#11645B"))
+    for i in att["incidents"]:
+        chips.append(("⚠️ " + i["texte"], "#FDE8E8", "#9B1C1C"))
+    html = "".join(f"<span class='ov-chip' style='background:{bg};color:{fg}'>{t}</span>" for t, bg, fg in chips)
+    st.markdown("<div style='margin:.45rem 0 .1rem 0'><b style='color:#0B2545'>À surveiller :</b> "
+                + (html or "<span class='ov-note'>Aucune demande nécessitant une intervention actuellement.</span>") + "</div>",
+                unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------------------------------------- suivi des demandes
+def groupe_resultat(r: str) -> str:
+    return "Aucun pour l'instant" if r == "—" else "Résolu" if r.startswith("Résolu") else "Abandon" if r == "Abandon" else "Échec"
+
+
+@st.fragment(run_every=3.0)
+def suivi() -> None:
+    o = C.get("/biz/overview")
+    if o["phase"] == "pret":
+        return
+    C.section("Suivi des demandes clients")
+    rows = C.get("/biz/contacts", jour_courant=True)
+    f = st.columns([1.5, 1, 1, 1, 0.75])
+    q = f[0].text_input("Rechercher un contact", key="recherche", placeholder="Identifiant, ex. C00123",
+                        label_visibility="collapsed")
+    g = f[1].selectbox("Statut", ETATS, key="f_statut", label_visibility="collapsed")
+    a = f[2].selectbox("Routage", AFFS, key="f_aff", label_visibility="collapsed")
+    res = f[3].selectbox("Résultat", RESULTATS, key="f_res", label_visibility="collapsed")
+    f[4].button("Réinitialiser", on_click=reinitialiser, width="stretch")
+    vis = [r for r in rows if (not q or q.strip().upper() in r["identifiant"]) and (g == ETATS[0] or r["etat"] == g)
+           and (a == AFFS[0] or r["affectation"] == a) and (res == RESULTATS[0] or groupe_resultat(r["resultat"]) == res)]
+    vis = sorted(vis, key=lambda r: r["t"], reverse=True)
+    left, right = st.columns([1.35, 1])
+    with left:
+        n_dec = sum(r["decisions"] for r in rows)
+        st.caption(f"{len(vis)} contact(s) affiché(s) sur {len(rows)} · {n_dec} décisions de routage (un contact peut en "
+                   "recevoir plusieurs). Priorité = urgence estimée à l'accueil. Cliquez sur une ligne pour suivre son parcours.")
+        if not vis:
+            st.markdown("<div class='ov-empty'>Aucun contact ne correspond à la recherche.</div>", unsafe_allow_html=True)
+        else:
+            shown = vis[:250]
+            df = pd.DataFrame([{"Contact": r["identifiant"], "Heure": r["heure"], "Demande": r["type_demande"],
+                                "Canal": r["canal"], "Priorité": r["priorite"], "Routage": r["affectation"],
+                                "Statut": r["etat"], "Résultat observé": r["resultat"],
+                                "Attente": C.duree(r["attente_min"]) if r["attente_min"] is not None else "—"} for r in shown])
+            col = lambda colors: (lambda c: [f"background-color:{colors.get(v, ('#fff', '#111'))[0]};"
+                                             f"color:{colors.get(v, ('#fff', '#111'))[1]};font-weight:600" for v in c])
+            res_col = lambda c: ["color:#1E6B34;font-weight:600" if v.startswith("Résolu") else
+                                 "color:#6B7280" if v == "—" else "color:#9B1C1C;font-weight:600" for v in c]
+            sty = (df.style.apply(col(BADGE_AFF), subset=["Routage"]).apply(col(BADGE_ETAT), subset=["Statut"])
+                   .apply(res_col, subset=["Résultat observé"]))
+            key = f"tbl_{len(rows)}_{g}_{a}_{res}_{q}"  # re-keyed when the data changes: the followed contact is kept by id
+            ss[f"{key}_ids"] = [(r["date"], r["identifiant"]) for r in shown]
+            st.dataframe(sty, hide_index=True, width="stretch", height=430, on_select=partial(selectionner, key),
+                         selection_mode="single-row", key=key)
+            if len(vis) > 250:
+                st.caption("Les 250 contacts les plus récents sont affichés ; utilisez la recherche pour un contact plus ancien.")
+    with right:
+        parcours()
+
+
+def etape(n: int, titre: str, corps: str) -> str:
+    return f"<div class='ov-step'><div class='n'>{n}</div><div class='c'><b>{titre}</b><br>{corps}</div></div>"
+
+
+def parcours() -> None:
+    sel = ss.get("client") or st.query_params.get("client")
+    if not sel:
+        st.markdown("<div class='ov-empty'><b>Parcours d'un contact</b><br>Sélectionnez une ligne de la liste pour suivre une "
+                    "demande : arrivée → analyse → charge du centre → décision de routage → orientation → traitement simulé → "
+                    "résultat.</div>", unsafe_allow_html=True)
+        return
+    date, cid = sel.split("|", 1)
+    try:
+        r = C.requests.get(f"{C.API}/biz/contact/{date}/{cid}", timeout=30)
+    except C.requests.RequestException:
+        st.error("Le service ne répond pas : parcours indisponible.")
+        return
+    if r.status_code != 200:  # e.g. a contact of a day that is no longer kept
+        ss.pop("client", None)
+        st.query_params.clear()
+        st.markdown("<div class='ov-empty'>Ce contact ne fait plus partie des journées consultées.</div>", unsafe_allow_html=True)
+        return
+    d = r.json()
+    i = d["info"]
+    dec = d["decisions"][-1]
+    e = dec["etat"]
+    with st.container(border=True):
+        top = st.columns([3, 1])
+        etat = "Terminé" if d["termine"] else ("Rappel en cours" if d["groupe"] == "Rappel programmé" else
+                                                "En attente" if d["groupe"] == "En attente" else "En cours")
+        top[0].markdown(f"<div class='ov-section' style='margin:0'>Demande : {i['Type de demande'].lower()}</div>"
+                        f"<span class='ov-note'>Contact {cid}</span> {badge(etat, BADGE_ETAT)} "
+                        f"{badge_resultat(d['resultat'] or '—')}", unsafe_allow_html=True)
+        if top[1].button("✕ Fermer", key="fermer"):
+            ss.pop("client", None)
+            st.query_params.clear()
+            st.rerun(scope="fragment")
+        conseiller = i["Demande explicite d'un conseiller"]
+        occ, fail = e["Taux d'occupation des conseillers"], e["Taux d'échec IA récent"]
+        s = etape(1, f"Demande reçue · {d['arrivee']}", f"{i['Canal']} · {i['Langue']} · priorité {d['priorite']}")
+        s += etape(2, "Analyse de la demande",
+                   f"Urgence estimée : {i['Urgence estimée']} · sensibilité : {i['Sensibilité estimée']} · échéance "
+                   f"{i['Échéance estimée']}<br>Score de résolution IA estimé : <b>{C.pct(dec['confiance_ia'])}</b> · "
+                   f"demande un conseiller : {conseiller} · rappel accepté : {i['Rappel accepté par le client']}")
+        s += etape(3, f"Charge du centre · {dec['heure']}",
+                   f"{e['Conseillers disponibles']} conseiller(s) disponible(s) · occupation {C.pct(occ)} · "
+                   f"{e['Clients en file conseiller']} en file · attente max {C.duree(e['Attente la plus longue (min)'])} · "
+                   f"{e['Rappels en attente']} rappel(s) en attente · échec IA récent {C.pct(fail)}")
+        allowed = " ".join(badge(("✓ " if x["autorisee"] else "✗ ") + x["action"], {}, None) if x["autorisee"] else
+                           f"<span class='ov-pill' style='background:#F3F4F6;color:#9CA3AF' title='{x['motif']}'>✗ {x['action']}"
+                           "</span>" for x in dec["autorisees"])
+        notes = []
+        if dec["contraint"]:
+            notes.append("choix contraint : c'était la seule action autorisée")
+        if dec["regle_de_securite"]:
+            notes.append(f"action ajustée par un garde-fou ({dec['regle_de_securite']})")
+        if len(d["decisions"]) > 1:
+            notes.append(f"{len(d['decisions'])} décisions pour ce contact (voir le parcours)")
+        bloque = [f"{x['action']} : {x['motif']}" for x in dec["autorisees"] if not x["autorisee"]]
+        s += etape(4, "Décision de routage",
+                   f"{badge(dec['action'], BADGE_AFF)} · politique utilisée : <b>{dec['decideur']}</b> · superviseur : "
+                   f"{dec['etat_systeme']}<br><span class='ov-note'>Actions autorisées : {allowed}"
+                   + (f"<br>Non autorisées — {' ; '.join(bloque)}" if bloque else "")
+                   + (f"<br>{' · '.join(notes)}" if notes else "") + "</span>")
+        s += etape(5, "Orientation", ORIENTATION[dec["action_code"]])
+        steps = [(x["t"], 1, f"{x['heure']} — <b>Décision : {x['action']}</b> <span class='ov-note'>({x['decideur']})</span>")
+                 for x in d["decisions"]]
+        steps += [(x["t"], 0 if x["type"] == "ARRIVAL" else 2, f"{x['heure']} — {ETAPE.get(x['type'], '•')} {x['evenement']}"
+                   + (f" <span class='ov-note'>(tentative {x['tentative']})</span>" if "tentative" in x else ""))
+                  for x in d["evenements"]]
+        s += etape(6, "Traitement simulé <span class='ov-twin'>Parcours simulé par le Digital Twin</span>",
+                   "<div class='ov-tl'>" + "".join(f"<div>{t}</div>" for _, _, t in sorted(steps)) + "</div>")
+        fin = d["resultat"] or "aucun résultat final enregistré pour l'instant (contact en cours)"
+        extra = ""
+        if d["resultat"] and d["resultat"].startswith("Résolu par l'IA"):
+            extra = "<br><span class='ov-note'>Résolution IA apparente : elle peut être remise en cause si une erreur est découverte.</span>"
+        cb = d["rappel"]
+        if cb:
+            extra += ("<br><span class='ov-note'>Rappel simulé : aucun appel réel n'est passé. Un rappel programmé n'est pas une "
+                      "résolution ; " + {"ouvert": "ce rappel est encore ouvert (ni résolu, ni échoué).",
+                                         "résolu": "client joint, puis demande résolue.",
+                                         "échoué": "le rappel s'est terminé sans résolution."}[cb["issue"]]
+                      + f" Tentatives : {cb['tentatives']}.</span>")
+        s += etape(7, "Résultat enregistré", f"<b>{fin}</b>{extra}")
+        st.markdown("<div><b>Parcours enregistré</b>" + s + "</div>", unsafe_allow_html=True)
+        st.caption(d["note"])
+
+
+# ---------------------------------------------------------------------------------------------- graphiques
+AXE_X = alt.X("heure:O", title=None, axis=alt.Axis(labelAngle=0, labelOverlap=True))
+
+
+def barres(rows, couleurs, titre, ytitre, empile=True):
+    df = pd.DataFrame(rows).melt("heure", var_name="serie", value_name="n").fillna(0)
+    keys = [k for k in couleurs if k in set(df["serie"])]
+    extra = {} if empile else {"xOffset": alt.XOffset("serie:N", sort=keys)}
+    return (alt.Chart(df, title=titre, height=210).mark_bar()
+            .encode(x=AXE_X, y=alt.Y("n:Q", title=ytitre, stack=True if empile else None), **extra,
+                    color=alt.Color("serie:N", title=None, legend=alt.Legend(orient="top"),
+                                    scale=alt.Scale(domain=keys, range=[couleurs[k] for k in keys])),
+                    tooltip=[alt.Tooltip("heure:O", title="Heure"), alt.Tooltip("serie:N", title="Série"),
+                             alt.Tooltip("n:Q", title="Nombre")]))
+
+
+def lignes(rows, series, couleurs, titre, ytitre, fmt=None):
+    df = pd.DataFrame(rows).melt("heure", series, "serie", "n")
+    y = alt.Y("n:Q", title=ytitre, axis=alt.Axis(format=fmt) if fmt else alt.Axis())
+    return (alt.Chart(df, title=titre, height=200).mark_line(interpolate="step-after", strokeWidth=2)
+            .encode(x=AXE_X, y=y, color=alt.Color("serie:N", title=None, legend=alt.Legend(orient="top"),
+                                                  scale=alt.Scale(domain=series, range=couleurs)),
+                    tooltip=[alt.Tooltip("heure:O", title="Heure"), alt.Tooltip("serie:N", title="Série"),
+                             alt.Tooltip("n:Q", title="Valeur", format=fmt or ",.0f")]))
+
+
+@st.fragment(run_every=4.0)
+def activite_et_supervision() -> None:
+    o = C.get("/biz/overview")
+    if o["phase"] == "pret":
+        return
+    g = C.get("/biz/charts")
+    c, d = st.columns([1.6, 1])
+    with c:
+        C.section("Activité, routage et qualité de service")
+        a, b = st.columns(2)
+        if g["demandes"]:
+            a.altair_chart(barres(g["demandes"], C.CANAL_COULEUR, "Activité — contacts reçus / 15 min", "contacts"),
+                           width="stretch")
+        rt = pd.DataFrame(g["routage"])
+        rt["texte"] = [f"{n} ({C.pct(p)})" if p is not None else str(n) for n, p in zip(rt["decisions"], rt["part"])]
+        base = alt.Chart(rt, title="Routage — décisions depuis 08:00", height=210).encode(
+            y=alt.Y("libelle:N", title=None, sort=list(rt["libelle"])), x=alt.X("decisions:Q", title="décisions"))
+        b.altair_chart(base.mark_bar().encode(color=alt.Color("libelle:N", legend=None, scale=alt.Scale(
+            domain=list(AFF_COULEUR), range=list(AFF_COULEUR.values()))), tooltip=[alt.Tooltip("libelle:N", title="Action"),
+                                                                                    alt.Tooltip("decisions:Q", title="Décisions")])
+                       + base.mark_text(align="left", dx=4, color="#374151").encode(text="texte:N"), width="stretch")
+        if g["charge"]:
+            a, b = st.columns(2)
+            a.altair_chart(lignes(g["charge"], ["Taux d'occupation"], [C.ORANGE], "Ressources — occupation des conseillers",
+                                  "occupation", fmt="%"), width="stretch")
+            b.altair_chart(lignes(g["charge"], ["Demandes en ligne", "Rappels en attente"], [C.ROUGE, "#26A69A"],
+                                  "Attente — demandes en attente", "demandes"), width="stretch")
+        if g["qualite"]:
+            st.altair_chart(barres(g["qualite"], {"Résolutions": C.VERT, "Abandons": "#6B7280", "Échecs IA": C.ROUGE},
+                                   "Qualité de service — événements / 15 min", "événements", empile=False), width="stretch")
+        st.caption("Contacts reçus et qualité : événements enregistrés par tranche de 15 min (résolutions IA apparentes incluses, "
+                   "échecs IA = échecs visibles + fausses résolutions découvertes). Routage : toutes les décisions, y compris "
+                   "les actions à 0. Ressources et attente : état observé du centre toutes les 5 min.")
+    with d:
+        superviseur(o)
+
+
+def superviseur(o: dict) -> None:
+    C.section("Superviseur")
+    e = o["etat"]
+    lvl = {"normal": "ok", "warning": "warn", "critical": "crit"}[e["niveau"]]
+    st.markdown(f"<div class='ov-card {lvl}'><div class='t'>État du centre : {e['libelle']}</div>"
+                f"<div class='m'>{e['texte']}<br>Politique active : <b>{o['politique']}</b></div></div>", unsafe_allow_html=True)
+    ia = C.get("/biz/alerte-ia")
+    ctl = o["controle"]
+    if ctl:
+        taux = "—" if ia["taux"] is None else C.pct(ia["taux"])
+        st.markdown(f"<div class='ov-card {'crit' if ia['taux'] and ia['taux'] > ia['seuil'] else 'ok'}'>"
+                    f"<div class='t'>Dernier contrôle · {ctl['heure']} (fenêtre {ctl['debut']}–{ctl['heure']})</div><div class='m'>"
+                    f"Échecs IA : <b>{taux}</b> — {ia['echecs']} échec(s) / {ia['n']} traitements IA (seuil {C.pct(ia['seuil'])})<br>"
+                    f"Abandons : <b>{C.pct(ctl['abandon'], 1) if ctl['arrivees'] else '—'}</b> — {ctl['abandons']} / "
+                    f"{ctl['arrivees']} contacts reçus<br>File conseiller : {ctl['file']} demande(s)<br>"
+                    f"<span style='color:#0B2545'>{ia['etat']}</span><br><span class='ov-note'>{ia['regle']}</span></div></div>",
+                    unsafe_allow_html=True)
+    else:
+        st.markdown("<div class='ov-card'><div class='t'>Dernier contrôle</div><div class='m'>Premier contrôle à 08:15.</div></div>",
+                    unsafe_allow_html=True)
+    sup = C.get("/biz/supervision")
+    al = [x for x in sup["alertes"] if x["jour"] == o["jour"]]
+    st.markdown("**Alertes détectées et recommandations**")
+    if not al:
+        st.caption("Aucune alerte du superviseur aujourd'hui.")
+    for x in reversed(al[-3:]):
+        suite = f" · {x['suite']}" if x["suite"] else ""
+        st.markdown(f"<div class='ov-card warn'><div class='t'>{x['heure']} · {x['alerte']} {C.pct(x['valeur'])} "
+                    f"(seuil {C.pct(x['seuil'])})</div><div class='m'>{x['decision']}{suite}</div></div>", unsafe_allow_html=True)
+    tr = [x for x in sup["transitions"] if x["jour"] == o["jour"]]
+    sc = [x for x in sup["secours"] if x["jour"] == o["jour"]]
+    if tr or sc:
+        with st.expander(f"Journal du superviseur ({len(tr)} changement(s) d'état)"):
+            if tr:
+                st.dataframe(pd.DataFrame(tr).rename(columns={"heure": "Heure", "de": "De", "vers": "Vers", "motif": "Motif"})
+                             .drop(columns=["jour"]).iloc[::-1], hide_index=True, width="stretch")
+            for x in sc:
+                st.markdown(f"- {x['heure']} : {x['evenement']}")
+    st.caption("Le superviseur applique des règles fixes (seuils, contrôle toutes les 15 min) ; il ne prend pas de décision de "
+               "routage et ne remplace pas PPO sans validation du responsable, sauf secours technique.")
+
+
+indicateurs()
+suivi()
+activite_et_supervision()
+C.pied()

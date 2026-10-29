@@ -1,0 +1,319 @@
+"""Page métier unique « Ozone Voyages — Workforce Manager » : états de la démonstration (prêt, en cours, pause, terminée),
+sélection automatique des journées, KPI, liste des demandes, filtres, parcours d'un client, alertes, validation,
+bilan, et rendu réel de la page (AppTest contre un service lancé dans le test, horloge arrêtée).
+
+Jours utilisés : l'ordre fixe 9010-9099 (1er jour de chaque type) ; la carte de validation utilise le jour 9004 / cellule 2
+déjà divulgué (README), uniquement comme test de mécanisme.
+"""
+
+from __future__ import annotations
+
+import os
+import socket
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+DEMO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(DEMO))
+os.environ["DEMO_LIVE_AUTOSTART"] = "0"
+
+import uvicorn  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+import product.server as server  # noqa: E402
+from product import business as B  # noqa: E402
+from product.live import LiveDay, LiveOperations, day_date  # noqa: E402
+
+BANNED = ("seed", "Seed", "reward", "Reward", "RulePolicy", "AI-first", "désaccord", "tick", "checkpoint", "récompense",
+          "240 journées", "intervalle de confiance", "Headroom", "artifacts/", "Choose options", "Select all", "NORMAL_PPO",
+          "AI_DEGRADATION", "Lab")
+MAIN = str(DEMO / "dashboard" / "main.py")
+
+
+@pytest.fixture(scope="module")
+def service():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    srv = uvicorn.Server(uvicorn.Config(server.app, host="127.0.0.1", port=port, log_level="warning", lifespan="off"))
+    threading.Thread(target=srv.run, daemon=True).start()
+    while not srv.started:
+        time.sleep(0.05)
+    url = f"http://127.0.0.1:{port}"
+    os.environ["DEMO_API_URL"] = url
+    if "metier.commun" in sys.modules:
+        sys.modules["metier.commun"].API = url
+    yield
+    srv.should_exit = True
+
+
+def render(**query):
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(MAIN, default_timeout=120)
+    for k, v in query.items():
+        at.query_params[k] = v
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def text(at) -> str:
+    parts = [m.value for m in at.markdown if "<style>" not in m.value] + [c.value for c in at.caption]
+    parts += [b.label for b in at.button] + [e.label for e in at.expander] + [x.value for x in at.success]
+    parts += [x.label for x in at.text_input] + [x.label for x in at.selectbox] + [str(o) for x in at.selectbox for o in x.options]
+    parts += [x.placeholder for x in at.text_input if x.placeholder]
+    for df in at.dataframe:
+        v = df.value
+        parts.append((v.data if hasattr(v, "data") else v).to_csv())
+    return " ".join(parts)
+
+
+def no_technical_terms(t: str) -> None:
+    assert [w for w in BANNED if w in t] == []
+
+
+def table(at):
+    v = next(d for d in at.dataframe if (d.key or "").startswith("tbl_")).value  # the requests list (not « À surveiller »)
+    return v.data if hasattr(v, "data") else v
+
+
+# ---------------------------------------------------------------------------------------------- démonstration
+def test_idle_until_started_then_pause_resume_and_automatic_day_selection():
+    ops = LiveOperations(idle=True)
+    server.LIVE = ops
+    c = TestClient(server.app)
+    assert c.get("/biz/overview").json()["phase"] == "pret"
+    ops.tick(30)
+    assert ops.day.actions == []  # nothing runs before Démarrer
+    assert c.post("/live/pause").json()["phase"] == "pret" and c.post("/live/resume").json()["phase"] == "pret"
+    sc = c.get("/biz/scenarios").json()
+    assert [x["code"] for x in sc] == [code for code, _, _ in B.SCENARIOS]
+    assert next(x for x in sc if x["code"] == "NORMAL")["journee"] == "Mardi 7 avril 2026"  # 1st normal day (9010)
+    assert c.get("/live/next", params={"family": "NORMAL"}).json()["date"] == day_date(0).isoformat()
+    c.post("/live/start", json={"family": "NORMAL"})
+    assert (ops.day.seed, c.get("/biz/overview").json()["phase"]) == (9010, "en_cours")
+    assert c.get("/live/next", params={"family": "NORMAL"}).json()["date"] == day_date(8).isoformat()  # next: 9018
+    assert c.post("/live/pause").json()["phase"] == "pause"
+    n = len(ops.day.actions)
+    assert n == len(ops.day.actions)
+    assert c.post("/live/resume").json()["phase"] == "en_cours"
+    assert c.get("/live/next", params={"family": "NOPE"}).status_code == 404
+
+
+def test_speed_does_not_change_decisions():
+    slow, fast = LiveDay(0, 9010, "NORMAL", 0), LiveDay(0, 9010, "NORMAL", 0)
+    while slow.clock < 240:
+        slow.step(0.75)  # « Lente » tick
+    while fast.clock < 240:
+        fast.step(3.0)  # « Rapide » tick
+    assert slow.actions == fast.actions and slow.cumulative_reward() == fast.cumulative_reward()
+
+
+# ---------------------------------------------------------------------------------------------- page
+def test_page_before_start(service):
+    server.LIVE = LiveOperations(idle=True)
+    at = render()
+    t = text(at)
+    assert "Ozone Voyages — Centre de relation client" in t and "Pilotage intelligent des demandes clients" in t
+    assert "Simulation — Données synthétiques" in t
+    assert "Aucune journée en cours" in t and "🎬 Préparer une démonstration" in [b.label for b in at.button]
+    assert not any(b.label in ("⏸ Pause", "▶ Reprendre") for b in at.button)
+    no_technical_terms(t)
+
+
+@pytest.fixture(scope="module")
+def running(service):
+    ops = LiveOperations(idle=True)
+    ops.start_family("AI_DEGRADATION")  # 1st day of this type in the fixed order
+    assert ops.day.seed == 9014
+    for _ in range(34):  # 08:00 -> 16:30
+        ops.tick(15)
+    server.LIVE = ops
+    return ops
+
+
+def test_page_running(running):
+    at = render()
+    t = text(at)
+    for label in ("Contacts reçus", "Décisions vers l'IA", "Taux de résolution observé", "Taux d'abandon",
+                  "Demandes en attente", "Conseillers disponibles", "Occupation des conseillers", "Échecs IA · dernier contrôle",
+                  "Charge humaine cumulée", "Rappels programmés", "Rappels résolus", "Rappels échoués",
+                  "Suivi des demandes clients", "Activité, routage et qualité de service", "Superviseur", "À surveiller",
+                  "Heure simulée", "Politique active", "Dernier contrôle"):
+        assert label in t, label
+    active = B.DECIDEUR[B.POLITIQUE_PAR_MODE[running.day.agent.mode.value]]
+    assert "Dégradation de l'assistant IA" in t and f">{active}<" in t and "Indisponible" not in t
+    assert "Taux d'automatisation" not in t
+    labels = [b.label for b in at.button]
+    assert "⏸ Pause" in labels and "▶ Reprendre" not in labels
+    df = table(at)
+    assert list(df.columns) == ["Contact", "Heure", "Demande", "Canal", "Priorité", "Routage", "Statut", "Résultat observé", "Attente"]
+    assert list(df["Heure"]) == sorted(df["Heure"], reverse=True)  # most recent first
+    assert set(df["Routage"]) <= {"Assistant IA", "Conseiller humain", "En attente", "Rappel programmé"}
+    assert set(df["Statut"]) <= {"En cours", "En attente", "Rappel en cours", "Terminé"}
+    assert all((s == "Terminé") == (r != "—") for s, r in zip(df["Statut"], df["Résultat observé"]))
+    assert f"{running.day.arrivals}" in t  # Contacts reçus = observed arrivals
+    c = B.controle_ia(running.day)
+    assert f"{c['echecs']} échecs / {c['traitements']} traitements IA terminés, {c['debut']}–{c['heure']}" in t
+    no_technical_terms(t)
+
+
+def test_filters_search_and_reset(running):
+    at = render()
+    cid = table(at)["Contact"].iloc[5]
+    at.text_input(key="recherche").input(cid).run()
+    assert list(table(at)["Contact"]) == [cid]
+    at.text_input(key="recherche").input("").run()
+    at.selectbox(key="f_res").select("Résolu").run()
+    assert all(r.startswith("Résolu") for r in table(at)["Résultat observé"])
+    at.selectbox(key="f_aff").select("Conseiller humain").run()
+    assert set(table(at)["Routage"]) == {"Conseiller humain"}
+    next(b for b in at.button if b.label == "Réinitialiser").click().run()
+    assert (at.selectbox(key="f_statut").value, at.selectbox(key="f_aff").value, at.selectbox(key="f_res").value) == (
+        "Tous les statuts", "Tous les routages", "Tous les résultats")
+    assert len(table(at)) == min(250, len(B.contact_rows([running.day])))
+
+
+def test_callback_journey_is_shown_as_simulated(running):
+    d = running.day
+    rows = B.contact_rows([d])
+    r = next(x for x in rows if x["affectation"] == "Rappel programmé")
+    at = render(client=f"{r['date']}|{r['identifiant']}")
+    t = text(at)
+    tl = next(m.value for m in at.markdown if "Parcours enregistré" in m.value)
+    assert "Parcours simulé par le Digital Twin" in tl and "aucun appel réel" in tl and "Rappel programmé" in tl
+    for e in d.contact_events[r["identifiant"]]:
+        assert B.EVENEMENT[e["type"]] in tl  # only recorded events, all of them
+    det = B.contact_detail(d, r["identifiant"])
+    assert det["rappel"]["issue"] in ("résolu", "échoué", "ouvert")
+    if det["rappel"]["issue"] == "ouvert":
+        assert "encore ouvert" in tl and det["resultat"] is None
+    no_technical_terms(t)
+
+
+def test_api_unavailable_shows_a_french_message(service, monkeypatch):
+    monkeypatch.setenv("DEMO_API_URL", "http://127.0.0.1:9")
+    if "metier.commun" in sys.modules:
+        monkeypatch.setattr(sys.modules["metier.commun"], "API", "http://127.0.0.1:9")
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(MAIN, default_timeout=120)
+    at.run()
+    assert any("ne répond pas" in e.value for e in at.error)
+
+
+def test_scenario_change_starts_a_clean_day(service):
+    ops = LiveOperations(idle=True)
+    ops.start_family("NORMAL")
+    for _ in range(8):
+        ops.tick(15)
+    first = ops.day
+    ops.start_family("DEMAND_SHOCK")
+    assert ops.day is not first and ops.day.family == "DEMAND_SHOCK" and ops.day.actions == [] and ops.day.arrivals == 0
+    k = B.kpis(ops.day)
+    assert k["contacts_recus"]["value"] == 0 and k["decisions"]["value"] == 0 and B.contact_rows([ops.day]) == []
+    assert first in ops.history and B.kpis(first)["contacts_recus"]["value"] == first.arrivals > 0
+
+
+def test_client_journey_shows_recorded_reassignment(running):
+    d = running.day
+    rows = B.contact_rows([d])
+    r = next(x for x in rows if x["affectation"] == "Assistant IA" and x["statut"] == "Résolu (conseiller)"
+             and any(e["type"] == "AI_VISIBLE_FAILURE" for e in d.contact_events[x["identifiant"]]))
+    at = render(client=f"{r['date']}|{r['identifiant']}")
+    t = text(at)
+    assert f"Contact {r['identifiant']}" in t and "Décision : Assistant IA" in t and "Actions autorisées" in t
+    order = [w for w in ("Demande reçue", "Décision : Assistant IA", "Échec visible de l'assistant IA",
+                         "Prise en charge par un conseiller", "Résolue par un conseiller") if w in t]
+    tl = next(m.value for m in at.markdown if "Parcours enregistré" in m.value)
+    assert [tl.index(w) for w in order] == sorted(tl.index(w) for w in order) and len(order) == 5
+    assert "Faits enregistrés uniquement" in t
+    no_technical_terms(t)
+    at = render(client=f"{r['date']}|INCONNU")
+    assert "ne fait plus partie des journées consultées" in text(at)
+
+
+def test_alert_explanation_is_factual(running):
+    a = B.alerte_ia(running.day)
+    assert a["seuil"] == 0.6 and "2 contrôles de suite" in a["regle"] and "au moins 10 traitements IA" in a["regle"]
+    assert a["etat"]
+    fresh = LiveDay(0, 9010, "NORMAL", 0)
+    assert B.alerte_ia(fresh)["etat"] == "Premier contrôle à 08:15."
+
+
+def test_pause_and_resume_buttons(running):
+    at = render()
+    next(b for b in at.button if b.label == "⏸ Pause").click().run()
+    assert running.paused and running.phase() == "pause"
+    at = render()
+    labels = [b.label for b in at.button]
+    assert "▶ Reprendre" in labels and "⏸ Pause" not in labels
+    next(b for b in at.button if b.label == "▶ Reprendre").click().run()
+    assert running.phase() == "en_cours"
+
+
+def test_validation_card_approve(service):
+    ops = LiveOperations(idle=True)
+    ops.start_family("NORMAL")
+    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2)  # mechanism test on the disclosed approval-path day
+    server.LIVE = ops
+    while ops.day.pending() is None:
+        ops.day.step(1)
+    at = render()
+    t = text(at)
+    assert "Validation demandée" in t and "Proposition du superviseur" in t
+    next(b for b in at.button if b.label == "✅ Approuver").click().run()
+    ops.day.step(2)
+    assert ops.day.agent.mode.value == "TEMPORARY_PRUDENCE"
+    assert B.supervision([ops.day])["interventions"][-1]["reponse"] == "Approuvée par le responsable"
+
+
+def test_end_of_day_summary(service):
+    ops = LiveOperations(idle=True)
+    ops.start_family("NORMAL")
+    while not ops.day.finished:
+        ops.tick(60)
+    server.LIVE = ops
+    d = ops.day
+    b = B.bilan(d)
+    fin = B._final_counts(d)
+    assert b["terminee"] and b["demandes_recues"] == d.arrivals and b["abandonnees"] == len(d.abandonments) == fin["ABANDONMENT"]
+    assert b["resolues"] == sum(fin[x] for x in B.RESOLUTIONS) and b["echecs_ia"] == d.ai_failures
+    at = render()
+    t = text(at)
+    assert "Journée terminée" in t and "📋 Consulter le bilan" in [x.label for x in at.button]
+    next(x for x in at.button if x.label == "📋 Consulter le bilan").click().run()
+    assert not at.exception
+    t = text(at)
+    assert all(x in t for x in ("Contacts reçus", "Contacts résolus", "Contacts non terminés", "Charge humaine", "Rappels échoués"))
+    no_technical_terms(t)
+
+
+def test_prepare_dialog_starts_a_scenario_and_asks_confirmation_when_running(service):
+    ops = LiveOperations(idle=True)
+    server.LIVE = ops
+    at = render()
+    next(b for b in at.button if b.label == "🎬 Préparer une démonstration").click().run()
+    assert not at.exception, at.exception
+    radio = at.radio[0]
+    assert radio.label == "Scénario de la journée" and len(radio.options) == len(B.SCENARIOS)
+    assert "Journée sélectionnée automatiquement" in text(at) and not at.checkbox  # nothing running: no confirmation
+    # AppTest reruns the whole script on each run() (a browser reruns only the dialog), so the dialog is reopened with
+    # the page's own mechanism and the choices + click are applied in a single run
+    radio.set_value("HUMAN_SHORTAGE")
+    next(r for r in at.radio if r.label == "Vitesse de la démonstration").set_value("Rapide")
+    next(b for b in at.button if b.label == "▶ Démarrer").click()
+    at.session_state["ouvrir"] = "preparer"
+    at.run()
+    assert (ops.phase(), ops.day.family, ops.speed) == ("en_cours", "HUMAN_SHORTAGE", 2.0)
+    ops.tick(30)
+    at = render()
+    next(b for b in at.button if b.label == "🎬 Préparer une démonstration").click().run()
+    assert at.checkbox and at.checkbox[0].label.startswith("Interrompre la journée en cours")
+    assert next(b for b in at.button if b.label == "▶ Démarrer").disabled  # reset of a running day needs confirmation
+    no_technical_terms(text(at))
