@@ -1,6 +1,7 @@
-"""Données métier de « Ozone Voyages — Workforce Manager » : sources des KPI, tableau et détail des demandes fidèles
-aux enregistrements, filtres, résultats de validation vérifiés, points d'accès /biz. Le rendu de la page unique est
-testé dans test_ozone.py. Jour utilisé : le 1er jour « Dégradation de l'assistant IA » de l'ordre fixe (9014)."""
+"""Données métier de « Ozone Voyages — AI Workforce Manager » (PPO V3 Risk-Aware) : sources des KPI, tableau et détail
+des demandes fidèles aux enregistrements, filtres, points d'accès /biz. Le rendu de la page est testé dans test_ozone.py,
+l'intégration de PPO V3 et la réconciliation avec la vérité terrain dans test_v3_integration.py. Jour utilisé : le 1er
+jour « Dégradation de l'assistant IA » de l'ordre fixe (9014)."""
 
 from __future__ import annotations
 
@@ -21,8 +22,6 @@ from product import business as B  # noqa: E402
 from product.filters import filter_rows  # noqa: E402
 from product.live import LiveOperations  # noqa: E402
 
-BANNED = ("PPO", "seed", "Seed", "reward", "Reward", "RulePolicy", "policy", "Policy", "tick", "checkpoint", "récompense",
-          "NORMAL_PPO", "AI_DEGRADATION")
 
 
 @pytest.fixture(scope="module")
@@ -54,6 +53,11 @@ def test_kpis_come_from_recorded_sources(ops):
     assert k["echecs_ia"]["value"] == sum(e["type"] in ("AI_VISIBLE_FAILURE", "FALSE_AI_DISCOVERED") for e in evs)
     fin = B._final_counts(d)
     assert k["resolution"]["value"] == sum(fin[x] for x in B.RESOLUTIONS) / sum(fin.values())
+    assert k["resolution_confirmee"]["value"] == (fin["HUMAN_RESOLVED"] + fin["CALLBACK_RESOLVED"]) / sum(fin.values())
+    assert k["resolutions_ia_apparentes"]["value"] == fin["AI_APPARENT_RESOLUTION"]  # never counted as confirmed
+    assert k["contacts_termines"]["value"] + k["contacts_actifs"]["value"] == d.arrivals
+    waits = B._service_waits(d)
+    assert k["attente_p95"]["value"] == float(__import__("numpy").percentile(waits, 95))
     assert all(m["available"] and m["source"] for m in k.values())
     assert "état observé à" in k["conseillers_disponibles"]["note"]  # instantaneous values carry their timestamp
 
@@ -77,7 +81,8 @@ def test_ai_failure_count_rate_and_volume_share_one_snapshot(ops):
 def test_unavailable_metric_is_explicit():
     o = LiveOperations()  # nothing simulated yet: no wait, no supervision snapshot
     k = B.kpis(o.day)
-    for key in ("attente_moyenne", "echec_ia", "abandon", "decisions_ia", "resolution", "en_ligne", "conseillers_disponibles"):
+    for key in ("attente_moyenne", "attente_p95", "echec_ia", "abandon", "decisions_ia", "resolution", "resolution_confirmee",
+                "en_ligne", "conseillers_disponibles"):
         assert k[key]["value"] is None and k[key]["available"] is False
     assert k["contacts_recus"]["value"] == 0 and k["rappels_programmes"]["value"] == 0
     g = B.charts(o.day)
@@ -99,7 +104,7 @@ def test_decision_origin_follows_policy_used(ops):
     from callverse_workforce.agent.workforce_manager import POLICY_BY_MODE
 
     assert {m.value: p for m, p in POLICY_BY_MODE.items()} == B.POLITIQUE_PAR_MODE
-    assert B.DECIDEUR == {"PPO": "PPO", "RULE_PRUDENCE": "Règle de prudence", "RULE_TECH_FALLBACK": "Politique de secours technique"}
+    assert B.DECIDEUR == {"PPO": "PPO V3 Risk-Aware", "RULE_PRUDENCE": "Règle de prudence", "RULE_TECH_FALLBACK": "Politique de secours technique"}
     d = ops.day
     for r, p in list(zip(d.agent.memory.records("DecisionRecord"), d.percepts))[:150]:
         x = next(x for x in B.contact_detail(d, p["contact_id"])["decisions"] if x["t"] == r["t"])
@@ -123,7 +128,8 @@ def test_callback_outcomes_on_controlled_fixture():
         "O": [(0, "ARRIVAL"), (0, "CALLBACK_SCHEDULED"), (10, "CALLBACK_ATTEMPT_STARTED"), (11, "CALLBACK_ATTEMPT_FAILED")],
         "J": [(0, "ARRIVAL"), (0, "CALLBACK_SCHEDULED"), (10, "CALLBACK_ATTEMPT_STARTED"), (11, "CALLBACK_REACHED")],  # joint, pas résolu
         "H": [(0, "ARRIVAL"), (1, "HUMAN_SERVICE_STARTED"), (9, "HUMAN_SERVICE_COMPLETED"), (9, "HUMAN_RESOLVED")]})
-    assert B.rappels(d) == {"programmes": 5, "tentatives": 5, "joints": 2, "resolus": 1, "echoues": 2, "ouverts": 2}
+    assert B.rappels(d) == {"programmes": 5, "tentatives": 5, "joints": 2, "resolus": 1, "echoues": 2, "ouverts": 2,
+                            "max_tentatives": 1, "expires": 1, "perdus": 0, "echeance": 0, "joints_en_cours": 1}
     # charge humaine : 8 min en ligne + 5 tentatives d'1 min (dont la tentative joignant J) + 9 min d'échange de rappel (R)
     assert B._human_minutes(d) == 8 + 5 + 9
     assert B._final_counts(d) == {"CALLBACK_RESOLVED": 1, "CALLBACK_FAILED": 1, "CALLBACK_WINDOW_EXPIRED": 1, "HUMAN_RESOLVED": 1}
@@ -173,12 +179,6 @@ def test_filters():
     assert filter_rows(rows, affectation=["Mise en attente"]) == []
 
 
-def test_validation_values_checked_against_artifacts():
-    v = B.validation()
-    assert all(x["ok"] for x in v["checked"].values()), v["checked"]
-    assert v["perf"]["reward"]["verdict"] == "V1.1 FINAL — PPO NON-INFERIOR TO RULEPOLICY"
-
-
 def test_business_endpoints(ops):
     c = TestClient(server.app)
     o = c.get("/biz/overview").json()
@@ -192,3 +192,15 @@ def test_business_endpoints(ops):
     g = c.get("/biz/charts").json()
     assert g["seuil_alerte"] == 0.6 and g["demandes"] and g["decisions"] and g["resultats"] and g["charge"] and g["fiabilite_ia"]
     assert c.post("/live/pause").json()["paused"] and not c.post("/live/resume").json()["paused"]
+    assert c.get("/biz/validation").status_code == 404  # the V1.1 policy comparison is not part of the product
+    m = c.get("/biz/model").json()
+    assert m["ok"] and m["name"] == "PPO V3 Risk-Aware"
+    dm = c.get("/biz/decisions").json()
+    assert dm["decisions"] == len(ops.day.actions) and dm["ppo_ecarts"] == 0 and dm["interventions_n"] == 0
+    w = c.get("/biz/effectifs").json()
+    assert w["planning"] == 8 and w["serie"]
+    assert c.get("/biz/retro").json() == {"disponible": False} and c.get("/biz/cloture").json()["terminee"] is False
+    x = c.get("/biz/experimental").json()
+    assert x["n_days"] == 40 and round(x["correct_resolution_rate"], 5) == 0.94040 and round(x["false_ai_count_per_day"], 2) == 55.35
+    assert set(x) >= {"criteria", "limitations", "source"} and "PPO V1" not in str(x)
+    assert [j["seed"] for j in c.get("/biz/jours", params={"family": "NORMAL"}).json()][:2] == [9010, 9018]

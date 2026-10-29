@@ -1,0 +1,58 @@
+{
+  "experiment": "PPO V3 Risk-Aware",
+  "status": "COMPLETE_DEV_ONLY",
+  "completed_at": "2026-10-29T05:17:48.6010826+01:00",
+  "git_head": "0fdd77ef8b2df8006786b8e8bfa2612e12d63b9d",
+  "branch": "experiment/ppo-v2-reward",
+  "commit_merge_push_performed": false,
+  "dashboard_modified": false,
+  "ppo_v1_replaced": false,
+  "protected_test_used": false,
+  "protocol": {
+    "path": "docs/ppo_v3_risk_aware_protocol.md",
+    "sha256": "F49135877C8142DE0BFEC69EE0788D65020574928E95F8A8AF68A6DE0DA3BF94"
+  },
+  "seed_audit": {
+    "status": "PASS",
+    "training_ppo_seed": 700,
+    "selection": [12000, 12039],
+    "evaluation": [12040, 12079],
+    "collisions": 0
+  },
+  "training": {
+    "fresh_initialization": true,
+    "campaigns": 1,
+    "transitions": 2998272,
+    "wall_seconds": 1241.0540305000031,
+    "checkpoints": 60,
+    "kl_early_stops": 0,
+    "final_checkpoint": "artifacts/ppo_v3_risk_aware/training/checkpoints/step_final_2998272.zip",
+    "final_checkpoint_sha256": "82F6C3B2F7927F56DDB4E4F485E739B68936342320B267ECCF860E0516A1A8CF"
+  },
+  "selected_checkpoint": {
+    "path": "artifacts/ppo_v3_risk_aware/training/checkpoints/step_2700000.zip",
+    "transitions": 2700000,
+    "sha256": "36B4659C84A996D9D6F46117843FF23A87BB3C7E59785644E4FC2C67FDD56FE5",
+    "eligible": true
+  },
+  "tests": {
+    "targeted_and_business_non_regression_passed": 152,
+    "failed": 0,
+    "compileall": "PASS",
+    "full_collection_note": "Three unrelated historical suites require large frozen artifacts absent from this worktree; compatible unit/business/integration suite passed."
+  },
+  "verdict": {
+    "behavioral_hypothesis_confirmed": true,
+    "business_improvement_demonstrated": false,
+    "dashboard_recommended": false,
+    "failed_guard": "unfinished contacts mean difference V3-V1 = +0.05/day"
+  },
+  "hashes": {
+    "resolved_config.yaml": "7B39BE3D1210D549849600854D22CF39FABE6D1BCC021D6E3302A782404E11AA",
+    "checkpoint_selection.json": "D2BCCF4E928E3258E9848C37652AB4323A7E3E271BD616002CE0CD7DAB9D5C2C",
+    "dev_evaluation_raw.json": "A9D5C812AC9D43B09410E2233151077E9A9A778267197495CE720D7AA74E6008",
+    "dev_evaluation_summary.json": "D788594CB4C50AEAD5CBFE5426190B0223EDEF8BB238EE38EFC278DD485DB454",
+    "decision_diagnostics.json": "C23CA4E56E8A9ACBB4FB22B219C2EB7D6D920E3EE9F23D1C36B7A74B8880E627",
+    "ppo_v3_final_report.md": "C3FF220C743C7D95D54A04CEAFEE1789D79C6E52C8AF6020981F72D69133428C"
+  }
+}

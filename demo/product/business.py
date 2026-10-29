@@ -2,8 +2,9 @@
 
 Tout est calculé à partir de ce que le centre de contact observe réellement pendant une journée simulée (décisions de
 routage enregistrées, état observable au moment de chaque décision, événements observables par contact, instantanés
-du superviseur), ou lu dans les artefacts de validation gelés (product/performance.py). Aucune valeur n'est inventée :
-une métrique sans donnée est renvoyée avec available = False. Lecture seule : rien ici ne modifie une décision.
+du superviseur). La vérité terrain du simulateur n'est lue qu'après la fermeture, pour le bilan rétrospectif
+(product/monitoring.py). Aucune valeur n'est inventée : une métrique sans donnée est renvoyée avec available = False.
+Lecture seule : rien ici ne modifie une décision.
 """
 
 from __future__ import annotations
@@ -11,9 +12,10 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from typing import Any
 
+import numpy as np
+
 from api.session import RD
 from product.filters import filter_rows  # noqa: F401 (re-exported)
-from product.performance import performance
 
 CANAL = {"PHONE": "Téléphone", "CHAT": "Chat", "WHATSAPP": "WhatsApp", "EMAIL": "Email"}
 DEMANDE = {"FAQ": "Information", "BOOKING": "Réservation", "CHANGE_CANCEL": "Modification / annulation",
@@ -22,7 +24,7 @@ LANGUE = {"FR": "Français", "EN": "Anglais", "AR_MSA": "Arabe", "AR_DIALECT": "
 AFFECTATION = {"AI": "Assistant IA", "HUMAN": "Conseiller humain", "WAIT": "En attente", "CALLBACK": "Rappel programmé"}
 ACTIONS = ("AI", "HUMAN", "WAIT", "CALLBACK")  # ordre du registre d'actions (ACTION_ORDER)
 # politique réellement utilisée (champ policy_used de chaque DecisionRecord ; POLICY_BY_MODE pour la politique active)
-DECIDEUR = {"PPO": "PPO", "RULE_PRUDENCE": "Règle de prudence", "RULE_TECH_FALLBACK": "Politique de secours technique"}
+DECIDEUR = {"PPO": "PPO V3 Risk-Aware", "RULE_PRUDENCE": "Règle de prudence", "RULE_TECH_FALLBACK": "Politique de secours technique"}
 POLITIQUE_PAR_MODE = {"NORMAL_PPO": "PPO", "EMERGENCY_ANALYSIS": "PPO", "WAITING_MANAGER_APPROVAL": "PPO",
                       "TEMPORARY_PRUDENCE": "RULE_PRUDENCE", "TECHNICAL_FALLBACK": "RULE_TECH_FALLBACK"}  # = POLICY_BY_MODE
 AI_DONE = ("AI_APPARENT_RESOLUTION", "AI_VISIBLE_FAILURE")  # définitions du superviseur (agent/tools.py get_kpis)
@@ -33,13 +35,13 @@ MOTIF = {"ai_unavailable": "assistant IA indisponible", "human_requested": "le c
          "callback_not_allowed": "rappel non autorisé pour ce client", "callback_unavailable": "capacité de rappel atteinte",
          "urgent_short_deadline": "demande urgente à échéance courte", "max_waits_reached": "nombre maximal de mises en attente atteint"}
 # état opérationnel = état réel du superviseur (agent.mode), distinct du scénario de la journée
-ETAT = {"NORMAL_PPO": ("Normal", "normal", "La politique PPO oriente chaque demande."),
+ETAT = {"NORMAL_PPO": ("Normal", "normal", "PPO V3 Risk-Aware oriente chaque demande."),
         "EMERGENCY_ANALYSIS": ("Avertissement", "warning", "Anomalie détectée : le superviseur évalue s'il faut changer de mode "
-                                                           "(PPO continue d'orienter les demandes)."),
+                                                           "(PPO V3 continue d'orienter les demandes)."),
         "WAITING_MANAGER_APPROVAL": ("Décision requise", "critical", "Le superviseur propose la règle de prudence : validation du "
-                                                                    "responsable attendue (PPO continue en attendant)."),
+                                                                    "responsable attendue (PPO V3 continue en attendant)."),
         "TEMPORARY_PRUDENCE": ("Mode prudent", "warning", "La règle de prudence oriente les demandes pendant 30 min, puis retour "
-                                                          "automatique à PPO."),
+                                                          "automatique à PPO V3."),
         "TECHNICAL_FALLBACK": ("Critique", "critical", "Secours technique : une règle fixe oriente les demandes.")}
 EVENEMENT = {"ARRIVAL": "Demande reçue", "AI_ATTEMPT_STARTED": "Prise en charge par l'assistant IA",
              "AI_APPARENT_RESOLUTION": "Résolue par l'assistant IA (apparente)", "AI_VISIBLE_FAILURE": "Échec visible de l'assistant IA",
@@ -143,9 +145,17 @@ def controle_ia(day) -> dict[str, Any] | None:
     ev = [e["type"] for evs in day.contact_events.values() for e in evs if t - w <= e["t"] <= t]
     return {"t": t, "heure": RD.clock(t), "debut": RD.clock(t - w), "taux": s["kpis"]["ai_failure_rate_30"],
             "traitements": s["kpis"]["n_ai_30"], "echecs": sum(x in AI_FAIL for x in ev),
+            "visibles": sum(x == "AI_VISIBLE_FAILURE" for x in ev), "fausses": sum(x == "FALSE_AI_DISCOVERED" for x in ev),
             "abandon": s["kpis"]["abandonment_rate_30"], "arrivees": s["kpis"]["n_arrivals_30"],
             "abandons": sum(x == "ABANDONMENT" for x in ev),
             "file": s["kpis"]["human_queue_size"], "croissance_file": s["kpis"]["human_queue_growth"]}
+
+
+def echecs_txt(ctl: dict) -> str:
+    """Failures of the supervisor window, without implying they all come from the AI treatments of that window: a
+    discovered false resolution belongs to an earlier treatment (agent/tools.py: rate = min(1, failures / treatments))."""
+    return (f"{ctl['echecs']} échecs IA ({ctl['visibles']} visibles + {ctl['fausses']} fausses résolutions découvertes) · "
+            f"{ctl['traitements']} traitements IA terminés")
 
 
 def rappels(day) -> dict[str, int]:
@@ -163,9 +173,16 @@ def rappels(day) -> dict[str, int]:
             c["resolus"] += 1
         elif any(x in CB_ECHECS for x in after):
             c["echoues"] += 1
+            c[CB_MOTIF[next(x for x in after if x in CB_ECHECS)]] += 1
         else:
             c["ouverts"] += 1
-    return {k: c[k] for k in ("programmes", "tentatives", "joints", "resolus", "echoues", "ouverts")}
+            c["joints_en_cours"] += "CALLBACK_REACHED" in after
+    return {k: c[k] for k in ("programmes", "tentatives", "joints", "resolus", "echoues", "ouverts", "max_tentatives",
+                              "expires", "perdus", "echeance", "joints_en_cours")}
+
+
+CB_MOTIF = {"CALLBACK_FAILED": "max_tentatives", "CALLBACK_WINDOW_EXPIRED": "expires", "CALLBACK_DROPOUT": "perdus",
+            "DEADLINE_MISSED": "echeance"}
 
 
 def _final_counts(day) -> Counter:
@@ -177,10 +194,32 @@ def _final_counts(day) -> Counter:
     return c
 
 
+CONFIRMEES = ("HUMAN_RESOLVED", "CALLBACK_RESOLVED")  # résolutions visibles et définitives (conseiller ou rappel)
+AUTRES_ECHECS = ("CALLBACK_FAILED", "CALLBACK_WINDOW_EXPIRED", "CALLBACK_DROPOUT", "DEADLINE_MISSED")
+
+
+def issues(day) -> dict[str, int]:
+    """Issue observable de chaque contact reçu, à l'heure simulée affichée (aucune information future) :
+    dernier événement final enregistré ; une fausse résolution IA découverte remplace la résolution apparente."""
+    fin = _final_counts(day)
+    recus = day.arrivals
+    termines = sum(fin.values())
+    return {"recus": recus, "termines": termines, "actifs": recus - termines,
+            "confirmees": sum(fin[k] for k in CONFIRMEES), "par_conseiller": fin["HUMAN_RESOLVED"],
+            "par_rappel": fin["CALLBACK_RESOLVED"], "ia_apparentes": fin["AI_APPARENT_RESOLUTION"],
+            "fausses_ia": fin["FALSE_AI_DISCOVERED"], "abandons": fin["ABANDONMENT"],
+            "autres_echecs": sum(fin[k] for k in AUTRES_ECHECS)}
+
+
+def _p95(xs: list[float]) -> float | None:
+    return float(np.percentile(np.asarray(xs, dtype=float), 95)) if xs else None
+
+
 def kpis(day) -> dict[str, Any]:
-    """Indicateurs de la journée en cours. Fenêtres : « depuis 08:00 » (cumul de la journée simulée), « état observé »
-    (dernière observation du centre, à l'heure de la dernière décision), « dernier contrôle » (fenêtre du superviseur).
-    Aucun taux n'est calculé sur un dénominateur nul : la métrique est alors indisponible."""
+    """Indicateurs de la journée en cours, à l'heure simulée affichée. Fenêtres : « depuis 08:00 » (cumul de la journée
+    simulée), « état observé » (dernière observation du centre, à l'heure de la dernière décision), « dernier contrôle »
+    (fenêtre du superviseur). Aucun taux n'est calculé sur un dénominateur nul : la métrique est alors indisponible.
+    Une résolution IA apparente n'est jamais comptée comme confirmée : elle peut se révéler fausse plus tard."""
     lp = day.agent.memory.last_percept
     obs = lp.observation if lp else None
     vu = f"état observé à {RD.clock(lp.timestamp)}" if lp else None
@@ -188,21 +227,30 @@ def kpis(day) -> dict[str, Any]:
     n = len(pairs)
     n_ai = sum(1 for r, _ in pairs if r["action"] == "AI")
     waits = _service_waits(day)
-    fin = _final_counts(day)
-    n_fin, n_res = sum(fin.values()), sum(fin[k] for k in RESOLUTIONS)
-    ab, arr = len(day.abandonments), day.arrivals
+    x = issues(day)
+    arr, fin = x["recus"], x["termines"]
     ctl = controle_ia(day)
     cb = rappels(day)
     src_dec, src_obs, src_evt = "décisions de routage enregistrées", "état observable du centre (Digital Twin)", "événements observables"
     src_sup = "dernier contrôle du superviseur"
+    res = x["confirmees"] + x["ia_apparentes"]
     return {
-        "contacts_recus": metric(arr, src_evt, "", "contacts entrants depuis 08:00"),
+        "contacts_recus": metric(arr, src_evt, "", "contacts entrants depuis 08:00 (retours de clients inclus)"),
+        "contacts_termines": metric(fin, src_evt, "", f"issue finale enregistrée · {x['actifs']} encore actif(s)"),
+        "contacts_actifs": metric(x["actifs"], src_evt, "", "reçus sans issue finale (file, traitement, attente, rappel)"),
+        "resolutions_confirmees": metric(x["confirmees"], src_evt, "",
+                                         f"{x['par_conseiller']} par un conseiller + {x['par_rappel']} par rappel"),
+        "resolutions_ia_apparentes": metric(x["ia_apparentes"], src_evt, "",
+                                            "non confirmées : une erreur peut encore être découverte"),
+        "fausses_resolutions": metric(x["fausses_ia"], src_evt, "", "résolutions IA apparentes remises en cause depuis 08:00"),
+        "abandons": metric(x["abandons"], src_evt, "", "clients partis avant d'être servis"),
+        "resolution": metric(res / fin if fin else None, src_evt, "%",
+                             f"({x['confirmees']} confirmées + {x['ia_apparentes']} IA apparentes) / {fin} contacts terminés"),
+        "resolution_confirmee": metric(x["confirmees"] / fin if fin else None, src_evt, "%",
+                                       f"{x['confirmees']} confirmées / {fin} contacts terminés"),
+        "abandon": metric(x["abandons"] / arr if arr else None, src_evt, "%", f"{x['abandons']} abandons / {arr} contacts reçus"),
         "decisions": metric(n, src_dec, "", "un contact peut recevoir plusieurs décisions (mise en attente puis réévaluation)"),
-        "decisions_ia": metric(n_ai / n if n else None, src_dec, "%", f"{n_ai} décisions vers l'IA / {n} décisions depuis 08:00"),
-        "resolution": metric(n_res / n_fin if n_fin else None, src_evt, "%",
-                             f"{n_res} résolus / {n_fin} contacts terminés depuis 08:00, dont {fin['AI_APPARENT_RESOLUTION']} "
-                             "résolutions IA apparentes (non confirmées)"),
-        "abandon": metric(ab / arr if arr else None, src_evt, "%", f"{ab} abandons / {arr} contacts reçus depuis 08:00"),
+        "decisions_ia": metric(n_ai / n if n else None, src_dec, "%", f"{n_ai} décisions vers l'IA / {n} décisions"),
         "en_ligne": metric(int(obs.human_queue_size + obs.wait_queue_size) if obs else None, src_obs, "",
                            f"file conseiller {int(obs.human_queue_size)} + mises en attente {int(obs.wait_queue_size)} · {vu}"
                            if obs else None),
@@ -212,8 +260,9 @@ def kpis(day) -> dict[str, Any]:
         "occupation_conseillers": metric(float(obs.human_utilization) if obs else None, src_obs, "%", vu),
         "attente_moyenne": metric(sum(waits) / len(waits) if waits else None, src_evt, "min",
                                   f"avant prise en charge en ligne (IA ou conseiller), {len(waits)} prises en charge"),
+        "attente_p95": metric(_p95(waits), src_evt, "min", f"95e centile des {len(waits)} attentes avant prise en charge"),
         "echec_ia": metric(ctl["taux"] if ctl and ctl["traitements"] else None, src_sup, "%",
-                           f"{ctl['echecs']} échecs / {ctl['traitements']} traitements IA terminés, {ctl['debut']}–{ctl['heure']}"
+                           f"{echecs_txt(ctl)}, {ctl['debut']}–{ctl['heure']}"
                            if ctl else "premier contrôle à 08:15"),
         "charge_humaine": metric(_human_minutes(day), src_evt, "min",
                                  "temps conseiller des interactions terminées (en ligne et rappels) depuis 08:00"),
@@ -222,8 +271,6 @@ def kpis(day) -> dict[str, Any]:
         "rappels_echoues": metric(cb["echoues"], src_evt, "", "tentatives épuisées, fenêtre expirée, client perdu ou échéance"),
         "rappels_ouverts": metric(cb["ouverts"], src_evt, "", "ni résolus ni échoués à ce stade"),
         "echecs_ia": metric(day.ai_failures, src_evt, "", "échecs visibles + fausses résolutions découvertes depuis 08:00"),
-        "fausses_resolutions": metric(sum(1 for evs in day.contact_events.values() for e in evs
-                                          if e["type"] == "FALSE_AI_DISCOVERED"), src_evt),
     }
 
 
@@ -300,12 +347,15 @@ def contact_rows(days) -> list[dict[str, Any]]:
             p0, r_last = items[0][1], items[-1][0]
             final = next((e["type"] for e in reversed(evs) if e["type"] in FINALS), None)
             statut = STATUT.get(last, "Décision prise")
+            ouvert = "Non terminé à la fermeture" if day.finished else None
             out.append({"jour": jour_fr(day), "date": day.date.isoformat(), "identifiant": cid, "t": arrival,
+                        "score_ia": round(p0["ai_confidence"], 2),
+                        "intervention": any(r["policy_used"] != "PPO" for r, _ in items),
                         "heure": RD.clock(arrival), "canal": CANAL[p0["channel"]], "type_demande": DEMANDE[p0["request_type"]],
                         "langue": LANGUE[p0["language"]], "priorite": NIVEAU[p0["obs"]["urgency_pred"]],
                         "affectation": AFFECTATION[r_last["action"]], "politique": DECIDEUR[r_last["policy_used"]],
                         "decisions": len(items), "statut": statut, "groupe": GROUPE.get(statut, "En cours"),
-                        "etat": "Terminé" if final else ETAT_CONTACT.get(GROUPE.get(statut, "En cours"), "En cours"),
+                        "etat": "Terminé" if final else ouvert or ETAT_CONTACT.get(GROUPE.get(statut, "En cours"), "En cours"),
                         "resultat": RESULTAT_FINAL[final] if final else "—",
                         "attente_min": round(wait[-1], 2) if wait else None})
     return out
@@ -383,7 +433,7 @@ def supervision(days) -> dict[str, Any]:
                            "QUEUE_GROWTH": "Hausse de la file"}.get(a["trigger"], a["trigger"]),
                 "valeur": a["observed"], "seuil": a["threshold"],
                 "effet_estime": w.get("estimated_gain"), "scenarios_favorables": w.get("share_positive"),
-                "decision": "PPO maintenu : la règle de prudence n'apportait pas d'amélioration estimée suffisante"
+                "decision": "PPO V3 maintenu : la règle de prudence n'apportait pas d'amélioration estimée suffisante"
                 if a["recommendation"] == "KEEP_PPO"
                 else "Règle de prudence proposée au responsable" if a["recommendation"] else "Analyse en cours",
                 "suite": None if card is None else _answer(card)})
@@ -421,23 +471,6 @@ def day_summary(day) -> dict[str, Any]:
                                                 "charge_humaine", "echecs_ia")}}
 
 
-EXPECTED = {"ppo_mean": 1515.5, "rule_mean": 1520.4, "diff": -4.90, "lo": -13.32, "hi": 3.46, "hours_saved": 10.9,
-            "automation": 0.868, "abandon": 0.033}  # valeurs annoncées, vérifiées contre les artefacts par validation()
-
-
-def validation() -> dict[str, Any]:
-    """Résultats de validation (test final V1.1, 240 journées simulées inédites), lus dans les artefacts gelés et
-    comparés aux valeurs annoncées ; tout écart est signalé au lieu d'être masqué."""
-    p = performance()
-    r, k = p["reward"], {x["key"]: x for x in p["kpis"]}
-    got = {"ppo_mean": round(r["ppo_mean"], 1), "rule_mean": round(r["rule_mean"], 1), "diff": round(r["ppo_minus_rule"]["mean"], 2),
-           "lo": round(r["ppo_minus_rule"]["lo"], 2), "hi": round(r["ppo_minus_rule"]["hi"], 2),
-           "hours_saved": round(-k["human_minutes"]["diff"]["RulePolicy"]["mean"] / 60, 1),
-           "automation": round(k["automation_rate"]["mean"]["PPO"], 3), "abandon": round(k["abandonment_rate"]["mean"]["PPO"], 3)}
-    return {"perf": p, "checked": {key: {"annonce": EXPECTED[key], "artefact": got[key], "ok": got[key] == EXPECTED[key]}
-                                   for key in EXPECTED}}
-
-
 # ---------------------------------------------------------------------------------------------- page unique
 GROUPE = {  # statut détaillé -> filtre simple de la page
     "Résolu par l'IA (apparent)": "Résolu", "Résolu (conseiller)": "Résolu", "Résolu (rappel)": "Résolu",
@@ -466,7 +499,7 @@ def attention(day) -> dict[str, Any]:
             "rappels": [r for r in rows if r["statut"] in ("Rappel programmé", "Rappel en cours")],
             "validation": day.pending(),
             "incidents": [x for x in (
-                {"texte": f"{ctl['echecs']} échec(s) IA sur {ctl['traitements']} traitements IA ({ctl['debut']}–{ctl['heure']})",
+                {"texte": f"{echecs_txt(ctl)} ({ctl['debut']}–{ctl['heure']})",
                  "n": ctl["echecs"]} if ctl else {"n": 0},
                 {"texte": f"{n_ab} abandon(s) sur {ctl['arrivees']} contacts reçus ({ctl['debut']}–{ctl['heure']})", "n": n_ab}
                 if ctl else {"n": 0},
@@ -503,7 +536,8 @@ def alerte_ia(day) -> dict[str, Any]:
     else:
         etat = "Taux sous le seuil : aucune alerte."
     ctl = controle_ia(day)
-    return {"taux": rate if n else None, "n": n, "echecs": ctl["echecs"], "fenetre": f"{ctl['debut']}–{ctl['heure']}",
+    return {"taux": rate if n else None, "n": n, "echecs": ctl["echecs"], "texte_echecs": echecs_txt(ctl),
+            "fenetre": f"{ctl['debut']}–{ctl['heure']}",
             "seuil": c.t_ai, "controle": RD.clock(last["t"]), "regle": regle, "etat": etat}
 
 

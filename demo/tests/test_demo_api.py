@@ -1,5 +1,6 @@
 """Demo API tests: endpoints, live manager (approve / refuse), technical fallback, seed policy, and exact equivalence
-with demo/run_demo.py (= agent.evaluation.run_agent_day) under the simulated manager."""
+with agent.evaluation.run_agent_day under the simulated manager (PPO V3). The live-manager test is a mechanism test: PPO V3
+never triggers a proposal on the demo days, so that path is driven by a controlled stub policy (tests/stub_policy.py, always HUMAN), never the V1 checkpoint."""
 
 from __future__ import annotations
 
@@ -15,7 +16,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import run_demo as RD  # noqa: E402
 from api.app import app  # noqa: E402
-from api.session import frozen_inputs  # noqa: E402
+from api import app as lab  # noqa: E402
+from api.session import DemoSession, frozen_inputs  # noqa: E402
+from stub_policy import FixedActionStub  # noqa: E402
 
 ALERT_DAY = {"family": "AI_DEGRADATION", "seed": 9004, "cell": 2}
 
@@ -68,7 +71,7 @@ def test_simulated_manager_reproduces_run_demo_exactly(client):
     series = client.get(f"/sessions/{sid}/series").json()
     assert series and abs(series[-1]["reward"] - ref["total_reward"]) < 25  # running reward tracks the final score
     al = client.get(f"/sessions/{sid}/alerts").json()
-    assert [a["status"] for a in al if a["type"] == "EMERGENCY"] == ["KEEP_PPO (no request)", "manager APPROVE"]
+    assert [a["status"] for a in al if a["type"] == "EMERGENCY"] == ["KEEP_PPO (no request)"] * 2  # PPO V3 day
     assert all(a["whatif"] and a["explanation"] for a in al)
     dec = client.get(f"/sessions/{sid}/decisions", params={"last": 5}).json()
     assert len(dec) == 5 and {"clock", "action", "policy_used"} <= set(dec[0])
@@ -80,7 +83,10 @@ def test_simulated_manager_reproduces_run_demo_exactly(client):
 
 @pytest.mark.parametrize("answer,after", [("approve", "TEMPORARY_PRUDENCE"), ("refuse", "NORMAL_PPO")])
 def test_live_manager_pauses_then_applies_answer(client, answer, after):
-    sid = new(client, policy="agent", manager="live", **ALERT_DAY)
+    s = DemoSession(ALERT_DAY["family"], ALERT_DAY["seed"], ALERT_DAY["cell"], "agent", "live",
+                    mechanism_policy=FixedActionStub("HUMAN"))
+    lab.SESSIONS[s.id] = s
+    sid = s.id
     assert client.post(f"/sessions/{sid}/manager", json={"decision": answer}).status_code == 409  # nothing pending
     s = run_until(client, sid, lambda s: s["paused_for_manager"])
     assert s["agent_state"] == "WAITING_MANAGER_APPROVAL" and s["pending_request"]["recommendation"].startswith("RECOMMEND")

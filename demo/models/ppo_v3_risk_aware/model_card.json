@@ -1,0 +1,23 @@
+{
+  "name": "PPO V3 Risk-Aware",
+  "policy_id": "ppo_v3_risk_aware",
+  "checkpoint": "step_2700000.zip",
+  "sha256": "36b4659c84a996d9d6f46117843ff23a87bb3c7e59785644e4fc2c67fdd56fe5",
+  "transitions": 2700000,
+  "loader": "callverse_workforce.phase_e.smdp.SMDPMaskablePPO.load(path, device='cpu')",
+  "inference": "deterministic masked argmax (MaskablePPO.predict, action_masks = the Digital Twin mask)",
+  "observation": {"encoder": "obs_encoder_v1", "dim": 43, "ai_resolution_score_index": 23},
+  "actions": ["AI", "HUMAN", "WAIT", "CALLBACK"],
+  "copied_from": "callverse-workforce-rl-v2/artifacts/ppo_v3_risk_aware/training/checkpoints/step_2700000.zip (branch experiment/ppo-v2-reward, HEAD 0fdd77e)",
+  "training": {"ppo_seed": 700, "total_transitions": 2998272, "reward_overlay": "evidence/ppo_v3_risk_aware.yaml",
+               "reward_term": "-4.0 * V * max(0.0, 0.65 - p_ai), AI decisions only (training only; not used by the dashboard)"},
+  "protocol_sha256": "f49135877c8142de0bfec69ee0788d65020574928e95f8a8af68a6de0da3bf94",
+  "scientific_evaluation": {"days": 40, "seeds": "12040-12079 (DEV)", "supervisor": "disabled",
+                            "summary": "evidence/dev_evaluation_summary.json", "report": "evidence/ppo_v3_final_report.md"},
+  "evidence_sha256": {
+    "dev_evaluation_summary.json": "d788594cb4c50aead5cbfe5426190b0223edef8bb238ee38efc278dd485db454",
+    "ppo_v3_final_report.md": "c3ff220c743c7d95d54a04ceafee1789d79c6e52c8af6020981f72d69133428c",
+    "resolved_config.yaml": "7b39be3d1210d549849600854d22cf39fabe6d1bcc021d6e3302a782404e11aa",
+    "decision_diagnostics.json": "c23ca4e56e8a9acbb4fb22b219c2eb7d6d920e3ee9f23d1c36b7a74b8880e627"
+  }
+}

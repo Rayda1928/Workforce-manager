@@ -1,0 +1,4672 @@
+{
+  "protocol_sha256": "F49135877C8142DE0BFEC69EE0788D65020574928E95F8A8AF68A6DE0DA3BF94",
+  "common_ledger": "V1",
+  "summary": {
+    "PPO V1": {
+      "n_days": 40,
+      "correct_resolution_rate": 0.933395959136881,
+      "correct_resolution_sd": 0.03071119154307699,
+      "false_ai_count_per_day": 70.875,
+      "false_ai_rate": 0.08854630213191558,
+      "abandonment_rate": 0.028304220848246554,
+      "human_minutes_per_day": 3631.0488143955663,
+      "human_utilization_mean": 0.5936494832003174,
+      "human_utilization_decision_max": 1.0,
+      "wait_mean": 0.2665640613804382,
+      "wait_p95": 1.7906591174995738,
+      "queue_mean": 0.42936249984817965,
+      "queue_max": 12,
+      "abandonment_sd": 0.028160283590603553,
+      "common_v1_reward": 1541.0018192584255,
+      "unfinished_per_day": 0.475,
+      "action_share": {
+        "AI": 0.8652894297470681,
+        "HUMAN": 0.11775101083061479,
+        "WAIT": 0.0,
+        "CALLBACK": 0.016959559422317243
+      },
+      "free_ai_human": 32022,
+      "free_human": 0,
+      "free_human_rate": 0.0,
+      "bands": {
+        "0.00_0.30": {
+          "n": 2309,
+          "actions": {
+            "AI": 2309,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8137721957557384,
+          "false_ai_rate_per_free_state": 0.14205283672585534
+        },
+        "0.30_0.50": {
+          "n": 7241,
+          "actions": {
+            "AI": 7241,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8433917967131611,
+          "false_ai_rate_per_free_state": 0.11503935920452976
+        },
+        "0.50_0.65": {
+          "n": 8867,
+          "actions": {
+            "AI": 8867,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8708695161836021,
+          "false_ai_rate_per_free_state": 0.0978910567271907
+        },
+        "0.65_1.00": {
+          "n": 13605,
+          "actions": {
+            "AI": 13605,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.917015803013598,
+          "false_ai_rate_per_free_state": 0.05924292539507534
+        }
+      },
+      "callbacks": {
+        "scheduled_per_day": 16.875,
+        "success_per_day": 14.125,
+        "dropout_per_day": 0.425,
+        "max_attempts_per_day": 2.1,
+        "window_expired_per_day": 0.15,
+        "unfinished_per_day": 0.0,
+        "reconciled_all_days": true
+      },
+      "mean_action_probability": {
+        "AI": 0.9975854754447937,
+        "HUMAN": 0.0014875731838401407,
+        "WAIT": 0.00011952230397582753,
+        "CALLBACK": 0.0008074342651525513
+      },
+      "mean_policy_entropy": 0.018368265032768248
+    },
+    "PPO V2": {
+      "n_days": 40,
+      "correct_resolution_rate": 0.932549660287768,
+      "correct_resolution_sd": 0.031229994027262304,
+      "false_ai_count_per_day": 70.875,
+      "false_ai_rate": 0.08854630213191558,
+      "abandonment_rate": 0.029168369097168467,
+      "human_minutes_per_day": 3623.683635991666,
+      "human_utilization_mean": 0.5923609586671662,
+      "human_utilization_decision_max": 1.0,
+      "wait_mean": 0.2780784172183762,
+      "wait_p95": 1.8458001212227981,
+      "queue_mean": 0.447653834655099,
+      "queue_max": 14,
+      "abandonment_sd": 0.029047907417464023,
+      "common_v1_reward": 1535.4872281728738,
+      "unfinished_per_day": 0.475,
+      "action_share": {
+        "AI": 0.8652894297470681,
+        "HUMAN": 0.11752300336078476,
+        "WAIT": 0.0,
+        "CALLBACK": 0.01718756689214725
+      },
+      "free_ai_human": 32022,
+      "free_human": 0,
+      "free_human_rate": 0.0,
+      "bands": {
+        "0.00_0.30": {
+          "n": 2309,
+          "actions": {
+            "AI": 2309,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8116067561715028,
+          "false_ai_rate_per_free_state": 0.14205283672585534
+        },
+        "0.30_0.50": {
+          "n": 7241,
+          "actions": {
+            "AI": 7241,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8435298991851954,
+          "false_ai_rate_per_free_state": 0.11503935920452976
+        },
+        "0.50_0.65": {
+          "n": 8867,
+          "actions": {
+            "AI": 8867,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8712078493289726,
+          "false_ai_rate_per_free_state": 0.0978910567271907
+        },
+        "0.65_1.00": {
+          "n": 13605,
+          "actions": {
+            "AI": 13605,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.915986769570011,
+          "false_ai_rate_per_free_state": 0.05924292539507534
+        }
+      },
+      "callbacks": {
+        "scheduled_per_day": 16.875,
+        "success_per_day": 14.225,
+        "dropout_per_day": 0.425,
+        "max_attempts_per_day": 1.95,
+        "window_expired_per_day": 0.2,
+        "unfinished_per_day": 0.0,
+        "reconciled_all_days": true
+      },
+      "mean_action_probability": {
+        "AI": 0.995775842666626,
+        "HUMAN": 0.002583464339841157,
+        "WAIT": 0.00019800638146989514,
+        "CALLBACK": 0.0014426883251871913
+      },
+      "mean_policy_entropy": 0.029598157573491334
+    },
+    "PPO V3": {
+      "n_days": 40,
+      "correct_resolution_rate": 0.9404002658436472,
+      "correct_resolution_sd": 0.031134887788408026,
+      "false_ai_count_per_day": 55.35,
+      "false_ai_rate": 0.08082463509203244,
+      "abandonment_rate": 0.02698327082472367,
+      "human_minutes_per_day": 4099.848920736412,
+      "human_utilization_mean": 0.6696725639467046,
+      "human_utilization_decision_max": 1.0,
+      "wait_mean": 0.28806366284540996,
+      "wait_p95": 1.9398934257053082,
+      "queue_mean": 0.45530134852375764,
+      "queue_max": 11,
+      "abandonment_sd": 0.026693039083780828,
+      "common_v1_reward": 1591.2991042937604,
+      "unfinished_per_day": 0.525,
+      "action_share": {
+        "AI": 0.7373700363267739,
+        "HUMAN": 0.2285957731234504,
+        "WAIT": 0.0,
+        "CALLBACK": 0.0340341905497758
+      },
+      "free_ai_human": 31852,
+      "free_human": 4661,
+      "free_human_rate": 0.1463330403114404,
+      "bands": {
+        "0.00_0.30": {
+          "n": 2250,
+          "actions": {
+            "AI": 704,
+            "HUMAN": 1545,
+            "WAIT": 0,
+            "CALLBACK": 1
+          },
+          "action_rates": {
+            "AI": 0.3128888888888889,
+            "HUMAN": 0.6866666666666666,
+            "WAIT": 0.0,
+            "CALLBACK": 0.00044444444444444447
+          },
+          "correct_resolution_rate": 0.9288888888888889,
+          "false_ai_rate_per_free_state": 0.03777777777777778
+        },
+        "0.30_0.50": {
+          "n": 7161,
+          "actions": {
+            "AI": 5125,
+            "HUMAN": 2036,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 0.7156821672950705,
+            "HUMAN": 0.2843178327049295,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8822790113112694,
+          "false_ai_rate_per_free_state": 0.07889959502862728
+        },
+        "0.50_0.65": {
+          "n": 8842,
+          "actions": {
+            "AI": 7966,
+            "HUMAN": 876,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 0.9009273919927618,
+            "HUMAN": 0.09907260800723817,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.881248586292694,
+          "false_ai_rate_per_free_state": 0.08731056322099072
+        },
+        "0.65_1.00": {
+          "n": 13599,
+          "actions": {
+            "AI": 13395,
+            "HUMAN": 204,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 0.9849988969777189,
+            "HUMAN": 0.01500110302228105,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.9167585851900875,
+          "false_ai_rate_per_free_state": 0.05823957643944408
+        }
+      },
+      "callbacks": {
+        "scheduled_per_day": 32.4,
+        "success_per_day": 27.6,
+        "dropout_per_day": 0.575,
+        "max_attempts_per_day": 4.025,
+        "window_expired_per_day": 0.125,
+        "unfinished_per_day": 0.0,
+        "reconciled_all_days": true
+      },
+      "mean_action_probability": {
+        "AI": 0.8325016617774963,
+        "HUMAN": 0.14833173509687186,
+        "WAIT": 0.005276878428412601,
+        "CALLBACK": 0.01388972399290651
+      },
+      "mean_policy_entropy": 0.1824623581022024
+    },
+    "Rules": {
+      "n_days": 40,
+      "correct_resolution_rate": 0.9328795714636492,
+      "correct_resolution_sd": 0.03547015955905653,
+      "false_ai_count_per_day": 49.325,
+      "false_ai_rate": 0.07892269994375538,
+      "abandonment_rate": 0.0423879408383556,
+      "human_minutes_per_day": 4238.694745719059,
+      "human_utilization_mean": 0.6919901935490513,
+      "human_utilization_decision_max": 1.0,
+      "wait_mean": 0.5439130088556211,
+      "wait_p95": 3.3390917796866217,
+      "queue_mean": 0.8565607516071424,
+      "queue_max": 13,
+      "abandonment_sd": 0.032970954477236324,
+      "common_v1_reward": 1533.779898324768,
+      "unfinished_per_day": 0.3,
+      "action_share": {
+        "AI": 0.6767122502740763,
+        "HUMAN": 0.32328774972592367,
+        "WAIT": 0.0,
+        "CALLBACK": 0.0
+      },
+      "free_ai_human": 31783,
+      "free_human": 6951,
+      "free_human_rate": 0.21870182172859706,
+      "bands": {
+        "0.00_0.30": {
+          "n": 2247,
+          "actions": {
+            "AI": 554,
+            "HUMAN": 1693,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 0.24655095683133066,
+            "HUMAN": 0.7534490431686693,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.9216733422340899,
+          "false_ai_rate_per_free_state": 0.036048064085447265
+        },
+        "0.30_0.50": {
+          "n": 7127,
+          "actions": {
+            "AI": 1869,
+            "HUMAN": 5258,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 0.26224217763434826,
+            "HUMAN": 0.7377578223656518,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.9197418268556194,
+          "false_ai_rate_per_free_state": 0.031149151115476358
+        },
+        "0.50_0.65": {
+          "n": 8812,
+          "actions": {
+            "AI": 8812,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8545165683159328,
+          "false_ai_rate_per_free_state": 0.09816159782115297
+        },
+        "0.65_1.00": {
+          "n": 13597,
+          "actions": {
+            "AI": 13597,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.9063764065602706,
+          "false_ai_rate_per_free_state": 0.059204236228579836
+        }
+      },
+      "callbacks": {
+        "scheduled_per_day": 0.0,
+        "success_per_day": 0.0,
+        "dropout_per_day": 0.0,
+        "max_attempts_per_day": 0.0,
+        "window_expired_per_day": 0.0,
+        "unfinished_per_day": 0.0,
+        "reconciled_all_days": true
+      },
+      "mean_action_probability": {},
+      "mean_policy_entropy": null
+    },
+    "AI-first": {
+      "n_days": 40,
+      "correct_resolution_rate": 0.9317342032748066,
+      "correct_resolution_sd": 0.032101204210617275,
+      "false_ai_count_per_day": 70.875,
+      "false_ai_rate": 0.08854630213191558,
+      "abandonment_rate": 0.03264151072564638,
+      "human_minutes_per_day": 3594.856025780276,
+      "human_utilization_mean": 0.5875260353871298,
+      "human_utilization_decision_max": 1.0,
+      "wait_mean": 0.3126832057884714,
+      "wait_p95": 2.1044031716840927,
+      "queue_mean": 0.5046562799640804,
+      "queue_max": 13,
+      "abandonment_sd": 0.031546587662766135,
+      "common_v1_reward": 1532.0517022915149,
+      "unfinished_per_day": 0.475,
+      "action_share": {
+        "AI": 0.8652894297470681,
+        "HUMAN": 0.134710570252932,
+        "WAIT": 0.0,
+        "CALLBACK": 0.0
+      },
+      "free_ai_human": 32022,
+      "free_human": 0,
+      "free_human_rate": 0.0,
+      "bands": {
+        "0.00_0.30": {
+          "n": 2309,
+          "actions": {
+            "AI": 2309,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8116067561715028,
+          "false_ai_rate_per_free_state": 0.14205283672585534
+        },
+        "0.30_0.50": {
+          "n": 7241,
+          "actions": {
+            "AI": 7241,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8409059522165446,
+          "false_ai_rate_per_free_state": 0.11503935920452976
+        },
+        "0.50_0.65": {
+          "n": 8867,
+          "actions": {
+            "AI": 8867,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.8690650727416263,
+          "false_ai_rate_per_free_state": 0.0978910567271907
+        },
+        "0.65_1.00": {
+          "n": 13605,
+          "actions": {
+            "AI": 13605,
+            "HUMAN": 0,
+            "WAIT": 0,
+            "CALLBACK": 0
+          },
+          "action_rates": {
+            "AI": 1.0,
+            "HUMAN": 0.0,
+            "WAIT": 0.0,
+            "CALLBACK": 0.0
+          },
+          "correct_resolution_rate": 0.914590224182286,
+          "false_ai_rate_per_free_state": 0.05924292539507534
+        }
+      },
+      "callbacks": {
+        "scheduled_per_day": 0.0,
+        "success_per_day": 0.0,
+        "dropout_per_day": 0.0,
+        "max_attempts_per_day": 0.0,
+        "window_expired_per_day": 0.0,
+        "unfinished_per_day": 0.0,
+        "reconciled_all_days": true
+      },
+      "mean_action_probability": {},
+      "mean_policy_entropy": null
+    }
+  },
+  "comparisons": {
+    "PPO V3 - PPO V1": {
+      "resolution_rate_root": {
+        "n": 40,
+        "mean": 0.0070043067067662,
+        "sd": 0.004254369176509248,
+        "ci95": [
+          0.005763668376121051,
+          0.008354161651085433
+        ]
+      },
+      "false_ai_count": {
+        "n": 40,
+        "mean": -15.525,
+        "sd": 5.178790572602043,
+        "ci95": [
+          -17.15,
+          -13.975
+        ]
+      },
+      "abandonment_rate": {
+        "n": 40,
+        "mean": -0.0013209500235228807,
+        "sd": 0.0038041937090452765,
+        "ci95": [
+          -0.002481500984224868,
+          -0.00019497338973087288
+        ]
+      },
+      "human_busy_minutes": {
+        "n": 40,
+        "mean": 468.80010634084636,
+        "sd": 136.68512208980533,
+        "ci95": [
+          426.8442036246566,
+          511.09054603276877
+        ]
+      },
+      "online_wait_mean": {
+        "n": 40,
+        "mean": 0.021499601464971686,
+        "sd": 0.05727554818396538,
+        "ci95": [
+          0.00427377445320859,
+          0.0396033180515095
+        ]
+      },
+      "online_wait_p95": {
+        "n": 40,
+        "mean": 0.14923430820573427,
+        "sd": 0.6120770112888136,
+        "ci95": [
+          -0.03615535780409106,
+          0.33653069006187847
+        ]
+      },
+      "total_reward": {
+        "n": 40,
+        "mean": 50.29728503533492,
+        "sd": 34.277700916595066,
+        "ci95": [
+          39.81839107650943,
+          60.483352801444006
+        ]
+      },
+      "open_at_horizon": {
+        "n": 40,
+        "mean": 0.05,
+        "sd": 0.4500712194354384,
+        "ci95": [
+          -0.075,
+          0.2
+        ]
+      }
+    },
+    "PPO V3 - PPO V2": {
+      "resolution_rate_root": {
+        "n": 40,
+        "mean": 0.007850605555879098,
+        "sd": 0.005187309373035766,
+        "ci95": [
+          0.006316844953857499,
+          0.009467214352494957
+        ]
+      },
+      "false_ai_count": {
+        "n": 40,
+        "mean": -15.525,
+        "sd": 5.178790572602043,
+        "ci95": [
+          -17.1,
+          -13.975
+        ]
+      },
+      "abandonment_rate": {
+        "n": 40,
+        "mean": -0.002185098272444795,
+        "sd": 0.004925821058332628,
+        "ci95": [
+          -0.0037355191047359804,
+          -0.0007450062700941052
+        ]
+      },
+      "human_busy_minutes": {
+        "n": 40,
+        "mean": 476.1652847447461,
+        "sd": 139.23118119456555,
+        "ci95": [
+          433.9402936556172,
+          519.1346975007392
+        ]
+      },
+      "online_wait_mean": {
+        "n": 40,
+        "mean": 0.009985245627033762,
+        "sd": 0.05750224812466029,
+        "ci95": [
+          -0.007568650528463503,
+          0.027636391827928326
+        ]
+      },
+      "online_wait_p95": {
+        "n": 40,
+        "mean": 0.09409330448251034,
+        "sd": 0.6051465163452455,
+        "ci95": [
+          -0.09028714567859812,
+          0.28255615561447445
+        ]
+      },
+      "total_reward": {
+        "n": 40,
+        "mean": 55.811876120886566,
+        "sd": 36.85230310821802,
+        "ci95": [
+          44.79351868863917,
+          67.19358773107189
+        ]
+      },
+      "open_at_horizon": {
+        "n": 40,
+        "mean": 0.05,
+        "sd": 0.4500712194354384,
+        "ci95": [
+          -0.075,
+          0.2
+        ]
+      }
+    },
+    "PPO V3 - Rules": {
+      "resolution_rate_root": {
+        "n": 40,
+        "mean": 0.0075206943799980995,
+        "sd": 0.008532439355197891,
+        "ci95": [
+          0.004877074157161262,
+          0.010138537959161203
+        ]
+      },
+      "false_ai_count": {
+        "n": 40,
+        "mean": 6.025,
+        "sd": 3.938550429685963,
+        "ci95": [
+          4.875,
+          7.3
+        ]
+      },
+      "abandonment_rate": {
+        "n": 40,
+        "mean": -0.01540467001363193,
+        "sd": 0.01031059036567893,
+        "ci95": [
+          -0.018678550633904906,
+          -0.012326149561707701
+        ]
+      },
+      "human_busy_minutes": {
+        "n": 40,
+        "mean": -138.845824982647,
+        "sd": 103.31490077403114,
+        "ci95": [
+          -171.0621050025233,
+          -108.3352063267893
+        ]
+      },
+      "online_wait_mean": {
+        "n": 40,
+        "mean": -0.25584934601021114,
+        "sd": 0.10247784406355787,
+        "ci95": [
+          -0.28681540475072337,
+          -0.22429028083711264
+        ]
+      },
+      "online_wait_p95": {
+        "n": 40,
+        "mean": -1.399198353981313,
+        "sd": 0.6491001930039242,
+        "ci95": [
+          -1.598749200111462,
+          -1.1976023877416746
+        ]
+      },
+      "total_reward": {
+        "n": 40,
+        "mean": 57.51920596899222,
+        "sd": 57.63631708447236,
+        "ci95": [
+          40.521955831668485,
+          75.45423378103438
+        ]
+      },
+      "open_at_horizon": {
+        "n": 40,
+        "mean": 0.225,
+        "sd": 0.42290206176626033,
+        "ci95": [
+          0.1,
+          0.35
+        ]
+      }
+    }
+  },
+  "criteria": {
+    "behavioral_confirmed": true,
+    "business_improvement_demonstrated_vs_v1": false,
+    "guards_passed": false
+  },
+  "examples": [
+    {
+      "seed": 12040,
+      "family": "NORMAL",
+      "contact_id": "C00000",
+      "timestamp": 0.6341201697357759,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.4641840934651785,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.020586133003234863,
+        "HUMAN": 0.9278042912483215,
+        "WAIT": 0.013948122970759869,
+        "CALLBACK": 0.03766140341758728
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12040,
+      "family": "NORMAL",
+      "contact_id": "C00011",
+      "timestamp": 13.118527389351295,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9308330251189346,
+      "humans_available": 3,
+      "human_utilization": 0.625,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9988786578178406,
+        "HUMAN": 0.0002836241910699755,
+        "WAIT": 3.7562258512480184e-05,
+        "CALLBACK": 0.0008001846144907176
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12040,
+      "family": "NORMAL",
+      "contact_id": "C00053",
+      "timestamp": 73.43256112044848,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8002608057103247,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9998950958251953,
+        "HUMAN": 9.075237176148221e-05,
+        "WAIT": 1.4180835933075286e-05,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12041,
+      "family": "NORMAL",
+      "contact_id": "C00000",
+      "timestamp": 0.21687938896737174,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "LOW",
+      "ai_score": 0.7942036433680916,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.01363692432641983,
+        "HUMAN": 0.9677994847297668,
+        "WAIT": 0.0185636468231678,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12041,
+      "family": "NORMAL",
+      "contact_id": "C00003",
+      "timestamp": 4.887517445431624,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9278298739255519,
+      "humans_available": 7,
+      "human_utilization": 0.125,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9609867334365845,
+        "HUMAN": 0.029491806402802467,
+        "WAIT": 0.0008630757220089436,
+        "CALLBACK": 0.008658350445330143
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12041,
+      "family": "NORMAL",
+      "contact_id": "C00094",
+      "timestamp": 107.43112069618846,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.5901643614919913,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9878996014595032,
+        "HUMAN": 0.0052863480523228645,
+        "WAIT": 0.0003006942570209503,
+        "CALLBACK": 0.006513455882668495
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12042,
+      "family": "NORMAL",
+      "contact_id": "C00000",
+      "timestamp": 0.30460410408314115,
+      "request_type": "FAQ",
+      "urgency": "MEDIUM",
+      "ai_score": 1.0,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9752564430236816,
+        "HUMAN": 0.023838192224502563,
+        "WAIT": 0.000905307475477457,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12042,
+      "family": "NORMAL",
+      "contact_id": "C00002",
+      "timestamp": 5.462378772242084,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "LOW",
+      "ai_score": 0.26876228906107,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.0001747365458868444,
+        "HUMAN": 0.9636213183403015,
+        "WAIT": 0.036203984171152115,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12042,
+      "family": "NORMAL",
+      "contact_id": "C00044",
+      "timestamp": 75.11970694537564,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "HIGH",
+      "ai_score": 0.5879188408887188,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 1,
+      "mask": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.7360072731971741,
+        "HUMAN": 0.2639927268028259,
+        "WAIT": 0.0,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12043,
+      "family": "NORMAL",
+      "contact_id": "C00000",
+      "timestamp": 11.499233416686808,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "LOW",
+      "ai_score": 0.49187797722571025,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.00429932214319706,
+        "HUMAN": 0.9802047610282898,
+        "WAIT": 0.0154958451166749,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12043,
+      "family": "NORMAL",
+      "contact_id": "C00003",
+      "timestamp": 20.06690893514657,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8598401494766952,
+      "humans_available": 7,
+      "human_utilization": 0.125,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.899664044380188,
+        "HUMAN": 0.08223079144954681,
+        "WAIT": 0.0019600382074713707,
+        "CALLBACK": 0.0161450058221817
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12043,
+      "family": "NORMAL",
+      "contact_id": "C00038",
+      "timestamp": 63.54715904417573,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.28541610361258507,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.7812795639038086,
+        "HUMAN": 0.16596202552318573,
+        "WAIT": 0.005561572499573231,
+        "CALLBACK": 0.04719680920243263
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12044,
+      "family": "NORMAL",
+      "contact_id": "C00000",
+      "timestamp": 0.537660720916845,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.6771506909937809,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.04216836020350456,
+        "HUMAN": 0.8863194584846497,
+        "WAIT": 0.014528880827128887,
+        "CALLBACK": 0.056983303278684616
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12044,
+      "family": "NORMAL",
+      "contact_id": "C00002",
+      "timestamp": 3.194581807560978,
+      "request_type": "FAQ",
+      "urgency": "MEDIUM",
+      "ai_score": 0.8761953946853895,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9653850197792053,
+        "HUMAN": 0.03324608877301216,
+        "WAIT": 0.0013688623439520597,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12044,
+      "family": "NORMAL",
+      "contact_id": "C00028",
+      "timestamp": 41.31743676936538,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8910599943178482,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9995766282081604,
+        "HUMAN": 7.249839109135792e-05,
+        "WAIT": 1.2137415978941135e-05,
+        "CALLBACK": 0.0003387305769138038
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12045,
+      "family": "SUMMER",
+      "contact_id": "C00000",
+      "timestamp": 0.7389758570023737,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "HIGH",
+      "ai_score": 0.6257200146501369,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.003960321191698313,
+        "HUMAN": 0.9517017006874084,
+        "WAIT": 0.015296215191483498,
+        "CALLBACK": 0.029041728004813194
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12045,
+      "family": "SUMMER",
+      "contact_id": "C00006",
+      "timestamp": 10.598476591942868,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8517363546180791,
+      "humans_available": 3,
+      "human_utilization": 0.625,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9989210367202759,
+        "HUMAN": 0.0010062146466225386,
+        "WAIT": 7.278422708623111e-05,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12045,
+      "family": "SUMMER",
+      "contact_id": "C00103",
+      "timestamp": 90.91799968683287,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.5873761502387188,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9808340668678284,
+        "HUMAN": 0.010439564473927021,
+        "WAIT": 0.0006091850227676332,
+        "CALLBACK": 0.008117182180285454
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12046,
+      "family": "SUMMER",
+      "contact_id": "C00000",
+      "timestamp": 0.23255394272747518,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.5199220821019104,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.15337982773780823,
+        "HUMAN": 0.7750093340873718,
+        "WAIT": 0.011698659509420395,
+        "CALLBACK": 0.05991213023662567
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12046,
+      "family": "SUMMER",
+      "contact_id": "C00004",
+      "timestamp": 5.978475004328404,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9810590332542568,
+      "humans_available": 5,
+      "human_utilization": 0.375,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9886188507080078,
+        "HUMAN": 0.006999284029006958,
+        "WAIT": 0.00032523131812922657,
+        "CALLBACK": 0.004056645091623068
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12046,
+      "family": "SUMMER",
+      "contact_id": "C00053",
+      "timestamp": 63.97468883876278,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.4617407581968193,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9698852300643921,
+        "HUMAN": 0.017678357660770416,
+        "WAIT": 0.000938435725402087,
+        "CALLBACK": 0.011497950181365013
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12047,
+      "family": "SUMMER",
+      "contact_id": "C00000",
+      "timestamp": 4.31183944828336,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.5951403661575017,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.0016168564325198531,
+        "HUMAN": 0.9647425413131714,
+        "WAIT": 0.011538051068782806,
+        "CALLBACK": 0.022102616727352142
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12047,
+      "family": "SUMMER",
+      "contact_id": "C00005",
+      "timestamp": 13.479557601110141,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "LOW",
+      "ai_score": 0.8542446288764848,
+      "humans_available": 3,
+      "human_utilization": 0.625,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.5119352340698242,
+        "HUMAN": 0.47503766417503357,
+        "WAIT": 0.013027067296206951,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "FALSE_AI_DISCOVERED",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12047,
+      "family": "SUMMER",
+      "contact_id": "C00059",
+      "timestamp": 64.96042669648503,
+      "request_type": "FAQ",
+      "urgency": "MEDIUM",
+      "ai_score": 0.6496944782476824,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9980023503303528,
+        "HUMAN": 0.001845850027166307,
+        "WAIT": 0.00015183794312179089,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12048,
+      "family": "SUMMER",
+      "contact_id": "C00002",
+      "timestamp": 4.857276530926984,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.540025352964272,
+      "humans_available": 7,
+      "human_utilization": 0.125,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.06489410251379013,
+        "HUMAN": 0.865911602973938,
+        "WAIT": 0.015378810465335846,
+        "CALLBACK": 0.05381544679403305
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12048,
+      "family": "SUMMER",
+      "contact_id": "C00012",
+      "timestamp": 17.643674116661792,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8698821048288307,
+      "humans_available": 5,
+      "human_utilization": 0.375,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9924461245536804,
+        "HUMAN": 0.004244446754455566,
+        "WAIT": 0.00021437916439026594,
+        "CALLBACK": 0.0030950827058404684
+      },
+      "action": "AI",
+      "outcome": "FALSE_AI_DISCOVERED",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12048,
+      "family": "SUMMER",
+      "contact_id": "C00049",
+      "timestamp": 51.19837130965371,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.5673492570314818,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9988823533058167,
+        "HUMAN": 0.000278933672234416,
+        "WAIT": 3.389388439245522e-05,
+        "CALLBACK": 0.0008048906456679106
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12049,
+      "family": "SUMMER",
+      "contact_id": "C00000",
+      "timestamp": 1.6133744163340689,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.5424378524350227,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.025426657870411873,
+        "HUMAN": 0.9296732544898987,
+        "WAIT": 0.011258785612881184,
+        "CALLBACK": 0.033641379326581955
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12049,
+      "family": "SUMMER",
+      "contact_id": "C00008",
+      "timestamp": 3.8484569029636018,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9073262039972471,
+      "humans_available": 4,
+      "human_utilization": 0.5,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9979360103607178,
+        "HUMAN": 0.0019462582422420382,
+        "WAIT": 0.00011776952305808663,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12049,
+      "family": "SUMMER",
+      "contact_id": "C00025",
+      "timestamp": 21.29888842316437,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.775159022078178,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9994290471076965,
+        "HUMAN": 0.0001005337544484064,
+        "WAIT": 1.8090528101311065e-05,
+        "CALLBACK": 0.0004522563540376723
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12050,
+      "family": "RAMADAN",
+      "contact_id": "C00000",
+      "timestamp": 3.4671657995840333,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "MEDIUM",
+      "ai_score": 0.3723949681946967,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.00019520040950737894,
+        "HUMAN": 0.9423715472221375,
+        "WAIT": 0.03118981420993805,
+        "CALLBACK": 0.026243431493639946
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12050,
+      "family": "RAMADAN",
+      "contact_id": "C00002",
+      "timestamp": 6.861039189539492,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8262024451326992,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.973767101764679,
+        "HUMAN": 0.017997922375798225,
+        "WAIT": 0.0005921584088355303,
+        "CALLBACK": 0.00764287868514657
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12050,
+      "family": "RAMADAN",
+      "contact_id": "C00053",
+      "timestamp": 96.40923819584954,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.7700429806634144,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9989516735076904,
+        "HUMAN": 0.0009596544550731778,
+        "WAIT": 8.863472612574697e-05,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "FALSE_AI_DISCOVERED",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12051,
+      "family": "RAMADAN",
+      "contact_id": "C00000",
+      "timestamp": 0.28888578335885845,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.6265770571266502,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.26207253336906433,
+        "HUMAN": 0.7260286808013916,
+        "WAIT": 0.011898803524672985,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12051,
+      "family": "RAMADAN",
+      "contact_id": "C00018",
+      "timestamp": 33.670230910952746,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9848804473876953,
+        "HUMAN": 0.014645971357822418,
+        "WAIT": 0.00047367310617119074,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12051,
+      "family": "RAMADAN",
+      "contact_id": "C00153",
+      "timestamp": 224.3140023903018,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.46589294948157967,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9971885085105896,
+        "HUMAN": 0.0009159847977571189,
+        "WAIT": 8.689349488122389e-05,
+        "CALLBACK": 0.001808569417335093
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12052,
+      "family": "RAMADAN",
+      "contact_id": "C00000",
+      "timestamp": 0.7362535432532582,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9465322494506836,
+        "HUMAN": 0.041206829249858856,
+        "WAIT": 0.0010748900240287185,
+        "CALLBACK": 0.01118605025112629
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12052,
+      "family": "RAMADAN",
+      "contact_id": "C00006",
+      "timestamp": 24.829300341943906,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.6183878120388075,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.10500380396842957,
+        "HUMAN": 0.8214756846427917,
+        "WAIT": 0.01644955575466156,
+        "CALLBACK": 0.05707097426056862
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12052,
+      "family": "RAMADAN",
+      "contact_id": "C00109",
+      "timestamp": 185.49145364570995,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.5516372433109701,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9944402575492859,
+        "HUMAN": 0.001757455407641828,
+        "WAIT": 0.00022798852296546102,
+        "CALLBACK": 0.00357424677349627
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12053,
+      "family": "RAMADAN",
+      "contact_id": "C00000",
+      "timestamp": 0.23616657048454773,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.4778395950691107,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.27443403005599976,
+        "HUMAN": 0.6511762142181396,
+        "WAIT": 0.011712695471942425,
+        "CALLBACK": 0.06267699599266052
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12053,
+      "family": "RAMADAN",
+      "contact_id": "C00005",
+      "timestamp": 9.89533077373979,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8938748023884417,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9524944424629211,
+        "HUMAN": 0.04578305035829544,
+        "WAIT": 0.001722483430057764,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12053,
+      "family": "RAMADAN",
+      "contact_id": "C00090",
+      "timestamp": 126.11519416642055,
+      "request_type": "BOOKING",
+      "urgency": "HIGH",
+      "ai_score": 0.6290364338232451,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9960053563117981,
+        "HUMAN": 0.0012623924994841218,
+        "WAIT": 0.0001444994704797864,
+        "CALLBACK": 0.0025877400767058134
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12054,
+      "family": "RAMADAN",
+      "contact_id": "C00000",
+      "timestamp": 1.335324483328933,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "HIGH",
+      "ai_score": 0.598978429004386,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.00321275950409472,
+        "HUMAN": 0.9792399406433105,
+        "WAIT": 0.01754729636013508,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12054,
+      "family": "RAMADAN",
+      "contact_id": "C00002",
+      "timestamp": 4.136897602765325,
+      "request_type": "FAQ",
+      "urgency": "MEDIUM",
+      "ai_score": 0.8195547629301873,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9505278468132019,
+        "HUMAN": 0.04775644838809967,
+        "WAIT": 0.0017156099202111363,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12054,
+      "family": "RAMADAN",
+      "contact_id": "C00167",
+      "timestamp": 237.42292445678933,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9014025297272193,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9997454285621643,
+        "HUMAN": 2.9460876248776913e-05,
+        "WAIT": 7.508429916924797e-06,
+        "CALLBACK": 0.00021762080723419785
+      },
+      "action": "AI",
+      "outcome": "FALSE_AI_DISCOVERED",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12055,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00000",
+      "timestamp": 0.5026860598197828,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "LOW",
+      "ai_score": 0.372219556972892,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.0005044047138653696,
+        "HUMAN": 0.9633060693740845,
+        "WAIT": 0.015703434124588966,
+        "CALLBACK": 0.02048615925014019
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12055,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00003",
+      "timestamp": 4.650304203275396,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.9056548854612153,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.7689371705055237,
+        "HUMAN": 0.18944601714611053,
+        "WAIT": 0.004651282448321581,
+        "CALLBACK": 0.036965519189834595
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12055,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00074",
+      "timestamp": 79.25987779853232,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.37459016225024855,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9561063051223755,
+        "HUMAN": 0.024894962087273598,
+        "WAIT": 0.0010777917923405766,
+        "CALLBACK": 0.01792096719145775
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12056,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00000",
+      "timestamp": 1.424538783114943,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.6374731313899306,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.022715451195836067,
+        "HUMAN": 0.9100335240364075,
+        "WAIT": 0.013485115021467209,
+        "CALLBACK": 0.05376585200428963
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12056,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00005",
+      "timestamp": 2.5154398565685243,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 5,
+      "human_utilization": 0.375,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9959169030189514,
+        "HUMAN": 0.00195882236585021,
+        "WAIT": 0.0001210187838296406,
+        "CALLBACK": 0.0020033055916428566
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12056,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00028",
+      "timestamp": 26.612394763238722,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8855940594417105,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9999256134033203,
+        "HUMAN": 6.239568028831854e-05,
+        "WAIT": 1.2094628800696228e-05,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12057,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00001",
+      "timestamp": 0.24780193812849152,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 7,
+      "human_utilization": 0.125,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9845101237297058,
+        "HUMAN": 0.014825365506112576,
+        "WAIT": 0.0006645078537985682,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12057,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00002",
+      "timestamp": 0.37976670089439857,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.6022292260991351,
+      "humans_available": 7,
+      "human_utilization": 0.125,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.06721629202365875,
+        "HUMAN": 0.866425096988678,
+        "WAIT": 0.014030183665454388,
+        "CALLBACK": 0.05232848972082138
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12057,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00034",
+      "timestamp": 45.47269933173262,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.222507487672104,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.48260077834129333,
+        "HUMAN": 0.4131268858909607,
+        "WAIT": 0.01050800085067749,
+        "CALLBACK": 0.09376436471939087
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12058,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00000",
+      "timestamp": 0.745955837330027,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "HIGH",
+      "ai_score": 0.3612055821255047,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.002471335232257843,
+        "HUMAN": 0.9527598023414612,
+        "WAIT": 0.01612660102546215,
+        "CALLBACK": 0.028642257675528526
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12058,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00011",
+      "timestamp": 18.57315214805267,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8955724264493461,
+      "humans_available": 4,
+      "human_utilization": 0.5,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9399394392967224,
+        "HUMAN": 0.04269477352499962,
+        "WAIT": 0.001324577839113772,
+        "CALLBACK": 0.016041286289691925
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12058,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00033",
+      "timestamp": 38.962032048375214,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.5983078298075909,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.997289776802063,
+        "HUMAN": 0.0007440603221766651,
+        "WAIT": 8.785729005467147e-05,
+        "CALLBACK": 0.001878323033452034
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12059,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00000",
+      "timestamp": 0.57004732960432,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8820581729326439,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9343535900115967,
+        "HUMAN": 0.050292082130908966,
+        "WAIT": 0.001342071802355349,
+        "CALLBACK": 0.014012282714247704
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12059,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00001",
+      "timestamp": 0.6922185794063933,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.4234156978274467,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.003639974631369114,
+        "HUMAN": 0.953377902507782,
+        "WAIT": 0.012741689570248127,
+        "CALLBACK": 0.030240356922149658
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12059,
+      "family": "OMRA_HOLIDAYS",
+      "contact_id": "C00022",
+      "timestamp": 25.105964489103894,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "LOW",
+      "ai_score": 0.9810178209828128,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9898396730422974,
+        "HUMAN": 0.009271861054003239,
+        "WAIT": 0.0008884960552677512,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12060,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00000",
+      "timestamp": 0.7270714913854023,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.43728418922046586,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.0024760346859693527,
+        "HUMAN": 0.9561015963554382,
+        "WAIT": 0.014341933652758598,
+        "CALLBACK": 0.02708037942647934
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12060,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00001",
+      "timestamp": 2.457119213212088,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 7,
+      "human_utilization": 0.125,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9700492024421692,
+        "HUMAN": 0.021369844675064087,
+        "WAIT": 0.0006478290306404233,
+        "CALLBACK": 0.007933223620057106
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12060,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00087",
+      "timestamp": 97.73568311104276,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.6357657986987688,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9998924732208252,
+        "HUMAN": 9.356391819892451e-05,
+        "WAIT": 1.398157201037975e-05,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12061,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00000",
+      "timestamp": 1.3540083219723245,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.5688255486562608,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.019125692546367645,
+        "HUMAN": 0.938512921333313,
+        "WAIT": 0.011038322933018208,
+        "CALLBACK": 0.03132304921746254
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12061,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00002",
+      "timestamp": 4.744165764902184,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.9157257125136438,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.6344220638275146,
+        "HUMAN": 0.35855355858802795,
+        "WAIT": 0.007024334277957678,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12061,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00065",
+      "timestamp": 87.00401193752971,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.6594316587485968,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9991594552993774,
+        "HUMAN": 0.0007703723385930061,
+        "WAIT": 7.019894837867469e-05,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12062,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00000",
+      "timestamp": 0.735920985999819,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "LOW",
+      "ai_score": 0.775186958595109,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.07359947264194489,
+        "HUMAN": 0.8785315752029419,
+        "WAIT": 0.00962733756750822,
+        "CALLBACK": 0.038241636008024216
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12062,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00002",
+      "timestamp": 2.8869906722819216,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9926362037658691,
+        "HUMAN": 0.00413023866713047,
+        "WAIT": 0.0002185600606026128,
+        "CALLBACK": 0.003014965681359172
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12062,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00059",
+      "timestamp": 80.6254246675891,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "MEDIUM",
+      "ai_score": 0.33616697710463966,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.11671014130115509,
+        "HUMAN": 0.813391923904419,
+        "WAIT": 0.0698978379368782,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12063,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00000",
+      "timestamp": 1.5058283071346261,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "LOW",
+      "ai_score": 0.9206390063117348,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.01879778318107128,
+        "HUMAN": 0.9625683426856995,
+        "WAIT": 0.018633896484971046,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12063,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00002",
+      "timestamp": 1.8083986898239175,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9937034249305725,
+        "HUMAN": 0.0033831291366368532,
+        "WAIT": 0.0001647287281230092,
+        "CALLBACK": 0.0027486435137689114
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12063,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00100",
+      "timestamp": 119.63889895610696,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.574486102717847,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9643969535827637,
+        "HUMAN": 0.02024255134165287,
+        "WAIT": 0.0009052958921529353,
+        "CALLBACK": 0.014455162920057774
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12064,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00000",
+      "timestamp": 1.0319251039647868,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.34696468205001896,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.0010331874946132302,
+        "HUMAN": 0.9641472101211548,
+        "WAIT": 0.013610237278044224,
+        "CALLBACK": 0.0212093573063612
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12064,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00002",
+      "timestamp": 2.2092103229839846,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8913629250876728,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9861836433410645,
+        "HUMAN": 0.008614033460617065,
+        "WAIT": 0.00033351645106449723,
+        "CALLBACK": 0.004868865013122559
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12064,
+      "family": "AI_DEGRADATION",
+      "contact_id": "C00045",
+      "timestamp": 68.19229094498833,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "HIGH",
+      "ai_score": 0.5543587352858877,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.11598078161478043,
+        "HUMAN": 0.8840192556381226,
+        "WAIT": 0.0,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12065,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00000",
+      "timestamp": 0.007745151487072618,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.46774572357079125,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.014774992130696774,
+        "HUMAN": 0.9297588467597961,
+        "WAIT": 0.01539299450814724,
+        "CALLBACK": 0.040073197335004807
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12065,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00014",
+      "timestamp": 21.36533051658832,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9292167881729804,
+      "humans_available": 3,
+      "human_utilization": 0.625,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9989983439445496,
+        "HUMAN": 0.000912885763682425,
+        "WAIT": 8.875602361513302e-05,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "FALSE_AI_DISCOVERED",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12065,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00066",
+      "timestamp": 79.45031244924847,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.7455638433249157,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9929255247116089,
+        "HUMAN": 0.0023555264342576265,
+        "WAIT": 0.00019044714281335473,
+        "CALLBACK": 0.004528508055955172
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12066,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00000",
+      "timestamp": 2.721353678977539,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.5654857506839651,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.002091306960210204,
+        "HUMAN": 0.9562610387802124,
+        "WAIT": 0.015029598958790302,
+        "CALLBACK": 0.02661803551018238
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12066,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00004",
+      "timestamp": 7.851052938681737,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8296471350029451,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9773916006088257,
+        "HUMAN": 0.021639345213770866,
+        "WAIT": 0.0009690882870927453,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12066,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00085",
+      "timestamp": 105.445252428284,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.5403758263128906,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9987884163856506,
+        "HUMAN": 0.0011025902349501848,
+        "WAIT": 0.000109110951598268,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12067,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00000",
+      "timestamp": 0.2078360847937253,
+      "request_type": "BOOKING",
+      "urgency": "HIGH",
+      "ai_score": 0.6420353157969072,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.27876684069633484,
+        "HUMAN": 0.6434103846549988,
+        "WAIT": 0.010189560241997242,
+        "CALLBACK": 0.06763321161270142
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12067,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00003",
+      "timestamp": 1.0298701022057501,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.994857140752702,
+      "humans_available": 5,
+      "human_utilization": 0.375,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9979466795921326,
+        "HUMAN": 0.001925249700434506,
+        "WAIT": 0.0001280669093830511,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12067,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00031",
+      "timestamp": 30.53405702843255,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "MEDIUM",
+      "ai_score": 0.6410160081185933,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.09908267855644226,
+        "HUMAN": 0.7470771670341492,
+        "WAIT": 0.023892143741250038,
+        "CALLBACK": 0.1299479603767395
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12068,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00000",
+      "timestamp": 0.0833194049739411,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "HIGH",
+      "ai_score": 0.37188368461257404,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.0002134857641067356,
+        "HUMAN": 0.9997865557670593,
+        "WAIT": 0.0,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12068,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00008",
+      "timestamp": 10.380641447007555,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8273622941003667,
+      "humans_available": 4,
+      "human_utilization": 0.5,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9966660141944885,
+        "HUMAN": 0.0031740637496113777,
+        "WAIT": 0.00015991191321518272,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12068,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00019",
+      "timestamp": 17.907150901694973,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.709344807726568,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9957166314125061,
+        "HUMAN": 0.0014657197752967477,
+        "WAIT": 0.0001228885812452063,
+        "CALLBACK": 0.0026948212180286646
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12069,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00001",
+      "timestamp": 3.4461122696793387,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.4323550897164771,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.0001448475377401337,
+        "HUMAN": 0.9591302871704102,
+        "WAIT": 0.021693415939807892,
+        "CALLBACK": 0.019031472504138947
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12069,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00004",
+      "timestamp": 6.006742422915451,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.981633117063319,
+      "humans_available": 5,
+      "human_utilization": 0.375,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9957881569862366,
+        "HUMAN": 0.004020938649773598,
+        "WAIT": 0.00019090277783107013,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12069,
+      "family": "HUMAN_SHORTAGE",
+      "contact_id": "C00149",
+      "timestamp": 156.1183446612189,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "LOW",
+      "ai_score": 0.46248655808706485,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9851566553115845,
+        "HUMAN": 0.006515080574899912,
+        "WAIT": 0.0006473041139543056,
+        "CALLBACK": 0.007680870592594147
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12070,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00000",
+      "timestamp": 4.138882227154224,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.864467887133512,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.7555733323097229,
+        "HUMAN": 0.2099684476852417,
+        "WAIT": 0.0038485296536237,
+        "CALLBACK": 0.03060965985059738
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12070,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00002",
+      "timestamp": 9.483081799486989,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.5092950800926174,
+      "humans_available": 7,
+      "human_utilization": 0.125,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.02507205866277218,
+        "HUMAN": 0.9518420696258545,
+        "WAIT": 0.0230858251452446,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12070,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00115",
+      "timestamp": 128.604914918725,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "HIGH",
+      "ai_score": 0.262197753832413,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.12600409984588623,
+        "HUMAN": 0.8739959001541138,
+        "WAIT": 0.0,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12071,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00000",
+      "timestamp": 0.10138102488406908,
+      "request_type": "FAQ",
+      "urgency": "MEDIUM",
+      "ai_score": 0.9722768508595099,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9845516085624695,
+        "HUMAN": 0.014851335436105728,
+        "WAIT": 0.0005970943602733314,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12071,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00001",
+      "timestamp": 1.1612128593360187,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.720552213452261,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.0005578865529969335,
+        "HUMAN": 0.9854198098182678,
+        "WAIT": 0.014022277668118477,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12071,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00047",
+      "timestamp": 72.8703093349746,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.6077496343491952,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9986186027526855,
+        "HUMAN": 0.0003407580661587417,
+        "WAIT": 4.8253896238747984e-05,
+        "CALLBACK": 0.0009924662299454212
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12072,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00000",
+      "timestamp": 1.492348865347449,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8014930090494907,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.7713934183120728,
+        "HUMAN": 0.1979154497385025,
+        "WAIT": 0.003894153982400894,
+        "CALLBACK": 0.026796981692314148
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12072,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00001",
+      "timestamp": 3.0195806425728384,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.6295119355741244,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.08018475770950317,
+        "HUMAN": 0.908814549446106,
+        "WAIT": 0.011000731028616428,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12072,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00125",
+      "timestamp": 135.30123998208543,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.5410305384170212,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9980545043945312,
+        "HUMAN": 0.0005792033043690026,
+        "WAIT": 5.9026617236668244e-05,
+        "CALLBACK": 0.0013072879519313574
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12073,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00000",
+      "timestamp": 0.0021668863676037277,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.7533800271170333,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.42673996090888977,
+        "HUMAN": 0.5117955207824707,
+        "WAIT": 0.00796827208250761,
+        "CALLBACK": 0.05349620804190636
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12073,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00004",
+      "timestamp": 3.383483224979035,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8664641437168398,
+      "humans_available": 6,
+      "human_utilization": 0.25,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9623256325721741,
+        "HUMAN": 0.03658232092857361,
+        "WAIT": 0.0010920369531959295,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12073,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00053",
+      "timestamp": 68.86406224274754,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.46802207003602764,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9252439737319946,
+        "HUMAN": 0.045587051659822464,
+        "WAIT": 0.0023128327447921038,
+        "CALLBACK": 0.0268561989068985
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12074,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00000",
+      "timestamp": 2.21653284425351,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8604800562121951,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.7477990388870239,
+        "HUMAN": 0.21755702793598175,
+        "WAIT": 0.004044882487505674,
+        "CALLBACK": 0.030599035322666168
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12074,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00001",
+      "timestamp": 2.652203660057671,
+      "request_type": "BOOKING",
+      "urgency": "HIGH",
+      "ai_score": 0.576274278991514,
+      "humans_available": 8,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.0022713812068104744,
+        "HUMAN": 0.9642636775970459,
+        "WAIT": 0.010488416068255901,
+        "CALLBACK": 0.022976525127887726
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12074,
+      "family": "DEMAND_SHOCK",
+      "contact_id": "C00097",
+      "timestamp": 115.59555744703937,
+      "request_type": "BOOKING",
+      "urgency": "HIGH",
+      "ai_score": 0.5994879695213724,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9972497820854187,
+        "HUMAN": 0.0008910863543860614,
+        "WAIT": 8.687330409884453e-05,
+        "CALLBACK": 0.0017721722833812237
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12075,
+      "family": "WORST_DAY",
+      "contact_id": "C00001",
+      "timestamp": 6.61143830511219,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 0.43134886997712213,
+      "humans_available": 7,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.020118221640586853,
+        "HUMAN": 0.9163776636123657,
+        "WAIT": 0.014163792133331299,
+        "CALLBACK": 0.049340371042490005
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12075,
+      "family": "WORST_DAY",
+      "contact_id": "C00004",
+      "timestamp": 12.18777445714453,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9861108699597763,
+      "humans_available": 6,
+      "human_utilization": 0.14285714285714285,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9780614376068115,
+        "HUMAN": 0.015088768675923347,
+        "WAIT": 0.0005127336480654776,
+        "CALLBACK": 0.006337042897939682
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12075,
+      "family": "WORST_DAY",
+      "contact_id": "C00018",
+      "timestamp": 40.097615955272744,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8264093695608525,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9995357990264893,
+        "HUMAN": 7.16285576345399e-05,
+        "WAIT": 1.4671129065391142e-05,
+        "CALLBACK": 0.00037800532300025225
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12076,
+      "family": "WORST_DAY",
+      "contact_id": "C100000",
+      "timestamp": 0.11431714319445042,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.9142806672437042,
+      "humans_available": 7,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9759837985038757,
+        "HUMAN": 0.022958334535360336,
+        "WAIT": 0.0010578619549050927,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12076,
+      "family": "WORST_DAY",
+      "contact_id": "C00001",
+      "timestamp": 3.0535977805256413,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "MEDIUM",
+      "ai_score": 0.027280877745890386,
+      "humans_available": 7,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 4.317328057368286e-05,
+        "HUMAN": 0.9033699035644531,
+        "WAIT": 0.07002229243516922,
+        "CALLBACK": 0.026564719155430794
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12076,
+      "family": "WORST_DAY",
+      "contact_id": "C00010",
+      "timestamp": 6.20092562719562,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.49708979992676694,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.36385056376457214,
+        "HUMAN": 0.5125671029090881,
+        "WAIT": 0.013255554251372814,
+        "CALLBACK": 0.11032678931951523
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12077,
+      "family": "WORST_DAY",
+      "contact_id": "C00000",
+      "timestamp": 0.6942313045861452,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "LOW",
+      "ai_score": 0.5918939433250554,
+      "humans_available": 7,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.0006712439935654402,
+        "HUMAN": 0.9824911952018738,
+        "WAIT": 0.016837632283568382,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12077,
+      "family": "WORST_DAY",
+      "contact_id": "C100000",
+      "timestamp": 0.9577084424320431,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.872585661285786,
+      "humans_available": 6,
+      "human_utilization": 0.14285714285714285,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9951642751693726,
+        "HUMAN": 0.00452286284416914,
+        "WAIT": 0.0003128756070509553,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12077,
+      "family": "WORST_DAY",
+      "contact_id": "C00047",
+      "timestamp": 59.168122462066165,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8746615114610528,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9996390342712402,
+        "HUMAN": 5.6226686865556985e-05,
+        "WAIT": 9.855088137555867e-06,
+        "CALLBACK": 0.00029477596399374306
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12078,
+      "family": "WORST_DAY",
+      "contact_id": "C00000",
+      "timestamp": 0.3891414422882449,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.45999352286344325,
+      "humans_available": 7,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.01963270641863346,
+        "HUMAN": 0.9664351940155029,
+        "WAIT": 0.013932155445218086,
+        "CALLBACK": 0.0
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12078,
+      "family": "WORST_DAY",
+      "contact_id": "C00004",
+      "timestamp": 3.675343801733682,
+      "request_type": "BOOKING",
+      "urgency": "LOW",
+      "ai_score": 1.0,
+      "humans_available": 4,
+      "human_utilization": 0.42857142857142855,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9715155959129333,
+        "HUMAN": 0.0202189814299345,
+        "WAIT": 0.0006989146349951625,
+        "CALLBACK": 0.007566499058157206
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12078,
+      "family": "WORST_DAY",
+      "contact_id": "C00026",
+      "timestamp": 30.843515843456103,
+      "request_type": "CHANGE_CANCEL",
+      "urgency": "MEDIUM",
+      "ai_score": 0.4320635474041839,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9489251971244812,
+        "HUMAN": 0.028195222839713097,
+        "WAIT": 0.0019562800880521536,
+        "CALLBACK": 0.02092324197292328
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12078,
+      "family": "WORST_DAY",
+      "contact_id": "C00701",
+      "timestamp": 562.9815893347305,
+      "request_type": "COMPLAINT_INCIDENT",
+      "urgency": "MEDIUM",
+      "ai_score": 0.05585064013998023,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.30216410756111145,
+        "HUMAN": 0.31902995705604553,
+        "WAIT": 0.05540647357702255,
+        "CALLBACK": 0.32339948415756226
+      },
+      "action": "CALLBACK",
+      "outcome": "RESOLVED_CALLBACK",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": true
+      }
+    },
+    {
+      "seed": 12079,
+      "family": "WORST_DAY",
+      "contact_id": "C00000",
+      "timestamp": 0.22886033520194907,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.35772524735256883,
+      "humans_available": 7,
+      "human_utilization": 0.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.027011264115571976,
+        "HUMAN": 0.9051247835159302,
+        "WAIT": 0.016783036291599274,
+        "CALLBACK": 0.05108083784580231
+      },
+      "action": "HUMAN",
+      "outcome": "RESOLVED_HUMAN",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": true,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12079,
+      "family": "WORST_DAY",
+      "contact_id": "C00002",
+      "timestamp": 2.0094491087892536,
+      "request_type": "FAQ",
+      "urgency": "LOW",
+      "ai_score": 0.8742653729832369,
+      "humans_available": 5,
+      "human_utilization": 0.2857142857142857,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "probabilities": {
+        "AI": 0.9930741786956787,
+        "HUMAN": 0.00653866259381175,
+        "WAIT": 0.00038708699867129326,
+        "CALLBACK": 0.0
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": true,
+        "free_human": false,
+        "congestion": false,
+        "wait_or_callback": false
+      }
+    },
+    {
+      "seed": 12079,
+      "family": "WORST_DAY",
+      "contact_id": "C100013",
+      "timestamp": 36.505586247104816,
+      "request_type": "BOOKING",
+      "urgency": "MEDIUM",
+      "ai_score": 0.5737140345188032,
+      "humans_available": 0,
+      "human_utilization": 1.0,
+      "queue_size": 0,
+      "mask": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "probabilities": {
+        "AI": 0.9976301193237305,
+        "HUMAN": 0.0007368542719632387,
+        "WAIT": 7.246252062031999e-05,
+        "CALLBACK": 0.0015605358639732003
+      },
+      "action": "AI",
+      "outcome": "RESOLVED_AI",
+      "tags": {
+        "high_score_ai": false,
+        "free_human": false,
+        "congestion": true,
+        "wait_or_callback": false
+      }
+    }
+  ],
+  "limitations": [
+    "single V3 training seed",
+    "40 synthetic DEV days",
+    "no between-training variance",
+    "synthetic uncalibrated AI scores and business parameters",
+    "possible within-day dependence",
+    "no real-data or protected-TEST validation"
+  ]
+}

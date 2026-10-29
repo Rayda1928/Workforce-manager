@@ -20,6 +20,7 @@ sys.path.insert(0, str(DEMO.parent / "src"))
 sys.path.insert(0, str(DEMO))
 
 import run_demo as RD  # noqa: E402
+from api import model_v3 as V3  # noqa: E402
 
 from callverse_workforce.agent import evaluation as AE  # noqa: E402
 from callverse_workforce.agent.actions import V1_1_REGISTRY  # noqa: E402
@@ -81,12 +82,17 @@ class FlakyPolicy:
 
 
 def frozen_inputs() -> tuple[str, dict, SupervisionConfig]:
-    return (RD.model_path(), RD.load(RD.V11_FROZEN)["frozen"]["RulePolicy"],
+    """(PPO V3 checkpoint, frozen RulePolicy parameters used by the supervisor's prudence / fallback, frozen Phase F
+    supervision config). V3.checkpoint() raises ModelUnavailable instead of falling back to another model."""
+    return (V3.checkpoint(), RD.load(RD.V11_FROZEN)["frozen"]["RulePolicy"],
             SupervisionConfig(**RD.load(RD.SELECTION)["selected_config"]))
 
 
 class DemoSession:
-    def __init__(self, family: str, seed: int, cell: int = 0, policy: str = "agent", manager: str = "simulated") -> None:
+    def __init__(self, family: str, seed: int, cell: int = 0, policy: str = "agent", manager: str = "simulated",
+                 mechanism_policy=None) -> None:
+        """mechanism_policy: tests only, a controlled stub policy (RoutingPolicyAdapter) to exercise a supervisor path that
+        PPO V3 never triggers on the demo days (manager approval); never used by the dashboard, which always runs PPO V3."""
         check_seed(seed)
         if family not in FAMILIES or policy not in POLICIES or manager not in MANAGER_MODES or not 0 <= cell < len(MIXTURE_CELLS):
             raise ValueError("invalid family / policy / manager mode / cell")
@@ -106,16 +112,22 @@ class DemoSession:
         self.manager = (SimulatedManager(self.cfg.manager, self.cfg.g_min, self.cfg.approval_delay_minutes)
                         if manager == "simulated" else ExternalManager())
         self.now = 0.0
-        inner = PPOPolicy(model) if policy != "rule" else RulePolicyAdapter(self.rule_params)
+        V3.model()  # loads and checks PPO V3 (SHA-256, 43-D observation, 4 actions) or raises ModelUnavailable
+        inner = PPOPolicy(model, name=V3.POLICY_ID) if policy != "rule" else RulePolicyAdapter(self.rule_params)
+        if mechanism_policy is not None:
+            inner = mechanism_policy
         self.flaky = FlakyPolicy(inner, lambda: self.now)
         self.agent = WorkforceManagerAgent(self.flaky, RulePolicyAdapter(self.rule_params), self.cfg, public, base, self.manager,
                                            day_seed=seed, whatif_cache=None, keep_decision_records=True)
+        if policy != "rule" and mechanism_policy is None and self.agent.ppo_unhealthy:  # never a silent RulePolicy day presented as PPO
+            raise V3.ModelUnavailable(f"PPO V3 non chargé par l'agent : {self.agent.engine.last_error}")
         self.executor = RoutingExecutor(V1_1_REGISTRY, simulation_handlers(V1_1_REGISTRY, self.env))
         self.horizon = live_cfg.scenario.horizon_minutes
         self.actions: list[str] = []
         self.clock = 0.0
         self.finished = False
         self.metrics: dict[str, Any] | None = None
+        self.result = None  # SimulationResult (ground truth) once the day is over
         self.abandonments: list[float] = []
         self.series: list[dict[str, Any]] = []
         self.next_sample = 0.0
@@ -148,6 +160,7 @@ class DemoSession:
             self._observe()
             result = self.env.result()
             result.metrics = summarize(result)
+            self.result = result
             self.metrics = policy_day_metrics(result)
             self.finished = True
         self.clock = self.horizon if self.finished else (self.now if self.paused_for_manager else target)

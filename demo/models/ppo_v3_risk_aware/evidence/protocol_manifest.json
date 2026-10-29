@@ -1,0 +1,16 @@
+{
+  "status": "FROZEN_BEFORE_V3_DEV",
+  "frozen_at": "2026-10-29T04:42:31.2431302+01:00",
+  "protocol_path": "docs/ppo_v3_risk_aware_protocol.md",
+  "protocol_sha256": "F49135877C8142DE0BFEC69EE0788D65020574928E95F8A8AF68A6DE0DA3BF94",
+  "git_head": "0fdd77ef8b2df8006786b8e8bfa2612e12d63b9d",
+  "branch": "experiment/ppo-v2-reward",
+  "experiment": "ppo_v3_risk_aware",
+  "formula": "-4.0 * V * max(0.0, 0.65 - p_ai), AI decisions only",
+  "ppo_seed": 700,
+  "total_timesteps": 2998272,
+  "selection_seeds": [12000, 12039],
+  "evaluation_seeds": [12040, 12079],
+  "protected_test_used": false,
+  "note": "No V3 DEV seed had been simulated when this hash was recorded. Technical corrections after this freeze must be logged separately and may not alter the hypothesis, coefficients, criteria, or data ranges."
+}

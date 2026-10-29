@@ -3,7 +3,8 @@
 En-tête (scénario, heure simulée, statut de la simulation, politique active) · indicateurs · suivi des demandes clients
 (liste + parcours d'un contact) · activité, routage, ressources et qualité de service · superviseur. Le mode
 démonstration s'ouvre depuis l'en-tête (fenêtre de dialogue). Toutes les données viennent du service
-(demo/product/server.py, GET /biz/*, /live/*) : Digital Twin réel, politique PPO gelée, superviseur Phase F gelé.
+(demo/product/server.py, GET /biz/*, /live/*) : Digital Twin réel, politique PPO V3 Risk-Aware gelée (checkpoint
+vérifié par SHA-256, aucune autre politique RL), superviseur Phase F gelé.
 
 Structure Streamlit : l'en-tête et les fenêtres de dialogue sont dans l'exécution principale (elles restent ouvertes
 pendant les rafraîchissements) ; les zones de données sont des fragments rafraîchis toutes les quelques secondes.
@@ -24,9 +25,10 @@ PHASE = {"pret": ("Prête · en attente de démarrage", "#6B7280"), "en_cours": 
 BADGE_AFF = {"Assistant IA": ("#E8F0FE", "#1A4FA0"), "Conseiller humain": ("#FFF1E0", "#9A4A00"),
              "En attente": ("#F1F3F5", "#4B5563"), "Rappel programmé": ("#E6F6F4", "#11645B")}
 BADGE_ETAT = {"En cours": ("#E8F0FE", "#1A4FA0"), "En attente": ("#FFF4E5", "#8A4B00"),
-              "Rappel en cours": ("#E6F6F4", "#11645B"), "Terminé": ("#F1F3F5", "#374151")}
+              "Rappel en cours": ("#E6F6F4", "#11645B"), "Terminé": ("#F1F3F5", "#374151"),
+              "Non terminé à la fermeture": ("#FDE8E8", "#9B1C1C")}
 AFF_COULEUR = {"Assistant IA": C.BLEU, "Conseiller humain": C.ORANGE, "En attente": "#90A4AE", "Rappel programmé": "#26A69A"}
-ETATS = ["Tous les statuts", "En cours", "En attente", "Rappel en cours", "Terminé"]
+ETATS = ["Tous les statuts", "En cours", "En attente", "Rappel en cours", "Terminé", "Non terminé à la fermeture"]
 AFFS = ["Tous les routages", "Assistant IA", "Conseiller humain", "En attente", "Rappel programmé"]
 RESULTATS = ["Tous les résultats", "Résolu", "Abandon", "Échec", "Aucun pour l'instant"]
 ETAPE = {"ARRIVAL": "📥", "AI_ATTEMPT_STARTED": "🤖", "AI_APPARENT_RESOLUTION": "✅", "HUMAN_RESOLVED": "✅",
@@ -85,6 +87,14 @@ def carte(col, label: str, m: dict, fmt, small: bool = False, color: str | None 
     else:
         col.markdown(f"<div class='{cls} na'><div class='l'>{label}</div><div class='v'>Indisponible</div>"
                      f"<div class='n'>{m.get('note') or 'aucune donnée pour l’instant'}</div></div>", unsafe_allow_html=True)
+
+
+modele = C.get("/biz/model")
+if not modele["ok"]:
+    st.error(f"**PPO V3 Risk-Aware n'a pas pu être chargé : la démonstration est bloquée.**\n\nCause : {modele['error']}\n\n"
+             "Aucune autre politique n'est utilisée à sa place. Vérifiez demo/models/ppo_v3_risk_aware/ (checkpoint et "
+             "SHA-256 de model_card.json), puis relancez le service.")
+    st.stop()
 
 
 # ---------------------------------------------------------------------------------------------- dialogues
@@ -357,8 +367,8 @@ def parcours() -> None:
     e = dec["etat"]
     with st.container(border=True):
         top = st.columns([3, 1])
-        etat = "Terminé" if d["termine"] else ("Rappel en cours" if d["groupe"] == "Rappel programmé" else
-                                                "En attente" if d["groupe"] == "En attente" else "En cours")
+        etat = "Terminé" if d["termine"] else "Non terminé à la fermeture" if d["non_termine_fermeture"] else (
+            "Rappel en cours" if d["groupe"] == "Rappel programmé" else "En attente" if d["groupe"] == "En attente" else "En cours")
         top[0].markdown(f"<div class='ov-section' style='margin:0'>Demande : {i['Type de demande'].lower()}</div>"
                         f"<span class='ov-note'>Contact {cid}</span> {badge(etat, BADGE_ETAT)} "
                         f"{badge_resultat(d['resultat'] or '—')}", unsafe_allow_html=True)
@@ -383,6 +393,9 @@ def parcours() -> None:
         notes = []
         if dec["contraint"]:
             notes.append("choix contraint : c'était la seule action autorisée")
+        if dec["intervention"]:
+            notes.append(f"intervention du superviseur : PPO V3 proposait « {dec['proposition'] or 'indisponible'} », "
+                         f"action exécutée par la {dec['decideur'].lower()}")
         if dec["regle_de_securite"]:
             notes.append(f"action ajustée par un garde-fou ({dec['regle_de_securite']})")
         if len(d["decisions"]) > 1:
@@ -401,7 +414,9 @@ def parcours() -> None:
                   for x in d["evenements"]]
         s += etape(6, "Traitement simulé <span class='ov-twin'>Parcours simulé par le Digital Twin</span>",
                    "<div class='ov-tl'>" + "".join(f"<div>{t}</div>" for _, _, t in sorted(steps)) + "</div>")
-        fin = d["resultat"] or "aucun résultat final enregistré pour l'instant (contact en cours)"
+        fin = d["resultat"] or ("Non terminé à la fermeture : contact encore en cours lorsque l'horizon de simulation (21:00) "
+                                "a été atteint, ni résolu ni abandonné" if d["non_termine_fermeture"]
+                                else "aucun résultat final enregistré pour l'instant (contact en cours)")
         extra = ""
         if d["resultat"] and d["resultat"].startswith("Résolu par l'IA"):
             extra = "<br><span class='ov-note'>Résolution IA apparente : elle peut être remise en cause si une erreur est découverte.</span>"
@@ -492,7 +507,7 @@ def superviseur(o: dict) -> None:
         taux = "—" if ia["taux"] is None else C.pct(ia["taux"])
         st.markdown(f"<div class='ov-card {'crit' if ia['taux'] and ia['taux'] > ia['seuil'] else 'ok'}'>"
                     f"<div class='t'>Dernier contrôle · {ctl['heure']} (fenêtre {ctl['debut']}–{ctl['heure']})</div><div class='m'>"
-                    f"Échecs IA : <b>{taux}</b> — {ia['echecs']} échec(s) / {ia['n']} traitements IA (seuil {C.pct(ia['seuil'])})<br>"
+                    f"Échecs IA : <b>{taux}</b> (seuil {C.pct(ia['seuil'])}) — {ia['texte_echecs']}<br>"
                     f"Abandons : <b>{C.pct(ctl['abandon'], 1) if ctl['arrivees'] else '—'}</b> — {ctl['abandons']} / "
                     f"{ctl['arrivees']} contacts reçus<br>File conseiller : {ctl['file']} demande(s)<br>"
                     f"<span style='color:#0B2545'>{ia['etat']}</span><br><span class='ov-note'>{ia['regle']}</span></div></div>",
@@ -519,7 +534,7 @@ def superviseur(o: dict) -> None:
             for x in sc:
                 st.markdown(f"- {x['heure']} : {x['evenement']}")
     st.caption("Le superviseur applique des règles fixes (seuils, contrôle toutes les 15 min) ; il ne prend pas de décision de "
-               "routage et ne remplace pas PPO sans validation du responsable, sauf secours technique.")
+               "routage et ne remplace pas PPO V3 sans validation du responsable, sauf secours technique.")
 
 
 indicateurs()

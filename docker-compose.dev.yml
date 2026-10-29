@@ -1,0 +1,51 @@
+# Development: same image and pinned packages as docker-compose.yml, but the code comes from this clone (bind mount),
+# so edits are live. The service reloads on change; the dashboard reruns on save (polling: works on Windows/macOS mounts).
+#   docker compose -f docker-compose.dev.yml up --build           dashboard http://localhost:8501, API http://localhost:8000/docs
+#   docker compose -f docker-compose.dev.yml run --rm shell       bash with the project's Python environment (tests, scripts)
+# On a Linux host, run as yourself so files written in the clone stay yours:  export UID GID  (bash), then the commands above.
+x-dev: &dev
+  build: .  # one image per service, built from the same cached layers (a shared tag makes parallel builds collide)
+  user: "${UID:-1000}:${GID:-1000}"
+  volumes:
+    - .:/app
+  environment:
+    HOME: /tmp
+    PYTHONPATH: /app/src:/app/demo
+  working_dir: /app/demo
+
+services:
+  api:
+    <<: *dev
+    command: ["python", "-m", "uvicorn", "product.server:app", "--app-dir", "/app/demo", "--host", "0.0.0.0", "--port", "8000",
+              # watched folders listed one by one: a local demo/.venv in the clone would otherwise be polled too
+              "--reload", "--reload-dir", "/app/demo/api", "--reload-dir", "/app/demo/product", "--reload-dir", "/app/src"]
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,sys,urllib.request as u; sys.exit(0 if json.load(u.urlopen('http://127.0.0.1:8000/biz/model', timeout=5))['ok'] else 1)"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+      start_period: 60s
+
+  dashboard:
+    <<: *dev
+    command: ["python", "-m", "streamlit", "run", "dashboard/main.py", "--server.headless", "true", "--server.address", "0.0.0.0",
+              "--server.port", "8501", "--server.runOnSave", "true", "--server.fileWatcherType", "poll"]
+    environment:
+      HOME: /tmp
+      PYTHONPATH: /app/src:/app/demo
+      DEMO_API_URL: http://api:8000
+    ports:
+      - "${DASHBOARD_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  shell:
+    <<: *dev
+    working_dir: /app
+    command: ["bash"]
+    stdin_open: true
+    tty: true
+    profiles: ["tools"]

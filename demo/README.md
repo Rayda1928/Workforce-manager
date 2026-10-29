@@ -29,7 +29,22 @@ and checks its recorded SHA-256, so the same frozen model is used on every PC. C
 ```powershell
 powershell -ExecutionPolicy Bypass -File demo\run_dashboard.ps1     # puis http://localhost:8501
 ```
-ONE business page, entirely in French (`dashboard/metier/ozone.py`, data in `product/business.py`, `GET /biz/*`):
+ONE business page, entirely in French (`dashboard/metier/ozone.py`, data in `product/business.py`, `GET /biz/*`).
+
+**Routing policy: PPO V3 Risk-Aware only.**
+- **Checkpoint:** `demo/models/ppo_v3_risk_aware/step_2700000.zip`, with SHA-256 `36b4659c…fdd56fe5` checked at every
+  load (`api/model_v3.py`).
+- **Compatibility checks:** 43-D observation, AI score at index 23, AI / HUMAN / WAIT / CALLBACK order.
+- **No other model:** no PPO V1, no version selector, no comparison. If V3 cannot be loaded, the page shows a blocking
+  error and falls back to nothing.
+- **Unchanged design:** the page is the V1 page of commit 549c345. Its only additions are the PPO V3 proposal shown in
+  the journey when the supervisor's rule decided, the status « Non terminé à la fermeture », and the AI-failure wording
+  of the supervisor card.
+- **Outside the dashboard:** the technical Lab (`app.py`: policy selector and comparisons) is no longer registered. The
+  terminal demo `run_demo.py` still runs PPO V1 and is not part of the dashboard.
+
+Validation: `docs/dashboard_v3_validation.md`; demo script: `DEMO_GUIDE.md`.
+
 
 | Zone | Contenu |
 |---|---|

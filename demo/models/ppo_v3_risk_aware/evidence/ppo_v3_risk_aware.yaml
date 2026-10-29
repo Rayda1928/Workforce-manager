@@ -1,0 +1,6 @@
+# Frozen PPO V3 Risk-Aware overlay. All unspecified reward terms are V1.
+base_config: normal_day.yaml
+experiment: ppo_v3_risk_aware
+overrides:
+  reward.ai_risk_penalty_coefficient: 4.0
+  reward.ai_risk_penalty_threshold: 0.65

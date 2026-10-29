@@ -2,7 +2,9 @@
 automatic answer); every Performance number matches its source artifact; protected seeds are refused.
 
 The inbox tests use day 9004 / cell 2, the already-disclosed approval-path day of the terminal demo (demo/README.md).
-It is a mechanism test only and never appears on the live page, which runs 9010-9099 in the fixed SCHEDULE order.
+It is a mechanism test only and never appears on the live page, which runs 9010-9099 in the fixed SCHEDULE order. PPO V3
+never triggers a manager proposal on these days (the supervisor recommends KEEP_PPO), so the inbox path is driven by the
+a controlled stub policy (tests/stub_policy.py, always HUMAN), never the V1 checkpoint; the dashboard itself always runs PPO V3.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from api.session import RD, SeedRefused, frozen_inputs  # noqa: E402
 from callverse_workforce.phase_e import evaluation as EV  # noqa: E402
 from callverse_workforce.phase_e.scenarios import FAMILIES  # noqa: E402
 from product import performance as PF  # noqa: E402
+from stub_policy import FixedActionStub  # noqa: E402
 from product.live import CALENDAR, SCHEDULE, LiveDay, LiveOperations, day_date, day_title  # noqa: E402
 
 
@@ -151,7 +154,7 @@ def test_live_advances_and_chains_days_in_fixed_order():
                                                  ("refuse", "NORMAL_PPO", "refused by you")])
 def test_inbox_answer_by_the_manager(answer, mode, status):
     ops = LiveOperations(schedule=SCHEDULE[:1])
-    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2)  # mechanism test on the disclosed approval-path day
+    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())  # mechanism test (see docstring)
     server.LIVE = ops
     client = TestClient(server.app)
     assert client.post("/live/manager", json={"decision": answer}).status_code == 409  # nothing waiting yet
@@ -169,7 +172,7 @@ def test_inbox_answer_by_the_manager(answer, mode, status):
 
 
 def test_inbox_auto_answer_is_the_phase_f_manager():
-    day = LiveDay(0, 9004, "AI_DEGRADATION", 2)
+    day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())
     card = until_pending(day)
     while not day.finished:
         day.step(37)
@@ -177,8 +180,10 @@ def test_inbox_auto_answer_is_the_phase_f_manager():
     final = day.card(rid)
     assert final["status"].startswith("approved automatically (no answer within 5 min")
     assert final["answered_at"] == RD.clock(day.inbox.requests[rid].sent_t + 5)
-    ref = reference(9004, "AI_DEGRADATION", 2)  # Phase F simulated manager, unattended
-    assert day.state()["action_hash"] == ref["action_hash"] and day.cumulative_reward() == ref["total_reward"]
+    ref = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())  # same day, nobody answering
+    while not ref.finished:
+        ref.step(60)
+    assert day.state()["action_hash"] == ref.state()["action_hash"] and day.cumulative_reward() == ref.cumulative_reward()
 
 
 # ---------------------------------------------------------------------------------------------- performance page

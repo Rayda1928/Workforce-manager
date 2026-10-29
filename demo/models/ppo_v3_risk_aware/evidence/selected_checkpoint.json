@@ -1,0 +1,28 @@
+{
+  "nominal_step": 2700000,
+  "actual_step": 2700000,
+  "path": "C:\\Users\\bouda\\Desktop\\PI2\\callverse-workforce-rl-v2\\artifacts\\ppo_v3_risk_aware\\training\\checkpoints\\step_2700000.zip",
+  "n_days": 40,
+  "common_v1_means": {
+    "total_reward": 1588.5834951578581,
+    "resolution_rate_root": 0.9437880968757432,
+    "abandonment_rate": 0.025197921287736135,
+    "online_wait_p95": 1.8280492794378975,
+    "human_busy_minutes": 4069.857404198649,
+    "false_ai_count": 54.05,
+    "online_wait_mean": 0.2710801035358659
+  },
+  "paired_mean_diff_vs_v1": {
+    "total_reward": 51.59170996379544,
+    "resolution_rate_root": 0.008377776722366392,
+    "abandonment_rate": -0.0016667784974282555,
+    "online_wait_p95": 0.22581821459985063,
+    "human_busy_minutes": 529.1610178471492,
+    "false_ai_count": -15.725000000000009,
+    "online_wait_mean": 0.026019579542520044
+  },
+  "eligible": true,
+  "sha256": "36B4659C84A996D9D6F46117843FF23A87BB3C7E59785644E4FC2C67FDD56FE5",
+  "no_eligible_checkpoint": false,
+  "best_common_v1_reward": 1588.5834951578581
+}

@@ -1,0 +1,27 @@
+# Whitelist: only what the Ozone Voyages demo (service + dashboard, PPO V3 Risk-Aware) reads at run time, measured by
+# tracing every file opened during a full demo day and every /live, /biz, /sessions and /performance endpoint.
+# The 600 MB of experiment artifacts, the PPO V1 checkpoint, .git and the virtualenvs are never sent to the build.
+*
+
+!src/callverse_workforce/
+!configs/
+!demo/
+!reports/phase_f_dev_closure_report.md
+
+# frozen inputs read by the service (RulePolicy parameters for the supervisor's prudence, Phase F supervision config)
+!artifacts/v1_1/baselines/frozen/frozen_v1_1_policies.json
+!artifacts/phase_f/dev/selection.json
+# frozen results read by /performance (Lab API, not shown by the dashboard)
+!artifacts/final_test_v1_1/paired_statistics/primary.json
+!artifacts/final_test_v1_1/raw_results/per_day.json
+!artifacts/final_test_v1_1/scenario_results/by_family.json
+!artifacts/final_test_v1_1/seed_stability/stability.json
+!artifacts/v2_headroom/dev/headroom_results.json
+# read by demo/tests only (/performance sources: every one must exist and reproduce the frozen numbers)
+!artifacts/final_test_v1_1/scenario_results/overall_kpi.json
+!reports/final_test_v1_1_report.md
+
+demo/.venv/
+demo/.pytest_cache/
+**/__pycache__/
+**/*.pyc

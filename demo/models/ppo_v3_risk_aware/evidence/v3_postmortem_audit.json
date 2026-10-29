@@ -1,0 +1,4742 @@
+{
+  "scope": "read-only replay of already-opened DEV 12040-12079; no TEST, training, or policy changes",
+  "integrity": {
+    "v3_checkpoint_sha256": "36B4659C84A996D9D6F46117843FF23A87BB3C7E59785644E4FC2C67FDD56FE5",
+    "expected": "36B4659C84A996D9D6F46117843FF23A87BB3C7E59785644E4FC2C67FDD56FE5",
+    "reconciliation": {
+      "PPO V1": {
+        "unfinished_rebuilt": 19,
+        "unfinished_published": 19.0,
+        "false_ai_rebuilt": 2835,
+        "false_ai_published": 2835.0,
+        "human_minutes_rebuilt_mean": 3631.0488143955663,
+        "human_minutes_published_mean": 3631.0488143955663,
+        "reward_rebuilt_mean": 1541.0018192584255,
+        "reward_published_mean": 1541.0018192584255
+      },
+      "PPO V2": {
+        "unfinished_rebuilt": 19,
+        "unfinished_published": 19.0,
+        "false_ai_rebuilt": 2835,
+        "false_ai_published": 2835.0,
+        "human_minutes_rebuilt_mean": 3623.683635991666,
+        "human_minutes_published_mean": 3623.683635991666,
+        "reward_rebuilt_mean": 1535.4872281728738,
+        "reward_published_mean": 1535.4872281728738
+      },
+      "PPO V3": {
+        "unfinished_rebuilt": 21,
+        "unfinished_published": 21.0,
+        "false_ai_rebuilt": 2214,
+        "false_ai_published": 2214.0,
+        "human_minutes_rebuilt_mean": 4099.848920736412,
+        "human_minutes_published_mean": 4099.848920736412,
+        "reward_rebuilt_mean": 1591.2991042937604,
+        "reward_published_mean": 1591.2991042937604
+      },
+      "Rules": {
+        "unfinished_rebuilt": 12,
+        "unfinished_published": 12.0,
+        "false_ai_rebuilt": 1973,
+        "false_ai_published": 1973.0,
+        "human_minutes_rebuilt_mean": 4238.694745719059,
+        "human_minutes_published_mean": 4238.694745719059,
+        "reward_rebuilt_mean": 1533.779898324768,
+        "reward_published_mean": 1533.779898324768
+      }
+    }
+  },
+  "unfinished": {
+    "PPO V1": {
+      "total": 19,
+      "mean_per_day": 0.475,
+      "days_affected": 15,
+      "by_family": {
+        "HUMAN_SHORTAGE": 2,
+        "NORMAL": 4,
+        "OMRA_HOLIDAYS": 4,
+        "RAMADAN": 3,
+        "SUMMER": 3,
+        "WORST_DAY": 3
+      },
+      "by_arrival_hour": {
+        "20:00-21:00": 19
+      },
+      "by_request_type": {
+        "BOOKING": 10,
+        "CHANGE_CANCEL": 6,
+        "COMPLAINT_INCIDENT": 1,
+        "FAQ": 2
+      },
+      "by_urgency_pred": {
+        "HIGH": 2,
+        "LOW": 8,
+        "MEDIUM": 9
+      },
+      "by_initial_action": {
+        "AI": 8,
+        "HUMAN": 11
+      },
+      "by_final_state": {
+        "AI_SERVICE": 5,
+        "HUMAN_SERVICE": 14
+      },
+      "by_reason": {
+        "ai_service_at_horizon": 5,
+        "human_service_at_horizon": 14
+      },
+      "details": [
+        {
+          "seed": 12040,
+          "family": "NORMAL",
+          "contact_id": "C00631-R1",
+          "root_contact_id": "C00631",
+          "arrival_minute": 776.4380431237478,
+          "arrival_hour": 20.940634052062464,
+          "time_to_horizon_at_arrival": 3.561956876252225,
+          "request_type": "FAQ",
+          "urgency_pred": "HIGH",
+          "business_value": 1.2848117818350402,
+          "score_initial": 0.7420361549414632,
+          "initial_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.561956876252225,
+          "last_decision_minute": 776.4380431237478,
+          "last_score": 0.7420361549414632,
+          "last_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 38.39243177811181,
+          "minutes_after_last_decision": 3.561956876252225,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12042,
+          "family": "NORMAL",
+          "contact_id": "C00748-R1",
+          "root_contact_id": "C00748",
+          "arrival_minute": 777.3995943472057,
+          "arrival_hour": 20.95665990578676,
+          "time_to_horizon_at_arrival": 2.6004056527942794,
+          "request_type": "COMPLAINT_INCIDENT",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.3027235766680612,
+          "score_initial": 0.2761709334725783,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 777.3995943472057,
+          "last_score": 0.2761709334725783,
+          "last_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 502.3377372182483,
+          "minutes_after_last_decision": 2.6004056527942794,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12043,
+          "family": "NORMAL",
+          "contact_id": "C00694-R1",
+          "root_contact_id": "C00694",
+          "arrival_minute": 766.7681477338954,
+          "arrival_hour": 20.779469128898256,
+          "time_to_horizon_at_arrival": 13.231852266104625,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.2154015034405465,
+          "score_initial": 0.5241130105458915,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 13.231852266104625,
+          "last_decision_minute": 766.7681477338954,
+          "last_score": 0.5241130105458915,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 177.71304031933096,
+          "minutes_after_last_decision": 13.231852266104625,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12043,
+          "family": "NORMAL",
+          "contact_id": "C00811-R1",
+          "root_contact_id": "C00811",
+          "arrival_minute": 776.982533550325,
+          "arrival_hour": 20.949708892505416,
+          "time_to_horizon_at_arrival": 3.0174664496749983,
+          "request_type": "FAQ",
+          "urgency_pred": "LOW",
+          "business_value": 1.2294576484127122,
+          "score_initial": 0.9484014355243886,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.0174664496749983,
+          "last_decision_minute": 776.982533550325,
+          "last_score": 0.9484014355243886,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3477.3673748096394,
+          "minutes_after_last_decision": 3.0174664496749983,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12046,
+          "family": "SUMMER",
+          "contact_id": "C00897-R1",
+          "root_contact_id": "C00897",
+          "arrival_minute": 775.7754354792055,
+          "arrival_hour": 20.929590591320093,
+          "time_to_horizon_at_arrival": 4.224564520794502,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5277636890238264,
+          "score_initial": 0.6386155652558942,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.224564520794502,
+          "last_decision_minute": 775.7754354792055,
+          "last_score": 0.6386155652558942,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1127.2286778249181,
+          "minutes_after_last_decision": 4.224564520794502,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00641-R1",
+          "root_contact_id": "C00641",
+          "arrival_minute": 775.2081474472809,
+          "arrival_hour": 20.920135790788017,
+          "time_to_horizon_at_arrival": 4.791852552719092,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5873879070407664,
+          "score_initial": 0.8086354920783233,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.791852552719092,
+          "last_decision_minute": 775.2081474472809,
+          "last_score": 0.8086354920783233,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 4591.58796387153,
+          "minutes_after_last_decision": 4.791852552719092,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00838-R1",
+          "root_contact_id": "C00838",
+          "arrival_minute": 778.8550296455348,
+          "arrival_hour": 20.980917160758914,
+          "time_to_horizon_at_arrival": 1.1449703544651584,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5584332627999982,
+          "score_initial": 0.7147287459586622,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 1.1449703544651584,
+          "last_decision_minute": 778.8550296455348,
+          "last_score": 0.7147287459586622,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2713.4951560825166,
+          "minutes_after_last_decision": 1.1449703544651584,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12050,
+          "family": "RAMADAN",
+          "contact_id": "C00542-R1",
+          "root_contact_id": "C00542",
+          "arrival_minute": 770.0771340735162,
+          "arrival_hour": 20.83461890122527,
+          "time_to_horizon_at_arrival": 9.922865926483837,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "LOW",
+          "business_value": 1.7373917191317556,
+          "score_initial": 0.33720083518589733,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 6.927975349226244,
+          "last_decision_minute": 770.0771340735162,
+          "last_score": 0.33720083518589733,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1119.4221708246548,
+          "minutes_after_last_decision": 9.922865926483837,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12051,
+          "family": "RAMADAN",
+          "contact_id": "C00615-R1",
+          "root_contact_id": "C00615",
+          "arrival_minute": 770.6485566313613,
+          "arrival_hour": 20.844142610522688,
+          "time_to_horizon_at_arrival": 9.351443368638684,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.542904913245477,
+          "score_initial": 0.43380402676103363,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 9.351443368638684,
+          "last_decision_minute": 770.6485566313613,
+          "last_score": 0.43380402676103363,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 6,
+          "last_human_utilization": 0.25,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 491.58840946126315,
+          "minutes_after_last_decision": 9.351443368638684,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12053,
+          "family": "RAMADAN",
+          "contact_id": "C00625-R1",
+          "root_contact_id": "C00625",
+          "arrival_minute": 777.1086184200005,
+          "arrival_hour": 20.95181030700001,
+          "time_to_horizon_at_arrival": 2.891381579999461,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8717640150633856,
+          "score_initial": 0.5409617626002483,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 777.1086184200005,
+          "last_score": 0.5409617626002483,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3839.9972246154393,
+          "minutes_after_last_decision": 2.891381579999461,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12058,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00791-R1",
+          "root_contact_id": "C00791",
+          "arrival_minute": 774.3342643079719,
+          "arrival_hour": 20.905571071799532,
+          "time_to_horizon_at_arrival": 5.665735692028079,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5675794921511597,
+          "score_initial": 0.5567959401440434,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 774.3342643079719,
+          "last_score": 0.5567959401440434,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1327.1372305968557,
+          "minutes_after_last_decision": 5.665735692028079,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12058,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00563-R1",
+          "root_contact_id": "C00563",
+          "arrival_minute": 776.0593530186871,
+          "arrival_hour": 20.934322550311453,
+          "time_to_horizon_at_arrival": 3.9406469813128524,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "HIGH",
+          "business_value": 1.838300442283165,
+          "score_initial": 0.19775826283400844,
+          "initial_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.9406469813128524,
+          "last_decision_minute": 776.0593530186871,
+          "last_score": 0.19775826283400844,
+          "last_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 26.712290514371148,
+          "minutes_after_last_decision": 3.9406469813128524,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00806-R1",
+          "root_contact_id": "C00806",
+          "arrival_minute": 776.4404474024084,
+          "arrival_hour": 20.940674123373473,
+          "time_to_horizon_at_arrival": 3.559552597591619,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.2985042812893897,
+          "score_initial": 0.6302927863596961,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 776.4404474024084,
+          "last_score": 0.6302927863596961,
+          "last_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "last_action": "AI",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1207.826045022552,
+          "minutes_after_last_decision": 3.559552597591619,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00603-R1",
+          "root_contact_id": "C00603",
+          "arrival_minute": 776.8691368540821,
+          "arrival_hour": 20.947818947568035,
+          "time_to_horizon_at_arrival": 3.1308631459179423,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.3335793291805995,
+          "score_initial": 0.48885334465511915,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.1308631459179423,
+          "last_decision_minute": 776.8691368540821,
+          "last_score": 0.48885334465511915,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 202.603275845839,
+          "minutes_after_last_decision": 3.1308631459179423,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12067,
+          "family": "HUMAN_SHORTAGE",
+          "contact_id": "C00699-R1",
+          "root_contact_id": "C00699",
+          "arrival_minute": 763.1358349366574,
+          "arrival_hour": 20.718930582277622,
+          "time_to_horizon_at_arrival": 16.864165063342625,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.1835011806196232,
+          "score_initial": 0.4316303651763356,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 10.39527314550628,
+          "last_decision_minute": 763.1358349366574,
+          "last_score": 0.4316303651763356,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1085.214657680653,
+          "minutes_after_last_decision": 16.864165063342625,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12069,
+          "family": "HUMAN_SHORTAGE",
+          "contact_id": "C00577-R1",
+          "root_contact_id": "C00577",
+          "arrival_minute": 771.3440469797708,
+          "arrival_hour": 20.855734116329515,
+          "time_to_horizon_at_arrival": 8.655953020229163,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8452672550191194,
+          "score_initial": 0.5723666696955293,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 8.655953020229163,
+          "last_decision_minute": 771.3440469797708,
+          "last_score": 0.5723666696955293,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2694.832701507228,
+          "minutes_after_last_decision": 8.655953020229163,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12075,
+          "family": "WORST_DAY",
+          "contact_id": "C00543-R1",
+          "root_contact_id": "C00543",
+          "arrival_minute": 776.0770497264306,
+          "arrival_hour": 20.93461749544051,
+          "time_to_horizon_at_arrival": 3.922950273569427,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5827195087486068,
+          "score_initial": 0.4673578476983336,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 776.0770497264306,
+          "last_score": 0.4673578476983336,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2638.987003972663,
+          "minutes_after_last_decision": 3.922950273569427,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12077,
+          "family": "WORST_DAY",
+          "contact_id": "C00783-R1",
+          "root_contact_id": "C00783",
+          "arrival_minute": 769.6015794607729,
+          "arrival_hour": 20.826692991012884,
+          "time_to_horizon_at_arrival": 10.398420539227118,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.4550522505081178,
+          "score_initial": 0.552443975616635,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 7.083578621952711,
+          "last_decision_minute": 769.6015794607729,
+          "last_score": 0.552443975616635,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 6,
+          "last_human_utilization": 0.14285714285714285,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3915.217105787012,
+          "minutes_after_last_decision": 10.398420539227118,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12079,
+          "family": "WORST_DAY",
+          "contact_id": "C00526-R1",
+          "root_contact_id": "C00526",
+          "arrival_minute": 762.4520869755468,
+          "arrival_hour": 20.70753478292578,
+          "time_to_horizon_at_arrival": 17.547913024453237,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "LOW",
+          "business_value": 1.681789080262162,
+          "score_initial": 0.46331845975667596,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 17.547913024453237,
+          "last_decision_minute": 762.4520869755468,
+          "last_score": 0.46331845975667596,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 132.8729354110111,
+          "minutes_after_last_decision": 17.547913024453237,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        }
+      ]
+    },
+    "PPO V2": {
+      "total": 19,
+      "mean_per_day": 0.475,
+      "days_affected": 15,
+      "by_family": {
+        "HUMAN_SHORTAGE": 2,
+        "NORMAL": 4,
+        "OMRA_HOLIDAYS": 4,
+        "RAMADAN": 3,
+        "SUMMER": 3,
+        "WORST_DAY": 3
+      },
+      "by_arrival_hour": {
+        "20:00-21:00": 19
+      },
+      "by_request_type": {
+        "BOOKING": 10,
+        "CHANGE_CANCEL": 6,
+        "COMPLAINT_INCIDENT": 1,
+        "FAQ": 2
+      },
+      "by_urgency_pred": {
+        "HIGH": 2,
+        "LOW": 8,
+        "MEDIUM": 9
+      },
+      "by_initial_action": {
+        "AI": 8,
+        "HUMAN": 11
+      },
+      "by_final_state": {
+        "AI_SERVICE": 5,
+        "HUMAN_SERVICE": 14
+      },
+      "by_reason": {
+        "ai_service_at_horizon": 5,
+        "human_service_at_horizon": 14
+      },
+      "details": [
+        {
+          "seed": 12040,
+          "family": "NORMAL",
+          "contact_id": "C00631-R1",
+          "root_contact_id": "C00631",
+          "arrival_minute": 776.4380431237478,
+          "arrival_hour": 20.940634052062464,
+          "time_to_horizon_at_arrival": 3.561956876252225,
+          "request_type": "FAQ",
+          "urgency_pred": "HIGH",
+          "business_value": 1.2848117818350402,
+          "score_initial": 0.7420361549414632,
+          "initial_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.561956876252225,
+          "last_decision_minute": 776.4380431237478,
+          "last_score": 0.7420361549414632,
+          "last_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 38.39243177811181,
+          "minutes_after_last_decision": 3.561956876252225,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12042,
+          "family": "NORMAL",
+          "contact_id": "C00748-R1",
+          "root_contact_id": "C00748",
+          "arrival_minute": 777.3995943472057,
+          "arrival_hour": 20.95665990578676,
+          "time_to_horizon_at_arrival": 2.6004056527942794,
+          "request_type": "COMPLAINT_INCIDENT",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.3027235766680612,
+          "score_initial": 0.2761709334725783,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 777.3995943472057,
+          "last_score": 0.2761709334725783,
+          "last_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 502.3377372182483,
+          "minutes_after_last_decision": 2.6004056527942794,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12043,
+          "family": "NORMAL",
+          "contact_id": "C00694-R1",
+          "root_contact_id": "C00694",
+          "arrival_minute": 766.7681477338954,
+          "arrival_hour": 20.779469128898256,
+          "time_to_horizon_at_arrival": 13.231852266104625,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.2154015034405465,
+          "score_initial": 0.5241130105458915,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 13.231852266104625,
+          "last_decision_minute": 766.7681477338954,
+          "last_score": 0.5241130105458915,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 177.71304031933096,
+          "minutes_after_last_decision": 13.231852266104625,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12043,
+          "family": "NORMAL",
+          "contact_id": "C00811-R1",
+          "root_contact_id": "C00811",
+          "arrival_minute": 776.982533550325,
+          "arrival_hour": 20.949708892505416,
+          "time_to_horizon_at_arrival": 3.0174664496749983,
+          "request_type": "FAQ",
+          "urgency_pred": "LOW",
+          "business_value": 1.2294576484127122,
+          "score_initial": 0.9484014355243886,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.0174664496749983,
+          "last_decision_minute": 776.982533550325,
+          "last_score": 0.9484014355243886,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3477.3673748096394,
+          "minutes_after_last_decision": 3.0174664496749983,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12046,
+          "family": "SUMMER",
+          "contact_id": "C00897-R1",
+          "root_contact_id": "C00897",
+          "arrival_minute": 775.7754354792055,
+          "arrival_hour": 20.929590591320093,
+          "time_to_horizon_at_arrival": 4.224564520794502,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5277636890238264,
+          "score_initial": 0.6386155652558942,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.224564520794502,
+          "last_decision_minute": 775.7754354792055,
+          "last_score": 0.6386155652558942,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1127.2286778249181,
+          "minutes_after_last_decision": 4.224564520794502,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00641-R1",
+          "root_contact_id": "C00641",
+          "arrival_minute": 775.2081474472809,
+          "arrival_hour": 20.920135790788017,
+          "time_to_horizon_at_arrival": 4.791852552719092,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5873879070407664,
+          "score_initial": 0.8086354920783233,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.791852552719092,
+          "last_decision_minute": 775.2081474472809,
+          "last_score": 0.8086354920783233,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 4591.58796387153,
+          "minutes_after_last_decision": 4.791852552719092,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00838-R1",
+          "root_contact_id": "C00838",
+          "arrival_minute": 778.8550296455348,
+          "arrival_hour": 20.980917160758914,
+          "time_to_horizon_at_arrival": 1.1449703544651584,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5584332627999982,
+          "score_initial": 0.7147287459586622,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 1.1449703544651584,
+          "last_decision_minute": 778.8550296455348,
+          "last_score": 0.7147287459586622,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2713.4951560825166,
+          "minutes_after_last_decision": 1.1449703544651584,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12050,
+          "family": "RAMADAN",
+          "contact_id": "C00542-R1",
+          "root_contact_id": "C00542",
+          "arrival_minute": 770.0771340735162,
+          "arrival_hour": 20.83461890122527,
+          "time_to_horizon_at_arrival": 9.922865926483837,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "LOW",
+          "business_value": 1.7373917191317556,
+          "score_initial": 0.33720083518589733,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 6.927975349226244,
+          "last_decision_minute": 770.0771340735162,
+          "last_score": 0.33720083518589733,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1119.4221708246548,
+          "minutes_after_last_decision": 9.922865926483837,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12051,
+          "family": "RAMADAN",
+          "contact_id": "C00615-R1",
+          "root_contact_id": "C00615",
+          "arrival_minute": 770.6485566313613,
+          "arrival_hour": 20.844142610522688,
+          "time_to_horizon_at_arrival": 9.351443368638684,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.542904913245477,
+          "score_initial": 0.43380402676103363,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 9.351443368638684,
+          "last_decision_minute": 770.6485566313613,
+          "last_score": 0.43380402676103363,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 6,
+          "last_human_utilization": 0.25,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 491.58840946126315,
+          "minutes_after_last_decision": 9.351443368638684,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12053,
+          "family": "RAMADAN",
+          "contact_id": "C00625-R1",
+          "root_contact_id": "C00625",
+          "arrival_minute": 777.1086184200005,
+          "arrival_hour": 20.95181030700001,
+          "time_to_horizon_at_arrival": 2.891381579999461,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8717640150633856,
+          "score_initial": 0.5409617626002483,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 777.1086184200005,
+          "last_score": 0.5409617626002483,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3839.9972246154393,
+          "minutes_after_last_decision": 2.891381579999461,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12058,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00791-R1",
+          "root_contact_id": "C00791",
+          "arrival_minute": 774.3342643079719,
+          "arrival_hour": 20.905571071799532,
+          "time_to_horizon_at_arrival": 5.665735692028079,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5675794921511597,
+          "score_initial": 0.5567959401440434,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 774.3342643079719,
+          "last_score": 0.5567959401440434,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1327.1372305968557,
+          "minutes_after_last_decision": 5.665735692028079,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12058,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00563-R1",
+          "root_contact_id": "C00563",
+          "arrival_minute": 776.0593530186871,
+          "arrival_hour": 20.934322550311453,
+          "time_to_horizon_at_arrival": 3.9406469813128524,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "HIGH",
+          "business_value": 1.838300442283165,
+          "score_initial": 0.19775826283400844,
+          "initial_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.9406469813128524,
+          "last_decision_minute": 776.0593530186871,
+          "last_score": 0.19775826283400844,
+          "last_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 26.712290514371148,
+          "minutes_after_last_decision": 3.9406469813128524,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00806-R1",
+          "root_contact_id": "C00806",
+          "arrival_minute": 776.4404474024084,
+          "arrival_hour": 20.940674123373473,
+          "time_to_horizon_at_arrival": 3.559552597591619,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.2985042812893897,
+          "score_initial": 0.6302927863596961,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 776.4404474024084,
+          "last_score": 0.6302927863596961,
+          "last_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "last_action": "AI",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1207.826045022552,
+          "minutes_after_last_decision": 3.559552597591619,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00603-R1",
+          "root_contact_id": "C00603",
+          "arrival_minute": 776.8691368540821,
+          "arrival_hour": 20.947818947568035,
+          "time_to_horizon_at_arrival": 3.1308631459179423,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.3335793291805995,
+          "score_initial": 0.48885334465511915,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.1308631459179423,
+          "last_decision_minute": 776.8691368540821,
+          "last_score": 0.48885334465511915,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 202.603275845839,
+          "minutes_after_last_decision": 3.1308631459179423,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12067,
+          "family": "HUMAN_SHORTAGE",
+          "contact_id": "C00699-R1",
+          "root_contact_id": "C00699",
+          "arrival_minute": 763.1358349366574,
+          "arrival_hour": 20.718930582277622,
+          "time_to_horizon_at_arrival": 16.864165063342625,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.1835011806196232,
+          "score_initial": 0.4316303651763356,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 10.39527314550628,
+          "last_decision_minute": 763.1358349366574,
+          "last_score": 0.4316303651763356,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1085.214657680653,
+          "minutes_after_last_decision": 16.864165063342625,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12069,
+          "family": "HUMAN_SHORTAGE",
+          "contact_id": "C00577-R1",
+          "root_contact_id": "C00577",
+          "arrival_minute": 771.3440469797708,
+          "arrival_hour": 20.855734116329515,
+          "time_to_horizon_at_arrival": 8.655953020229163,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8452672550191194,
+          "score_initial": 0.5723666696955293,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 8.655953020229163,
+          "last_decision_minute": 771.3440469797708,
+          "last_score": 0.5723666696955293,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2694.832701507228,
+          "minutes_after_last_decision": 8.655953020229163,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12075,
+          "family": "WORST_DAY",
+          "contact_id": "C00543-R1",
+          "root_contact_id": "C00543",
+          "arrival_minute": 776.0770497264306,
+          "arrival_hour": 20.93461749544051,
+          "time_to_horizon_at_arrival": 3.922950273569427,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5827195087486068,
+          "score_initial": 0.4673578476983336,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 776.0770497264306,
+          "last_score": 0.4673578476983336,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2638.987003972663,
+          "minutes_after_last_decision": 3.922950273569427,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12077,
+          "family": "WORST_DAY",
+          "contact_id": "C00783-R1",
+          "root_contact_id": "C00783",
+          "arrival_minute": 769.6015794607729,
+          "arrival_hour": 20.826692991012884,
+          "time_to_horizon_at_arrival": 10.398420539227118,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.4550522505081178,
+          "score_initial": 0.552443975616635,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 7.083578621952711,
+          "last_decision_minute": 769.6015794607729,
+          "last_score": 0.552443975616635,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 6,
+          "last_human_utilization": 0.14285714285714285,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3915.217105787012,
+          "minutes_after_last_decision": 10.398420539227118,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12079,
+          "family": "WORST_DAY",
+          "contact_id": "C00526-R1",
+          "root_contact_id": "C00526",
+          "arrival_minute": 762.4520869755468,
+          "arrival_hour": 20.70753478292578,
+          "time_to_horizon_at_arrival": 17.547913024453237,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "LOW",
+          "business_value": 1.681789080262162,
+          "score_initial": 0.46331845975667596,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 17.547913024453237,
+          "last_decision_minute": 762.4520869755468,
+          "last_score": 0.46331845975667596,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 132.8729354110111,
+          "minutes_after_last_decision": 17.547913024453237,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        }
+      ]
+    },
+    "PPO V3": {
+      "total": 21,
+      "mean_per_day": 0.525,
+      "days_affected": 16,
+      "by_family": {
+        "AI_DEGRADATION": 2,
+        "DEMAND_SHOCK": 1,
+        "HUMAN_SHORTAGE": 1,
+        "NORMAL": 4,
+        "OMRA_HOLIDAYS": 3,
+        "RAMADAN": 3,
+        "SUMMER": 4,
+        "WORST_DAY": 3
+      },
+      "by_arrival_hour": {
+        "20:00-21:00": 21
+      },
+      "by_request_type": {
+        "BOOKING": 13,
+        "CHANGE_CANCEL": 4,
+        "COMPLAINT_INCIDENT": 1,
+        "FAQ": 3
+      },
+      "by_urgency_pred": {
+        "HIGH": 2,
+        "LOW": 10,
+        "MEDIUM": 9
+      },
+      "by_initial_action": {
+        "HUMAN": 21
+      },
+      "by_final_state": {
+        "HUMAN_SERVICE": 21
+      },
+      "by_reason": {
+        "human_service_at_horizon": 21
+      },
+      "details": [
+        {
+          "seed": 12040,
+          "family": "NORMAL",
+          "contact_id": "C00631-R1",
+          "root_contact_id": "C00631",
+          "arrival_minute": 776.4380431237478,
+          "arrival_hour": 20.940634052062464,
+          "time_to_horizon_at_arrival": 3.561956876252225,
+          "request_type": "FAQ",
+          "urgency_pred": "HIGH",
+          "business_value": 1.2848117818350402,
+          "score_initial": 0.7420361549414632,
+          "initial_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.561956876252225,
+          "last_decision_minute": 776.4380431237478,
+          "last_score": 0.7420361549414632,
+          "last_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 38.39243177811181,
+          "minutes_after_last_decision": 3.561956876252225,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12042,
+          "family": "NORMAL",
+          "contact_id": "C00748-R1",
+          "root_contact_id": "C00748",
+          "arrival_minute": 777.3995943472057,
+          "arrival_hour": 20.95665990578676,
+          "time_to_horizon_at_arrival": 2.6004056527942794,
+          "request_type": "COMPLAINT_INCIDENT",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.3027235766680612,
+          "score_initial": 0.2761709334725783,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 2.6004056527942794,
+          "last_decision_minute": 777.3995943472057,
+          "last_score": 0.2761709334725783,
+          "last_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 502.3377372182483,
+          "minutes_after_last_decision": 2.6004056527942794,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12043,
+          "family": "NORMAL",
+          "contact_id": "C00694-R1",
+          "root_contact_id": "C00694",
+          "arrival_minute": 766.7681477338954,
+          "arrival_hour": 20.779469128898256,
+          "time_to_horizon_at_arrival": 13.231852266104625,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.2154015034405465,
+          "score_initial": 0.5241130105458915,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 13.231852266104625,
+          "last_decision_minute": 766.7681477338954,
+          "last_score": 0.5241130105458915,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 177.71304031933096,
+          "minutes_after_last_decision": 13.231852266104625,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12043,
+          "family": "NORMAL",
+          "contact_id": "C00811-R1",
+          "root_contact_id": "C00811",
+          "arrival_minute": 776.982533550325,
+          "arrival_hour": 20.949708892505416,
+          "time_to_horizon_at_arrival": 3.0174664496749983,
+          "request_type": "FAQ",
+          "urgency_pred": "LOW",
+          "business_value": 1.2294576484127122,
+          "score_initial": 0.9484014355243886,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.0174664496749983,
+          "last_decision_minute": 776.982533550325,
+          "last_score": 0.9484014355243886,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3477.3673748096394,
+          "minutes_after_last_decision": 3.0174664496749983,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12046,
+          "family": "SUMMER",
+          "contact_id": "C00656-R1",
+          "root_contact_id": "C00656",
+          "arrival_minute": 768.8647177238392,
+          "arrival_hour": 20.814411962063986,
+          "time_to_horizon_at_arrival": 11.135282276160751,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.175763546195634,
+          "score_initial": 0.5020341085105091,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 11.135282276160751,
+          "last_decision_minute": 768.8647177238392,
+          "last_score": 0.5020341085105091,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 594.0140010006573,
+          "minutes_after_last_decision": 11.135282276160751,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12046,
+          "family": "SUMMER",
+          "contact_id": "C00897-R1",
+          "root_contact_id": "C00897",
+          "arrival_minute": 775.7754354792055,
+          "arrival_hour": 20.929590591320093,
+          "time_to_horizon_at_arrival": 4.224564520794502,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5277636890238264,
+          "score_initial": 0.6386155652558942,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.224564520794502,
+          "last_decision_minute": 775.7754354792055,
+          "last_score": 0.6386155652558942,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1127.2286778249181,
+          "minutes_after_last_decision": 4.224564520794502,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00641-R1",
+          "root_contact_id": "C00641",
+          "arrival_minute": 775.2081474472809,
+          "arrival_hour": 20.920135790788017,
+          "time_to_horizon_at_arrival": 4.791852552719092,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5873879070407664,
+          "score_initial": 0.8086354920783233,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.791852552719092,
+          "last_decision_minute": 775.2081474472809,
+          "last_score": 0.8086354920783233,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 4591.58796387153,
+          "minutes_after_last_decision": 4.791852552719092,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00838-R1",
+          "root_contact_id": "C00838",
+          "arrival_minute": 778.8550296455348,
+          "arrival_hour": 20.980917160758914,
+          "time_to_horizon_at_arrival": 1.1449703544651584,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5584332627999982,
+          "score_initial": 0.7147287459586622,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 1.1449703544651584,
+          "last_decision_minute": 778.8550296455348,
+          "last_score": 0.7147287459586622,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2713.4951560825166,
+          "minutes_after_last_decision": 1.1449703544651584,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12051,
+          "family": "RAMADAN",
+          "contact_id": "C00615-R1",
+          "root_contact_id": "C00615",
+          "arrival_minute": 770.6485566313613,
+          "arrival_hour": 20.844142610522688,
+          "time_to_horizon_at_arrival": 9.351443368638684,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.542904913245477,
+          "score_initial": 0.43380402676103363,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 9.351443368638684,
+          "last_decision_minute": 770.6485566313613,
+          "last_score": 0.43380402676103363,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 491.58840946126315,
+          "minutes_after_last_decision": 9.351443368638684,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12053,
+          "family": "RAMADAN",
+          "contact_id": "C00665-R1",
+          "root_contact_id": "C00665",
+          "arrival_minute": 775.3488013647785,
+          "arrival_hour": 20.922480022746306,
+          "time_to_horizon_at_arrival": 4.651198635221476,
+          "request_type": "FAQ",
+          "urgency_pred": "LOW",
+          "business_value": 1.1363023568937969,
+          "score_initial": 0.6850316268468706,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.651198635221476,
+          "last_decision_minute": 775.3488013647785,
+          "last_score": 0.6850316268468706,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3457.5425357429176,
+          "minutes_after_last_decision": 4.651198635221476,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12053,
+          "family": "RAMADAN",
+          "contact_id": "C00625-R1",
+          "root_contact_id": "C00625",
+          "arrival_minute": 777.1086184200005,
+          "arrival_hour": 20.95181030700001,
+          "time_to_horizon_at_arrival": 2.891381579999461,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8717640150633856,
+          "score_initial": 0.5409617626002483,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 2.891381579999461,
+          "last_decision_minute": 777.1086184200005,
+          "last_score": 0.5409617626002483,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3839.9972246154393,
+          "minutes_after_last_decision": 2.891381579999461,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12058,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00791-R1",
+          "root_contact_id": "C00791",
+          "arrival_minute": 774.3342643079719,
+          "arrival_hour": 20.905571071799532,
+          "time_to_horizon_at_arrival": 5.665735692028079,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5675794921511597,
+          "score_initial": 0.5567959401440434,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 5.665735692028079,
+          "last_decision_minute": 774.3342643079719,
+          "last_score": 0.5567959401440434,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1327.1372305968557,
+          "minutes_after_last_decision": 5.665735692028079,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00806-R1",
+          "root_contact_id": "C00806",
+          "arrival_minute": 776.4404474024084,
+          "arrival_hour": 20.940674123373473,
+          "time_to_horizon_at_arrival": 3.559552597591619,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.2985042812893897,
+          "score_initial": 0.6302927863596961,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.559552597591619,
+          "last_decision_minute": 776.4404474024084,
+          "last_score": 0.6302927863596961,
+          "last_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1207.826045022552,
+          "minutes_after_last_decision": 3.559552597591619,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00603-R1",
+          "root_contact_id": "C00603",
+          "arrival_minute": 776.8691368540821,
+          "arrival_hour": 20.947818947568035,
+          "time_to_horizon_at_arrival": 3.1308631459179423,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.3335793291805995,
+          "score_initial": 0.48885334465511915,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.1308631459179423,
+          "last_decision_minute": 776.8691368540821,
+          "last_score": 0.48885334465511915,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 6,
+          "last_human_utilization": 0.25,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 202.603275845839,
+          "minutes_after_last_decision": 3.1308631459179423,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12061,
+          "family": "AI_DEGRADATION",
+          "contact_id": "C00668-R1",
+          "root_contact_id": "C00668",
+          "arrival_minute": 772.2574722173156,
+          "arrival_hour": 20.870957870288592,
+          "time_to_horizon_at_arrival": 7.742527782684419,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5654547279771238,
+          "score_initial": 0.63028276562828,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 7.742527782684419,
+          "last_decision_minute": 772.2574722173156,
+          "last_score": 0.63028276562828,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1735.8416698035392,
+          "minutes_after_last_decision": 7.742527782684419,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12062,
+          "family": "AI_DEGRADATION",
+          "contact_id": "C00407-R1",
+          "root_contact_id": "C00407",
+          "arrival_minute": 773.6690057267443,
+          "arrival_hour": 20.894483428779072,
+          "time_to_horizon_at_arrival": 6.330994273255669,
+          "request_type": "BOOKING",
+          "urgency_pred": "HIGH",
+          "business_value": 1.7283373470536618,
+          "score_initial": 0.6105398013380339,
+          "initial_mask": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 6.330994273255669,
+          "last_decision_minute": 773.6690057267443,
+          "last_score": 0.6105398013380339,
+          "last_mask": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 38.824739300372926,
+          "minutes_after_last_decision": 6.330994273255669,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12069,
+          "family": "HUMAN_SHORTAGE",
+          "contact_id": "C00577-R1",
+          "root_contact_id": "C00577",
+          "arrival_minute": 771.3440469797708,
+          "arrival_hour": 20.855734116329515,
+          "time_to_horizon_at_arrival": 8.655953020229163,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8452672550191194,
+          "score_initial": 0.5723666696955293,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 8.655953020229163,
+          "last_decision_minute": 771.3440469797708,
+          "last_score": 0.5723666696955293,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2694.832701507228,
+          "minutes_after_last_decision": 8.655953020229163,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12071,
+          "family": "DEMAND_SHOCK",
+          "contact_id": "C00586-R1",
+          "root_contact_id": "C00586",
+          "arrival_minute": 773.1988341540135,
+          "arrival_hour": 20.886647235900227,
+          "time_to_horizon_at_arrival": 6.801165845986475,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.548234916340976,
+          "score_initial": 0.5305093903448205,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 6.801165845986475,
+          "last_decision_minute": 773.1988341540135,
+          "last_score": 0.5305093903448205,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3172.9601993751944,
+          "minutes_after_last_decision": 6.801165845986475,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12075,
+          "family": "WORST_DAY",
+          "contact_id": "C00543-R1",
+          "root_contact_id": "C00543",
+          "arrival_minute": 776.0770497264306,
+          "arrival_hour": 20.93461749544051,
+          "time_to_horizon_at_arrival": 3.922950273569427,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5827195087486068,
+          "score_initial": 0.4673578476983336,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.922950273569427,
+          "last_decision_minute": 776.0770497264306,
+          "last_score": 0.4673578476983336,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2638.987003972663,
+          "minutes_after_last_decision": 3.922950273569427,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12077,
+          "family": "WORST_DAY",
+          "contact_id": "C00783-R1",
+          "root_contact_id": "C00783",
+          "arrival_minute": 769.6015794607729,
+          "arrival_hour": 20.826692991012884,
+          "time_to_horizon_at_arrival": 10.398420539227118,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.4550522505081178,
+          "score_initial": 0.552443975616635,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 10.398420539227118,
+          "last_decision_minute": 769.6015794607729,
+          "last_score": 0.552443975616635,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3915.217105787012,
+          "minutes_after_last_decision": 10.398420539227118,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12079,
+          "family": "WORST_DAY",
+          "contact_id": "C00526-R1",
+          "root_contact_id": "C00526",
+          "arrival_minute": 762.4520869755468,
+          "arrival_hour": 20.70753478292578,
+          "time_to_horizon_at_arrival": 17.547913024453237,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "LOW",
+          "business_value": 1.681789080262162,
+          "score_initial": 0.46331845975667596,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 17.547913024453237,
+          "last_decision_minute": 762.4520869755468,
+          "last_score": 0.46331845975667596,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 132.8729354110111,
+          "minutes_after_last_decision": 17.547913024453237,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        }
+      ]
+    },
+    "Rules": {
+      "total": 12,
+      "mean_per_day": 0.3,
+      "days_affected": 10,
+      "by_family": {
+        "HUMAN_SHORTAGE": 1,
+        "NORMAL": 2,
+        "OMRA_HOLIDAYS": 3,
+        "RAMADAN": 1,
+        "SUMMER": 3,
+        "WORST_DAY": 2
+      },
+      "by_arrival_hour": {
+        "20:00-21:00": 12
+      },
+      "by_request_type": {
+        "BOOKING": 8,
+        "CHANGE_CANCEL": 2,
+        "FAQ": 2
+      },
+      "by_urgency_pred": {
+        "HIGH": 1,
+        "LOW": 6,
+        "MEDIUM": 5
+      },
+      "by_initial_action": {
+        "AI": 3,
+        "HUMAN": 9
+      },
+      "by_final_state": {
+        "AI_SERVICE": 3,
+        "HUMAN_SERVICE": 9
+      },
+      "by_reason": {
+        "ai_service_at_horizon": 3,
+        "human_service_at_horizon": 9
+      },
+      "details": [
+        {
+          "seed": 12040,
+          "family": "NORMAL",
+          "contact_id": "C00631-R1",
+          "root_contact_id": "C00631",
+          "arrival_minute": 776.4380431237478,
+          "arrival_hour": 20.940634052062464,
+          "time_to_horizon_at_arrival": 3.561956876252225,
+          "request_type": "FAQ",
+          "urgency_pred": "HIGH",
+          "business_value": 1.2848117818350402,
+          "score_initial": 0.7420361549414632,
+          "initial_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.561956876252225,
+          "last_decision_minute": 776.4380431237478,
+          "last_score": 0.7420361549414632,
+          "last_mask": [
+            false,
+            true,
+            false,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 38.39243177811181,
+          "minutes_after_last_decision": 3.561956876252225,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12043,
+          "family": "NORMAL",
+          "contact_id": "C00811-R1",
+          "root_contact_id": "C00811",
+          "arrival_minute": 776.982533550325,
+          "arrival_hour": 20.949708892505416,
+          "time_to_horizon_at_arrival": 3.0174664496749983,
+          "request_type": "FAQ",
+          "urgency_pred": "LOW",
+          "business_value": 1.2294576484127122,
+          "score_initial": 0.9484014355243886,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.0174664496749983,
+          "last_decision_minute": 776.982533550325,
+          "last_score": 0.9484014355243886,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3477.3673748096394,
+          "minutes_after_last_decision": 3.0174664496749983,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12046,
+          "family": "SUMMER",
+          "contact_id": "C00897-R1",
+          "root_contact_id": "C00897",
+          "arrival_minute": 775.7754354792055,
+          "arrival_hour": 20.929590591320093,
+          "time_to_horizon_at_arrival": 4.224564520794502,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5277636890238264,
+          "score_initial": 0.6386155652558942,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.224564520794502,
+          "last_decision_minute": 775.7754354792055,
+          "last_score": 0.6386155652558942,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1127.2286778249181,
+          "minutes_after_last_decision": 4.224564520794502,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00641-R1",
+          "root_contact_id": "C00641",
+          "arrival_minute": 775.2081474472809,
+          "arrival_hour": 20.920135790788017,
+          "time_to_horizon_at_arrival": 4.791852552719092,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5873879070407664,
+          "score_initial": 0.8086354920783233,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 4.791852552719092,
+          "last_decision_minute": 775.2081474472809,
+          "last_score": 0.8086354920783233,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 4591.58796387153,
+          "minutes_after_last_decision": 4.791852552719092,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12047,
+          "family": "SUMMER",
+          "contact_id": "C00838-R1",
+          "root_contact_id": "C00838",
+          "arrival_minute": 778.8550296455348,
+          "arrival_hour": 20.980917160758914,
+          "time_to_horizon_at_arrival": 1.1449703544651584,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.5584332627999982,
+          "score_initial": 0.7147287459586622,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 1.1449703544651584,
+          "last_decision_minute": 778.8550296455348,
+          "last_score": 0.7147287459586622,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2713.4951560825166,
+          "minutes_after_last_decision": 1.1449703544651584,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12053,
+          "family": "RAMADAN",
+          "contact_id": "C00625-R1",
+          "root_contact_id": "C00625",
+          "arrival_minute": 777.1086184200005,
+          "arrival_hour": 20.95181030700001,
+          "time_to_horizon_at_arrival": 2.891381579999461,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8717640150633856,
+          "score_initial": 0.5409617626002483,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 777.1086184200005,
+          "last_score": 0.5409617626002483,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 3839.9972246154393,
+          "minutes_after_last_decision": 2.891381579999461,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12058,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00791-R1",
+          "root_contact_id": "C00791",
+          "arrival_minute": 774.3342643079719,
+          "arrival_hour": 20.905571071799532,
+          "time_to_horizon_at_arrival": 5.665735692028079,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5675794921511597,
+          "score_initial": 0.5567959401440434,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 774.3342643079719,
+          "last_score": 0.5567959401440434,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "AI",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1327.1372305968557,
+          "minutes_after_last_decision": 5.665735692028079,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00806-R1",
+          "root_contact_id": "C00806",
+          "arrival_minute": 776.4404474024084,
+          "arrival_hour": 20.940674123373473,
+          "time_to_horizon_at_arrival": 3.559552597591619,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.2985042812893897,
+          "score_initial": 0.6302927863596961,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "AI",
+          "trajectory_actions": [
+            "AI"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 0.0,
+          "last_decision_minute": 776.4404474024084,
+          "last_score": 0.6302927863596961,
+          "last_mask": [
+            true,
+            true,
+            true,
+            false
+          ],
+          "last_action": "AI",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 1207.826045022552,
+          "minutes_after_last_decision": 3.559552597591619,
+          "final_state": "AI_SERVICE",
+          "reason": "ai_service_at_horizon"
+        },
+        {
+          "seed": 12059,
+          "family": "OMRA_HOLIDAYS",
+          "contact_id": "C00603-R1",
+          "root_contact_id": "C00603",
+          "arrival_minute": 776.8691368540821,
+          "arrival_hour": 20.947818947568035,
+          "time_to_horizon_at_arrival": 3.1308631459179423,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.3335793291805995,
+          "score_initial": 0.48885334465511915,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.1308631459179423,
+          "last_decision_minute": 776.8691368540821,
+          "last_score": 0.48885334465511915,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.125,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 202.603275845839,
+          "minutes_after_last_decision": 3.1308631459179423,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12069,
+          "family": "HUMAN_SHORTAGE",
+          "contact_id": "C00577-R1",
+          "root_contact_id": "C00577",
+          "arrival_minute": 771.3440469797708,
+          "arrival_hour": 20.855734116329515,
+          "time_to_horizon_at_arrival": 8.655953020229163,
+          "request_type": "BOOKING",
+          "urgency_pred": "LOW",
+          "business_value": 1.8452672550191194,
+          "score_initial": 0.5723666696955293,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 8.655953020229163,
+          "last_decision_minute": 771.3440469797708,
+          "last_score": 0.5723666696955293,
+          "last_mask": [
+            false,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 8,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2694.832701507228,
+          "minutes_after_last_decision": 8.655953020229163,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12075,
+          "family": "WORST_DAY",
+          "contact_id": "C00543-R1",
+          "root_contact_id": "C00543",
+          "arrival_minute": 776.0770497264306,
+          "arrival_hour": 20.93461749544051,
+          "time_to_horizon_at_arrival": 3.922950273569427,
+          "request_type": "BOOKING",
+          "urgency_pred": "MEDIUM",
+          "business_value": 1.5827195087486068,
+          "score_initial": 0.4673578476983336,
+          "initial_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 3.922950273569427,
+          "last_decision_minute": 776.0770497264306,
+          "last_score": 0.4673578476983336,
+          "last_mask": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 2638.987003972663,
+          "minutes_after_last_decision": 3.922950273569427,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        },
+        {
+          "seed": 12079,
+          "family": "WORST_DAY",
+          "contact_id": "C00526-R1",
+          "root_contact_id": "C00526",
+          "arrival_minute": 762.4520869755468,
+          "arrival_hour": 20.70753478292578,
+          "time_to_horizon_at_arrival": 17.547913024453237,
+          "request_type": "CHANGE_CANCEL",
+          "urgency_pred": "LOW",
+          "business_value": 1.681789080262162,
+          "score_initial": 0.46331845975667596,
+          "initial_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "initial_action": "HUMAN",
+          "trajectory_actions": [
+            "HUMAN"
+          ],
+          "n_waits": 0,
+          "callback_created": false,
+          "callback_attempts": 0,
+          "human_queue_minutes": 0.0,
+          "human_direct_minutes": 17.547913024453237,
+          "last_decision_minute": 762.4520869755468,
+          "last_score": 0.46331845975667596,
+          "last_mask": [
+            false,
+            true,
+            true,
+            false
+          ],
+          "last_action": "HUMAN",
+          "last_humans_available": 7,
+          "last_human_utilization": 0.0,
+          "last_queue_size": 0,
+          "last_deadline_remaining": 132.8729354110111,
+          "minutes_after_last_decision": 17.547913024453237,
+          "final_state": "HUMAN_SERVICE",
+          "reason": "human_service_at_horizon"
+        }
+      ]
+    }
+  },
+  "paired_unfinished": {
+    "by_seed": [
+      {
+        "seed": 12040,
+        "family": "NORMAL",
+        "v1": 1,
+        "v3": 1,
+        "difference": 0,
+        "v1_contacts": [
+          "C00631-R1"
+        ],
+        "v3_contacts": [
+          "C00631-R1"
+        ],
+        "v1_arrival_hours": [
+          20.940634052062464
+        ],
+        "v3_arrival_hours": [
+          20.940634052062464
+        ]
+      },
+      {
+        "seed": 12041,
+        "family": "NORMAL",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12042,
+        "family": "NORMAL",
+        "v1": 1,
+        "v3": 1,
+        "difference": 0,
+        "v1_contacts": [
+          "C00748-R1"
+        ],
+        "v3_contacts": [
+          "C00748-R1"
+        ],
+        "v1_arrival_hours": [
+          20.95665990578676
+        ],
+        "v3_arrival_hours": [
+          20.95665990578676
+        ]
+      },
+      {
+        "seed": 12043,
+        "family": "NORMAL",
+        "v1": 2,
+        "v3": 2,
+        "difference": 0,
+        "v1_contacts": [
+          "C00694-R1",
+          "C00811-R1"
+        ],
+        "v3_contacts": [
+          "C00694-R1",
+          "C00811-R1"
+        ],
+        "v1_arrival_hours": [
+          20.779469128898256,
+          20.949708892505416
+        ],
+        "v3_arrival_hours": [
+          20.779469128898256,
+          20.949708892505416
+        ]
+      },
+      {
+        "seed": 12044,
+        "family": "NORMAL",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12045,
+        "family": "SUMMER",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12046,
+        "family": "SUMMER",
+        "v1": 1,
+        "v3": 2,
+        "difference": 1,
+        "v1_contacts": [
+          "C00897-R1"
+        ],
+        "v3_contacts": [
+          "C00656-R1",
+          "C00897-R1"
+        ],
+        "v1_arrival_hours": [
+          20.929590591320093
+        ],
+        "v3_arrival_hours": [
+          20.814411962063986,
+          20.929590591320093
+        ]
+      },
+      {
+        "seed": 12047,
+        "family": "SUMMER",
+        "v1": 2,
+        "v3": 2,
+        "difference": 0,
+        "v1_contacts": [
+          "C00641-R1",
+          "C00838-R1"
+        ],
+        "v3_contacts": [
+          "C00641-R1",
+          "C00838-R1"
+        ],
+        "v1_arrival_hours": [
+          20.920135790788017,
+          20.980917160758914
+        ],
+        "v3_arrival_hours": [
+          20.920135790788017,
+          20.980917160758914
+        ]
+      },
+      {
+        "seed": 12048,
+        "family": "SUMMER",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12049,
+        "family": "SUMMER",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12050,
+        "family": "RAMADAN",
+        "v1": 1,
+        "v3": 0,
+        "difference": -1,
+        "v1_contacts": [
+          "C00542-R1"
+        ],
+        "v3_contacts": [],
+        "v1_arrival_hours": [
+          20.83461890122527
+        ],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12051,
+        "family": "RAMADAN",
+        "v1": 1,
+        "v3": 1,
+        "difference": 0,
+        "v1_contacts": [
+          "C00615-R1"
+        ],
+        "v3_contacts": [
+          "C00615-R1"
+        ],
+        "v1_arrival_hours": [
+          20.844142610522688
+        ],
+        "v3_arrival_hours": [
+          20.844142610522688
+        ]
+      },
+      {
+        "seed": 12052,
+        "family": "RAMADAN",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12053,
+        "family": "RAMADAN",
+        "v1": 1,
+        "v3": 2,
+        "difference": 1,
+        "v1_contacts": [
+          "C00625-R1"
+        ],
+        "v3_contacts": [
+          "C00665-R1",
+          "C00625-R1"
+        ],
+        "v1_arrival_hours": [
+          20.95181030700001
+        ],
+        "v3_arrival_hours": [
+          20.922480022746306,
+          20.95181030700001
+        ]
+      },
+      {
+        "seed": 12054,
+        "family": "RAMADAN",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12055,
+        "family": "OMRA_HOLIDAYS",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12056,
+        "family": "OMRA_HOLIDAYS",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12057,
+        "family": "OMRA_HOLIDAYS",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12058,
+        "family": "OMRA_HOLIDAYS",
+        "v1": 2,
+        "v3": 1,
+        "difference": -1,
+        "v1_contacts": [
+          "C00791-R1",
+          "C00563-R1"
+        ],
+        "v3_contacts": [
+          "C00791-R1"
+        ],
+        "v1_arrival_hours": [
+          20.905571071799532,
+          20.934322550311453
+        ],
+        "v3_arrival_hours": [
+          20.905571071799532
+        ]
+      },
+      {
+        "seed": 12059,
+        "family": "OMRA_HOLIDAYS",
+        "v1": 2,
+        "v3": 2,
+        "difference": 0,
+        "v1_contacts": [
+          "C00806-R1",
+          "C00603-R1"
+        ],
+        "v3_contacts": [
+          "C00806-R1",
+          "C00603-R1"
+        ],
+        "v1_arrival_hours": [
+          20.940674123373473,
+          20.947818947568035
+        ],
+        "v3_arrival_hours": [
+          20.940674123373473,
+          20.947818947568035
+        ]
+      },
+      {
+        "seed": 12060,
+        "family": "AI_DEGRADATION",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12061,
+        "family": "AI_DEGRADATION",
+        "v1": 0,
+        "v3": 1,
+        "difference": 1,
+        "v1_contacts": [],
+        "v3_contacts": [
+          "C00668-R1"
+        ],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": [
+          20.870957870288592
+        ]
+      },
+      {
+        "seed": 12062,
+        "family": "AI_DEGRADATION",
+        "v1": 0,
+        "v3": 1,
+        "difference": 1,
+        "v1_contacts": [],
+        "v3_contacts": [
+          "C00407-R1"
+        ],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": [
+          20.894483428779072
+        ]
+      },
+      {
+        "seed": 12063,
+        "family": "AI_DEGRADATION",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12064,
+        "family": "AI_DEGRADATION",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12065,
+        "family": "HUMAN_SHORTAGE",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12066,
+        "family": "HUMAN_SHORTAGE",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12067,
+        "family": "HUMAN_SHORTAGE",
+        "v1": 1,
+        "v3": 0,
+        "difference": -1,
+        "v1_contacts": [
+          "C00699-R1"
+        ],
+        "v3_contacts": [],
+        "v1_arrival_hours": [
+          20.718930582277622
+        ],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12068,
+        "family": "HUMAN_SHORTAGE",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12069,
+        "family": "HUMAN_SHORTAGE",
+        "v1": 1,
+        "v3": 1,
+        "difference": 0,
+        "v1_contacts": [
+          "C00577-R1"
+        ],
+        "v3_contacts": [
+          "C00577-R1"
+        ],
+        "v1_arrival_hours": [
+          20.855734116329515
+        ],
+        "v3_arrival_hours": [
+          20.855734116329515
+        ]
+      },
+      {
+        "seed": 12070,
+        "family": "DEMAND_SHOCK",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12071,
+        "family": "DEMAND_SHOCK",
+        "v1": 0,
+        "v3": 1,
+        "difference": 1,
+        "v1_contacts": [],
+        "v3_contacts": [
+          "C00586-R1"
+        ],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": [
+          20.886647235900227
+        ]
+      },
+      {
+        "seed": 12072,
+        "family": "DEMAND_SHOCK",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12073,
+        "family": "DEMAND_SHOCK",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12074,
+        "family": "DEMAND_SHOCK",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12075,
+        "family": "WORST_DAY",
+        "v1": 1,
+        "v3": 1,
+        "difference": 0,
+        "v1_contacts": [
+          "C00543-R1"
+        ],
+        "v3_contacts": [
+          "C00543-R1"
+        ],
+        "v1_arrival_hours": [
+          20.93461749544051
+        ],
+        "v3_arrival_hours": [
+          20.93461749544051
+        ]
+      },
+      {
+        "seed": 12076,
+        "family": "WORST_DAY",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12077,
+        "family": "WORST_DAY",
+        "v1": 1,
+        "v3": 1,
+        "difference": 0,
+        "v1_contacts": [
+          "C00783-R1"
+        ],
+        "v3_contacts": [
+          "C00783-R1"
+        ],
+        "v1_arrival_hours": [
+          20.826692991012884
+        ],
+        "v3_arrival_hours": [
+          20.826692991012884
+        ]
+      },
+      {
+        "seed": 12078,
+        "family": "WORST_DAY",
+        "v1": 0,
+        "v3": 0,
+        "difference": 0,
+        "v1_contacts": [],
+        "v3_contacts": [],
+        "v1_arrival_hours": [],
+        "v3_arrival_hours": []
+      },
+      {
+        "seed": 12079,
+        "family": "WORST_DAY",
+        "v1": 1,
+        "v3": 1,
+        "difference": 0,
+        "v1_contacts": [
+          "C00526-R1"
+        ],
+        "v3_contacts": [
+          "C00526-R1"
+        ],
+        "v1_arrival_hours": [
+          20.70753478292578
+        ],
+        "v3_arrival_hours": [
+          20.70753478292578
+        ]
+      }
+    ],
+    "statistics": {
+      "mean": 0.05,
+      "sd": 0.4500712194354384,
+      "ci95": [
+        -0.075,
+        0.2
+      ],
+      "distribution": {
+        "-1": 3,
+        "0": 32,
+        "1": 5
+      },
+      "v3_better": 3,
+      "identical": 32,
+      "v3_worse": 5
+    },
+    "focused_contact_comparison": [
+      {
+        "seed": 12046,
+        "family": "SUMMER",
+        "contact_id": "C00656-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 768.8647177238392,
+          "request_type": "CHANGE_CANCEL",
+          "business_value": 1.175763546195634,
+          "outcome": "RESOLVED_AI",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.5020341085105091
+          ],
+          "terminal_time": 771.9348952631893
+        },
+        "v3": {
+          "arrival_minute": 768.8647177238392,
+          "request_type": "CHANGE_CANCEL",
+          "business_value": 1.175763546195634,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.5020341085105091
+          ],
+          "terminal_time": 780.0
+        }
+      },
+      {
+        "seed": 12046,
+        "family": "SUMMER",
+        "contact_id": "C00897-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 775.7754354792055,
+          "request_type": "BOOKING",
+          "business_value": 1.5277636890238264,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.6386155652558942
+          ],
+          "terminal_time": 780.0
+        },
+        "v3": {
+          "arrival_minute": 775.7754354792055,
+          "request_type": "BOOKING",
+          "business_value": 1.5277636890238264,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.6386155652558942
+          ],
+          "terminal_time": 780.0
+        }
+      },
+      {
+        "seed": 12050,
+        "family": "RAMADAN",
+        "contact_id": "C00542-R1",
+        "exists_v1": true,
+        "exists_v3": false,
+        "same_observed_contact_truth": false,
+        "v1": {
+          "arrival_minute": 770.0771340735162,
+          "request_type": "CHANGE_CANCEL",
+          "business_value": 1.7373917191317556,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.33720083518589733
+          ],
+          "terminal_time": 780.0
+        },
+        "v3": null
+      },
+      {
+        "seed": 12053,
+        "family": "RAMADAN",
+        "contact_id": "C00625-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 777.1086184200005,
+          "request_type": "BOOKING",
+          "business_value": 1.8717640150633856,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.5409617626002483
+          ],
+          "terminal_time": 780.0
+        },
+        "v3": {
+          "arrival_minute": 777.1086184200005,
+          "request_type": "BOOKING",
+          "business_value": 1.8717640150633856,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.5409617626002483
+          ],
+          "terminal_time": 780.0
+        }
+      },
+      {
+        "seed": 12053,
+        "family": "RAMADAN",
+        "contact_id": "C00665-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 775.3488013647785,
+          "request_type": "FAQ",
+          "business_value": 1.1363023568937969,
+          "outcome": "RESOLVED_AI",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.6850316268468706
+          ],
+          "terminal_time": 777.114665617304
+        },
+        "v3": {
+          "arrival_minute": 775.3488013647785,
+          "request_type": "FAQ",
+          "business_value": 1.1363023568937969,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.6850316268468706
+          ],
+          "terminal_time": 780.0
+        }
+      },
+      {
+        "seed": 12058,
+        "family": "OMRA_HOLIDAYS",
+        "contact_id": "C00563-R1",
+        "exists_v1": true,
+        "exists_v3": false,
+        "same_observed_contact_truth": false,
+        "v1": {
+          "arrival_minute": 776.0593530186871,
+          "request_type": "CHANGE_CANCEL",
+          "business_value": 1.838300442283165,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.19775826283400844
+          ],
+          "terminal_time": 780.0
+        },
+        "v3": null
+      },
+      {
+        "seed": 12058,
+        "family": "OMRA_HOLIDAYS",
+        "contact_id": "C00791-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 774.3342643079719,
+          "request_type": "BOOKING",
+          "business_value": 1.5675794921511597,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.5567959401440434
+          ],
+          "terminal_time": 780.0
+        },
+        "v3": {
+          "arrival_minute": 774.3342643079719,
+          "request_type": "BOOKING",
+          "business_value": 1.5675794921511597,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.5567959401440434
+          ],
+          "terminal_time": 780.0
+        }
+      },
+      {
+        "seed": 12061,
+        "family": "AI_DEGRADATION",
+        "contact_id": "C00668-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 772.2574722173156,
+          "request_type": "BOOKING",
+          "business_value": 1.5654547279771238,
+          "outcome": "RESOLVED_AI",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.63028276562828
+          ],
+          "terminal_time": 777.9369228945831
+        },
+        "v3": {
+          "arrival_minute": 772.2574722173156,
+          "request_type": "BOOKING",
+          "business_value": 1.5654547279771238,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.63028276562828
+          ],
+          "terminal_time": 780.0
+        }
+      },
+      {
+        "seed": 12062,
+        "family": "AI_DEGRADATION",
+        "contact_id": "C00407-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 773.6690057267443,
+          "request_type": "BOOKING",
+          "business_value": 1.7283373470536618,
+          "outcome": "RESOLVED_AI",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.6105398013380339
+          ],
+          "terminal_time": 776.1786812982654
+        },
+        "v3": {
+          "arrival_minute": 773.6690057267443,
+          "request_type": "BOOKING",
+          "business_value": 1.7283373470536618,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.6105398013380339
+          ],
+          "terminal_time": 780.0
+        }
+      },
+      {
+        "seed": 12067,
+        "family": "HUMAN_SHORTAGE",
+        "contact_id": "C00699-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 763.1358349366574,
+          "request_type": "CHANGE_CANCEL",
+          "business_value": 1.1835011806196232,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.4316303651763356
+          ],
+          "terminal_time": 780.0
+        },
+        "v3": {
+          "arrival_minute": 763.1358349366574,
+          "request_type": "CHANGE_CANCEL",
+          "business_value": 1.1835011806196232,
+          "outcome": "RESOLVED_HUMAN",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.4316303651763356
+          ],
+          "terminal_time": 772.2501418489352
+        }
+      },
+      {
+        "seed": 12071,
+        "family": "DEMAND_SHOCK",
+        "contact_id": "C00586-R1",
+        "exists_v1": true,
+        "exists_v3": true,
+        "same_observed_contact_truth": true,
+        "v1": {
+          "arrival_minute": 773.1988341540135,
+          "request_type": "BOOKING",
+          "business_value": 1.548234916340976,
+          "outcome": "RESOLVED_AI",
+          "actions": [
+            "AI"
+          ],
+          "scores": [
+            0.5305093903448205
+          ],
+          "terminal_time": 778.2023747793062
+        },
+        "v3": {
+          "arrival_minute": 773.1988341540135,
+          "request_type": "BOOKING",
+          "business_value": 1.548234916340976,
+          "outcome": "UNFINISHED",
+          "actions": [
+            "HUMAN"
+          ],
+          "scores": [
+            0.5305093903448205
+          ],
+          "terminal_time": 780.0
+        }
+      }
+    ]
+  },
+  "false_ai": {
+    "PPO V1": {
+      "total": 2835,
+      "mean_per_day": 70.875,
+      "rate_per_ai_completed": 0.08854670956054596,
+      "per_100_ai_decisions": 8.853288364249579,
+      "correct_ai_per_100_ai_decisions": 59.003185310099305,
+      "per_100_contacts": 7.659057138997704,
+      "apparent_ai_resolutions": 21729,
+      "correct_ai_resolutions": 18894,
+      "discovered_in_day": 2526,
+      "settled_at_horizon": 309,
+      "by_family": {
+        "AI_DEGRADATION": 346,
+        "DEMAND_SHOCK": 342,
+        "HUMAN_SHORTAGE": 314,
+        "NORMAL": 324,
+        "OMRA_HOLIDAYS": 361,
+        "RAMADAN": 288,
+        "SUMMER": 432,
+        "WORST_DAY": 428
+      },
+      "by_request_type": {
+        "BOOKING": 1058,
+        "CHANGE_CANCEL": 762,
+        "COMPLAINT_INCIDENT": 380,
+        "FAQ": 635
+      },
+      "by_urgency": {
+        "HIGH": 464,
+        "LOW": 1255,
+        "MEDIUM": 1116
+      },
+      "by_score_band": {
+        "0.00_0.30": 328,
+        "0.30_0.50": 833,
+        "0.50_0.65": 868,
+        "0.65_1.00": 806
+      },
+      "by_business_value": {
+        "1.00-<1.33": 868,
+        "1.33-<1.67": 1310,
+        "1.67-2.00": 657
+      },
+      "by_human_availability": {
+        "available": 1901,
+        "none_free": 934
+      },
+      "by_congestion": {
+        "100%": 934,
+        "50-<100%": 1271,
+        "<50%": 630
+      },
+      "human_allowed": 2835,
+      "ai_and_human_allowed": 2835,
+      "score_lt_065": 2029,
+      "score_lt_050": 1161,
+      "score_lt_030": 328
+    },
+    "PPO V2": {
+      "total": 2835,
+      "mean_per_day": 70.875,
+      "rate_per_ai_completed": 0.08854670956054596,
+      "per_100_ai_decisions": 8.853288364249579,
+      "correct_ai_per_100_ai_decisions": 59.003185310099305,
+      "per_100_contacts": 7.659057138997704,
+      "apparent_ai_resolutions": 21729,
+      "correct_ai_resolutions": 18894,
+      "discovered_in_day": 2526,
+      "settled_at_horizon": 309,
+      "by_family": {
+        "AI_DEGRADATION": 346,
+        "DEMAND_SHOCK": 342,
+        "HUMAN_SHORTAGE": 314,
+        "NORMAL": 324,
+        "OMRA_HOLIDAYS": 361,
+        "RAMADAN": 288,
+        "SUMMER": 432,
+        "WORST_DAY": 428
+      },
+      "by_request_type": {
+        "BOOKING": 1058,
+        "CHANGE_CANCEL": 762,
+        "COMPLAINT_INCIDENT": 380,
+        "FAQ": 635
+      },
+      "by_urgency": {
+        "HIGH": 464,
+        "LOW": 1255,
+        "MEDIUM": 1116
+      },
+      "by_score_band": {
+        "0.00_0.30": 328,
+        "0.30_0.50": 833,
+        "0.50_0.65": 868,
+        "0.65_1.00": 806
+      },
+      "by_business_value": {
+        "1.00-<1.33": 868,
+        "1.33-<1.67": 1310,
+        "1.67-2.00": 657
+      },
+      "by_human_availability": {
+        "available": 1913,
+        "none_free": 922
+      },
+      "by_congestion": {
+        "100%": 922,
+        "50-<100%": 1279,
+        "<50%": 634
+      },
+      "human_allowed": 2835,
+      "ai_and_human_allowed": 2835,
+      "score_lt_065": 2029,
+      "score_lt_050": 1161,
+      "score_lt_030": 328
+    },
+    "PPO V3": {
+      "total": 2214,
+      "mean_per_day": 55.35,
+      "rate_per_ai_completed": 0.08142699521883046,
+      "per_100_ai_decisions": 8.142699521883046,
+      "correct_ai_per_100_ai_decisions": 62.87973519676352,
+      "per_100_contacts": 6.039774122268598,
+      "apparent_ai_resolutions": 19311,
+      "correct_ai_resolutions": 17097,
+      "discovered_in_day": 1982,
+      "settled_at_horizon": 232,
+      "by_family": {
+        "AI_DEGRADATION": 279,
+        "DEMAND_SHOCK": 251,
+        "HUMAN_SHORTAGE": 243,
+        "NORMAL": 235,
+        "OMRA_HOLIDAYS": 277,
+        "RAMADAN": 182,
+        "SUMMER": 369,
+        "WORST_DAY": 378
+      },
+      "by_request_type": {
+        "BOOKING": 955,
+        "CHANGE_CANCEL": 529,
+        "COMPLAINT_INCIDENT": 103,
+        "FAQ": 627
+      },
+      "by_urgency": {
+        "HIGH": 288,
+        "LOW": 1099,
+        "MEDIUM": 827
+      },
+      "by_score_band": {
+        "0.00_0.30": 85,
+        "0.30_0.50": 565,
+        "0.50_0.65": 772,
+        "0.65_1.00": 792
+      },
+      "by_business_value": {
+        "1.00-<1.33": 799,
+        "1.33-<1.67": 999,
+        "1.67-2.00": 416
+      },
+      "by_human_availability": {
+        "available": 1242,
+        "none_free": 972
+      },
+      "by_congestion": {
+        "100%": 972,
+        "50-<100%": 1104,
+        "<50%": 138
+      },
+      "human_allowed": 2214,
+      "ai_and_human_allowed": 2214,
+      "score_lt_065": 1422,
+      "score_lt_050": 650,
+      "score_lt_030": 85
+    },
+    "Rules": {
+      "total": 1973,
+      "mean_per_day": 49.325,
+      "rate_per_ai_completed": 0.07946353054895484,
+      "per_100_ai_decisions": 7.945393041237113,
+      "correct_ai_per_100_ai_decisions": 64.15109536082474,
+      "per_100_contacts": 5.402519167579409,
+      "apparent_ai_resolutions": 17903,
+      "correct_ai_resolutions": 15930,
+      "discovered_in_day": 1774,
+      "settled_at_horizon": 199,
+      "by_family": {
+        "AI_DEGRADATION": 244,
+        "DEMAND_SHOCK": 224,
+        "HUMAN_SHORTAGE": 226,
+        "NORMAL": 218,
+        "OMRA_HOLIDAYS": 229,
+        "RAMADAN": 169,
+        "SUMMER": 335,
+        "WORST_DAY": 328
+      },
+      "by_request_type": {
+        "BOOKING": 830,
+        "CHANGE_CANCEL": 421,
+        "COMPLAINT_INCIDENT": 110,
+        "FAQ": 612
+      },
+      "by_urgency": {
+        "HIGH": 259,
+        "LOW": 988,
+        "MEDIUM": 726
+      },
+      "by_score_band": {
+        "0.00_0.30": 81,
+        "0.30_0.50": 222,
+        "0.50_0.65": 865,
+        "0.65_1.00": 805
+      },
+      "by_business_value": {
+        "1.00-<1.33": 747,
+        "1.33-<1.67": 841,
+        "1.67-2.00": 385
+      },
+      "by_human_availability": {
+        "available": 856,
+        "none_free": 1117
+      },
+      "by_congestion": {
+        "100%": 1117,
+        "50-<100%": 664,
+        "<50%": 192
+      },
+      "human_allowed": 1973,
+      "ai_and_human_allowed": 1973,
+      "score_lt_065": 1168,
+      "score_lt_050": 303,
+      "score_lt_030": 81
+    }
+  },
+  "tradeoff": {
+    "v3_minus_v1": {
+      "human_minutes": 468.80010634084636,
+      "correct_roots": 5.975,
+      "false_ai": -15.525,
+      "abandonments": -1.5,
+      "wait_mean": 0.021499601464971686,
+      "common_reward": 50.29728503533492,
+      "extra_human_minutes_per_false_ai_avoided": 30.196464176544048,
+      "extra_human_minutes_per_additional_correct_root": 78.4602688436563
+    },
+    "v3_minus_rules": {
+      "human_minutes": -138.845824982647,
+      "correct_roots": 7.225,
+      "false_ai": 6.025,
+      "abandonments": -14.85,
+      "wait_mean": -0.25584934601021114,
+      "common_reward": 57.51920596899222
+    }
+  },
+  "v3_behavior": {
+    "n": 31852,
+    "by_score_band": {
+      "0.00_0.30": {
+        "n": 2250,
+        "human": 1545,
+        "human_rate": 0.6866666666666666,
+        "mean_p_ai": 0.3010311605984413,
+        "mean_p_human": 0.6168766624782746
+      },
+      "0.30_0.50": {
+        "n": 7161,
+        "human": 2036,
+        "human_rate": 0.2843178327049295,
+        "mean_p_ai": 0.6909798786627309,
+        "mean_p_human": 0.27447168942653105
+      },
+      "0.50_0.65": {
+        "n": 8842,
+        "human": 876,
+        "human_rate": 0.09907260800723817,
+        "mean_p_ai": 0.8782231626432181,
+        "mean_p_human": 0.10746937394680268
+      },
+      "0.65_1.00": {
+        "n": 13599,
+        "human": 204,
+        "human_rate": 0.01500110302228105,
+        "mean_p_ai": 0.9777160271313057,
+        "mean_p_human": 0.019350582884564215
+      }
+    },
+    "by_urgency": {
+      "HIGH": {
+        "n": 4098,
+        "human": 1356,
+        "human_rate": 0.3308931185944363,
+        "mean_p_ai": 0.6521351154617671,
+        "mean_p_human": 0.3232209813426706
+      },
+      "LOW": {
+        "n": 16402,
+        "human": 1224,
+        "human_rate": 0.07462504572613096,
+        "mean_p_ai": 0.9124249404193702,
+        "mean_p_human": 0.07654366156415338
+      },
+      "MEDIUM": {
+        "n": 11352,
+        "human": 2081,
+        "human_rate": 0.1833157152924595,
+        "mean_p_ai": 0.7970923981306766,
+        "mean_p_human": 0.17502011285472316
+      }
+    },
+    "by_family": {
+      "AI_DEGRADATION": {
+        "n": 3623,
+        "human": 556,
+        "human_rate": 0.1534639801269666,
+        "mean_p_ai": 0.8287762950047933,
+        "mean_p_human": 0.1527701761026578
+      },
+      "DEMAND_SHOCK": {
+        "n": 3925,
+        "human": 656,
+        "human_rate": 0.16713375796178345,
+        "mean_p_ai": 0.8187137933232412,
+        "mean_p_human": 0.16131958760992196
+      },
+      "HUMAN_SHORTAGE": {
+        "n": 3631,
+        "human": 570,
+        "human_rate": 0.1569815477829799,
+        "mean_p_ai": 0.8291076030049367,
+        "mean_p_human": 0.15176286816190238
+      },
+      "NORMAL": {
+        "n": 3699,
+        "human": 684,
+        "human_rate": 0.18491484184914841,
+        "mean_p_ai": 0.7972172866465956,
+        "mean_p_human": 0.18188448201535914
+      },
+      "OMRA_HOLIDAYS": {
+        "n": 3916,
+        "human": 601,
+        "human_rate": 0.15347293156281921,
+        "mean_p_ai": 0.8240282722868466,
+        "mean_p_human": 0.152700151986356
+      },
+      "RAMADAN": {
+        "n": 3301,
+        "human": 694,
+        "human_rate": 0.2102393214177522,
+        "mean_p_ai": 0.7735309505445007,
+        "mean_p_human": 0.20350664487056697
+      },
+      "SUMMER": {
+        "n": 5012,
+        "human": 518,
+        "human_rate": 0.10335195530726257,
+        "mean_p_ai": 0.8846072350196449,
+        "mean_p_human": 0.09959539114337922
+      },
+      "WORST_DAY": {
+        "n": 4745,
+        "human": 382,
+        "human_rate": 0.08050579557428872,
+        "mean_p_ai": 0.9056185521910118,
+        "mean_p_human": 0.08164980119659485
+      }
+    },
+    "human_when_advisor_free": {
+      "n": 19596,
+      "count": 4213,
+      "rate": 0.21499285568483364
+    },
+    "human_when_none_free": {
+      "n": 12256,
+      "count": 448,
+      "rate": 0.03655352480417755
+    },
+    "wait_callback": {
+      "counts": {
+        "CALLBACK": 1296
+      },
+      "outcomes": {
+        "CALLBACK_DROPOUT": 23,
+        "CALLBACK_FAILED": 161,
+        "CALLBACK_WINDOW_EXPIRED": 5,
+        "MISSED_DEADLINE": 3,
+        "RESOLVED_CALLBACK": 1104
+      },
+      "mean_human_utilization": {
+        "CALLBACK": 0.8994020061728395
+      }
+    }
+  },
+  "v3_reward_risk": {
+    "ai_decisions": 27190,
+    "nonzero_penalties": 13795,
+    "mean_per_ai_decision": -0.4530460041862621,
+    "mean_nonzero": -0.8929554805237019,
+    "mean_total_per_day": -307.95802134561166,
+    "by_score_band": {
+      "0.00_0.30": {
+        "ai_decisions": 704,
+        "mean_per_ai_decision": -2.58930724305375,
+        "total": -1822.87229910984,
+        "mean_total_per_day": -45.571807477746
+      },
+      "0.30_0.50": {
+        "ai_decisions": 5125,
+        "mean_per_ai_decision": -1.3625346205842295,
+        "total": -6982.9899304941755,
+        "mean_total_per_day": -174.57474826235438
+      },
+      "0.50_0.65": {
+        "ai_decisions": 7966,
+        "mean_per_ai_decision": -0.44093128599302667,
+        "total": -3512.4586242204505,
+        "mean_total_per_day": -87.81146560551126
+      },
+      "0.65_1.00": {
+        "ai_decisions": 13395,
+        "mean_per_ai_decision": 0.0,
+        "total": 0.0,
+        "mean_total_per_day": 0.0
+      }
+    },
+    "nonzero_quantiles": {
+      "min": -4.525585186652747,
+      "p25": -1.2604076171709622,
+      "median": -0.7635502975133415,
+      "p75": -0.36854457558397247,
+      "max": -0.00017218194572240106
+    },
+    "mean_v1_ledger_components": {
+      "resolution": 2475.3666851357493,
+      "human_busy": -327.98791365891293,
+      "ai_busy": -27.107984903834268,
+      "online_waiting": -14.12567190956849,
+      "callback_pending": -14.070596557545581,
+      "abandonment": -115.34096442392078,
+      "missed_deadline": -0.439400374833422,
+      "false_ai": -379.293087393916,
+      "callback_failure": -4.15,
+      "unfinished": -1.551961619457508
+    }
+  },
+  "rule_policy": {
+    "theta": 0.5,
+    "queue_max": 2,
+    "congested_action": "AI",
+    "logic": "AI if score>=0.5; else HUMAN if advisor free or queue<2; otherwise AI when valid"
+  }
+}

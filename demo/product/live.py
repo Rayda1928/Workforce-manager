@@ -19,7 +19,9 @@ from collections import Counter, defaultdict
 from dataclasses import replace
 from typing import Any
 
+from api import model_v3 as V3
 from api.session import RD, DemoSession, SeedRefused, check_seed
+from callverse_workforce.encoding import ObservationEncoder
 from callverse_workforce.agent.manager import APPROVE, REJECT, ManagerDecision, SimulatedManager
 from callverse_workforce.phase_e.scenarios import FAMILIES
 
@@ -98,10 +100,13 @@ class InboxManager:
 
 
 class CapturingPerception:
-    """Delegates to SimulationPerception; keeps each percept's observable fields for the plain-language feed."""
+    """Delegates to SimulationPerception; keeps each percept's observable fields for the plain-language feed, plus
+    PPO V3's own proposal for that decision point (same 43-D vector and mask as the agent; computed whatever the
+    supervisor mode, so a decision executed by the prudence rule can be shown next to what PPO V3 would have chosen)."""
 
     def __init__(self, inner, sink: list) -> None:
         self.inner, self.sink = inner, sink
+        self.encoder = ObservationEncoder()
 
     def new_events(self):
         return self.inner.new_events()
@@ -113,14 +118,21 @@ class CapturingPerception:
                           "request_type": o.request_type.value, "language": o.language_dialect.value,
                           "ai_confidence": float(o.ai_resolution_score), "first_contact": o.routing_attempt_count == 0,
                           "obs": o.to_dict(), "mask": list(p.action_mask.valid),
-                          "mask_reasons": {k: list(v) for k, v in p.action_mask.reasons.items()}})
+                          "mask_reasons": {k: list(v) for k, v in p.action_mask.reasons.items()},
+                          "ppo": self._proposal(o, p.action_mask.valid)})
         return p
+
+    def _proposal(self, o, mask) -> dict[str, Any] | None:
+        try:
+            return V3.proposal(self.encoder.encode(o), mask)
+        except Exception:  # noqa: BLE001 - display only; the agent's own call decides and reports failures
+            return None
 
 
 class LiveDay(DemoSession):
-    def __init__(self, index: int, seed: int, family: str, cell: int) -> None:
+    def __init__(self, index: int, seed: int, family: str, cell: int, mechanism_policy=None) -> None:
         check_seed(seed)
-        super().__init__(family, seed, cell, policy="agent", manager="simulated")
+        super().__init__(family, seed, cell, policy="agent", manager="simulated", mechanism_policy=mechanism_policy)
         self.index, self.date, self.title = index, day_date(index), day_title(index)
         self.inbox = InboxManager(self.manager)  # wraps the Phase F simulated manager created by DemoSession
         self.agent.manager = self.manager = self.inbox  # set before any step: the agent has not used it yet
@@ -320,17 +332,45 @@ class LiveOperations:
             return "terminee"
         return "pause" if self.paused else "en_cours"
 
-    def start_family(self, family: str) -> dict[str, Any]:
-        """Start the NEXT day of this type in the fixed SCHEDULE order (1st, 2nd, ... day of that type): the choice is
-        the type only, never a particular day, so no day is picked for what it shows."""
+    def seeds(self, family: str) -> list[dict[str, Any]]:
+        """Demo days of this type in SCHEDULE (seed, cell, date): the days a person may choose for a demonstration."""
+        return [{"index": i, "seed": s, "cell": c, "date": day_date(i).isoformat()}
+                for i, (s, f, c) in enumerate(self.schedule) if f == family]
+
+    def start_family(self, family: str, seed: int | None = None) -> dict[str, Any]:
+        """Start a day of this type: by default the NEXT one in the fixed SCHEDULE order; with seed, that scheduled day
+        (a demo seed 9010-9099 of this type; its cell is the one fixed in SCHEDULE)."""
         with self.lock:
-            i = self._family_index(family)
+            if seed is None:
+                i = self._family_index(family)
+            else:
+                match = [x["index"] for x in self.seeds(family) if x["seed"] == seed]
+                if not match:
+                    raise LookupError(f"seed {seed} is not a scheduled demo day of type {family}")
+                i = match[0]
             self.used[family] += 1
             if self.day.actions:
                 self.history = (self.history + [self.day])[-HISTORY_DAYS:]
             self.index, self.day = i, self._start(i)
             self.finished_at, self.chain, self.paused, self.started = None, False, False, True
             return {"day_title": self.day.title}
+
+    def reset(self) -> dict[str, Any]:
+        """Back to the idle state (no day running); the interrupted day is kept in the history."""
+        with self.lock:
+            if self.started and self.day.actions:
+                self.history = (self.history + [self.day])[-HISTORY_DAYS:]
+            self.day = self._start(0)
+            self.started, self.paused, self.chain, self.finished_at = False, True, False, None
+            return {"phase": self.phase()}
+
+    def advance(self, sim_minutes: float) -> dict[str, Any]:
+        """Paused day only: advance the simulated clock by sim_minutes (same step() as the running clock)."""
+        with self.lock:
+            if not self.started or not self.paused or self.day.finished:
+                raise LookupError("advance is only possible on a paused, unfinished day")
+            self.tick(sim_minutes)
+            return {"clock": self.day.state()["clock"], "phase": self.phase()}
 
     def respond(self, decision: str) -> dict[str, Any]:
         with self.lock:

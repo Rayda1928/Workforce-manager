@@ -1,0 +1,257 @@
+seed: 42
+scenario:
+  name: normal_day
+  purpose: SYNTHETIC_NORMAL_DAY_V1
+  day_type: WEEKDAY
+  start_hour: 8.0
+  arrival_window_minutes: 720.0
+  drain_minutes: 60.0
+  hourly_arrival_rates:
+  - 40.0
+  - 60.0
+  - 80.0
+  - 90.0
+  - 80.0
+  - 65.0
+  - 65.0
+  - 80.0
+  - 85.0
+  - 70.0
+  - 55.0
+  - 40.0
+  extra_load_layers: []
+request_types:
+  FAQ:
+    share: 0.4
+    urgency_probs:
+      LOW: 0.8
+      MEDIUM: 0.18
+      HIGH: 0.02
+    sensitivity_probs:
+      LOW: 0.9
+      MEDIUM: 0.1
+      HIGH: 0.0
+    request_value_beta:
+      a: 1.0
+      b: 6.0
+    human_service_minutes:
+      mean: 4.0
+      cv: 0.5
+    ai_service_minutes:
+      mean: 2.0
+      cv: 0.5
+    patience_mean_minutes: 6.0
+    ai_correct_prob: 0.85
+    ai_false_resolution_prob: 0.05
+    callback_allowed_prob: 0.5
+    human_requested_prob: 0.05
+  BOOKING:
+    share: 0.3
+    urgency_probs:
+      LOW: 0.5
+      MEDIUM: 0.4
+      HIGH: 0.1
+    sensitivity_probs:
+      LOW: 0.6
+      MEDIUM: 0.35
+      HIGH: 0.05
+    request_value_beta:
+      a: 4.0
+      b: 3.0
+    human_service_minutes:
+      mean: 9.0
+      cv: 0.6
+    ai_service_minutes:
+      mean: 5.0
+      cv: 0.6
+    patience_mean_minutes: 8.0
+    ai_correct_prob: 0.6
+    ai_false_resolution_prob: 0.1
+    callback_allowed_prob: 0.8
+    human_requested_prob: 0.1
+  CHANGE_CANCEL:
+    share: 0.2
+    urgency_probs:
+      LOW: 0.3
+      MEDIUM: 0.45
+      HIGH: 0.25
+    sensitivity_probs:
+      LOW: 0.4
+      MEDIUM: 0.45
+      HIGH: 0.15
+    request_value_beta:
+      a: 3.0
+      b: 3.0
+    human_service_minutes:
+      mean: 10.0
+      cv: 0.6
+    ai_service_minutes:
+      mean: 6.0
+      cv: 0.6
+    patience_mean_minutes: 7.0
+    ai_correct_prob: 0.5
+    ai_false_resolution_prob: 0.12
+    callback_allowed_prob: 0.7
+    human_requested_prob: 0.15
+  COMPLAINT_INCIDENT:
+    share: 0.1
+    urgency_probs:
+      LOW: 0.2
+      MEDIUM: 0.4
+      HIGH: 0.4
+    sensitivity_probs:
+      LOW: 0.1
+      MEDIUM: 0.4
+      HIGH: 0.5
+    request_value_beta:
+      a: 3.0
+      b: 2.0
+    human_service_minutes:
+      mean: 14.0
+      cv: 0.7
+    ai_service_minutes:
+      mean: 7.0
+      cv: 0.6
+    patience_mean_minutes: 10.0
+    ai_correct_prob: 0.25
+    ai_false_resolution_prob: 0.15
+    callback_allowed_prob: 0.6
+    human_requested_prob: 0.35
+deadlines:
+  HIGH:
+    min: 45.0
+    max: 300.0
+  MEDIUM:
+    min: 240.0
+    max: 1440.0
+  LOW:
+    min: 1440.0
+    max: 4320.0
+channels:
+  PHONE:
+    share: 0.5
+    patience_multiplier: 1.0
+  CHAT:
+    share: 0.3
+    patience_multiplier: 1.5
+  WHATSAPP:
+    share: 0.15
+    patience_multiplier: 3.0
+  EMAIL:
+    share: 0.05
+    patience_multiplier: 20.0
+languages:
+  FR:
+    share: 0.4
+    ai_correct_multiplier: 1.0
+  EN:
+    share: 0.2
+    ai_correct_multiplier: 1.0
+  AR_MSA:
+    share: 0.1
+    ai_correct_multiplier: 0.95
+  AR_DIALECT:
+    share: 0.3
+    ai_correct_multiplier: 0.8
+patience:
+  model: weibull
+  weibull:
+    shape: 1.5
+    floor_minutes: 0.5
+  lognormal:
+    cv: 0.6
+    floor_minutes: 0.5
+humans:
+  n_advisors: 8
+ai:
+  available: true
+  max_concurrency: 30
+callback:
+  model: b1_5
+  available: true
+  max_pending: 200
+  retry_delay_minutes: 30.0
+  attempt_minutes: 1.0
+  b1:
+    reach_probability: 0.85
+    max_attempts: 3
+  b1_5:
+    answer_probability: 0.65
+    max_attempts: 2
+    max_delay_minutes: 120.0
+    dropout_probability_per_hour: 0.05
+wait:
+  reevaluation_minutes: 2.0
+  max_waits: 3
+mask:
+  urgent_deadline_threshold_minutes: 180.0
+false_ai_discovery:
+  min_delay_minutes: 15.0
+  mean_extra_delay_minutes: 120.0
+  settle_at_horizon: true
+recontact:
+  enabled: true
+  max_depth: 1
+  probability: 0.7
+  min_delay_minutes: 5.0
+  mean_extra_delay_minutes: 30.0
+  patience_multiplier: 0.8
+  human_service_multiplier: 1.2
+  human_requested_prob: 0.5
+  min_remaining_deadline_minutes: 30.0
+forecasting:
+  reference_hourly_arrival_rates:
+  - 40.0
+  - 60.0
+  - 80.0
+  - 90.0
+  - 80.0
+  - 65.0
+  - 65.0
+  - 80.0
+  - 85.0
+  - 70.0
+  - 55.0
+  - 40.0
+  lookback_minutes: 60.0
+  smoothing_pseudo_count: 10.0
+  min_correction: 0.5
+  max_correction: 2.0
+intake_noise:
+  request_type_error_prob: 0.05
+  urgency_error_prob: 0.1
+  sensitivity_error_prob: 0.1
+  deadline_log_sigma: 0.2
+  ai_score_noise_std: 0.1
+observation:
+  arrival_rate_window_minutes: 30.0
+  ai_failure_window_minutes: 60.0
+  abandonment_window_minutes: 60.0
+  service_level_window_minutes: 60.0
+  service_level_threshold_minutes: 3.0
+  forecast_horizon_minutes: 30.0
+reward:
+  resolution_multiplier: 2.0
+  human_busy_per_minute: 0.08
+  ai_busy_per_minute: 0.01
+  online_waiting_per_minute: 0.05
+  callback_pending_per_minute: 0.02
+  abandonment_multiplier: 3.0
+  missed_deadline_multiplier: 4.0
+  false_ai_extra_penalty: 4.0
+  false_ai_correction_multiplier: null
+  callback_failure_penalty: 1.0
+  unfinished_multiplier: 2.0
+  ai_risk_penalty_coefficient: 4.0
+  ai_risk_penalty_threshold: 0.65
+smdp:
+  gamma_per_minute: 0.995
+v1_1:
+  handoff_overhead_minutes: 0.0
+  frustration_patience_multiplier: 1.0
+  immediate_hangup_prob_after_ai_failure: 0.0
+events:
+  patience_scale: 1.0
+  ai_degradation: null
+  demand_shock: null
+  human_shortage: null

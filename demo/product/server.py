@@ -13,7 +13,9 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
+from api import model_v3 as V3
 from api.app import app as lab_app
+from api.session import RD
 from product.live import LiveOperations
 from product.performance import performance, summary_lines
 
@@ -21,15 +23,19 @@ LIVE: LiveOperations | None = None
 
 
 def live() -> LiveOperations:
+    """The live operations; HTTP 503 with the exact cause if PPO V3 cannot be loaded (no silent fallback)."""
     global LIVE
     if LIVE is None:
-        LIVE = LiveOperations(idle=True)  # business app: nothing runs until a scenario is started
+        try:
+            LIVE = LiveOperations(idle=True)  # business app: nothing runs until a scenario is started
+        except V3.ModelUnavailable as exc:
+            raise HTTPException(503, f"PPO V3 indisponible : {exc}") from exc
     return LIVE
 
 
 @asynccontextmanager
 async def lifespan(_app):
-    if os.environ.get("DEMO_LIVE_AUTOSTART", "1") != "0":
+    if os.environ.get("DEMO_LIVE_AUTOSTART", "1") != "0" and V3.status()["ok"]:
         live().start_clock()
     yield
     if LIVE is not None:
@@ -88,6 +94,7 @@ def live_manager(body: Answer) -> dict:
 
 class DayType(BaseModel):
     family: str
+    seed: int | None = None
 
 
 @app.get("/live/types")
@@ -100,9 +107,22 @@ def live_types() -> list:
 @app.post("/live/start")
 def live_start(body: DayType) -> dict:
     try:
-        return live().start_family(body.family)
+        return live().start_family(body.family, body.seed)
     except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
+
+
+@app.post("/live/reset")
+def live_reset() -> dict:
+    return live().reset()
+
+
+@app.post("/live/advance")
+def live_advance(minutes: float = Query(15.0, gt=0, le=120)) -> dict:
+    try:
+        return live().advance(minutes)
+    except LookupError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 
 @app.post("/live/speed")
@@ -156,11 +176,12 @@ def perf() -> dict:
 
 # ---------------------------------------------------------------------------------------------- vues métier (FR)
 from product import business as B  # noqa: E402
+from product import monitoring as M  # noqa: E402
 
 
 def _day_by_date(date: str):
     ops = live()
-    for d in ops.days():
+    for d in reversed(ops.days()):  # the most recent run of a date (a day can be replayed)
         if d.date.isoformat() == date:
             return d
     raise HTTPException(404, f"journée inconnue : {date}")
@@ -176,7 +197,54 @@ def biz_overview() -> dict:
                 "etat": {"code": d.agent.mode.value, "libelle": label, "niveau": level, "texte": text},
                 "terminee": d.finished, "pause": ops.paused, "vitesse": ops.speed, "kpis": B.kpis(d), "demande": d.pending(),
                 "phase": ops.phase(), "demandes_recues": d.arrivals,
-                "politique": B.DECIDEUR[B.POLITIQUE_PAR_MODE[d.agent.mode.value]], "controle": B.controle_ia(d)}
+                "politique": B.DECIDEUR[B.POLITIQUE_PAR_MODE[d.agent.mode.value]], "controle": B.controle_ia(d),
+                "seed": d.seed, "fermeture": RD.clock(d.horizon)}
+
+
+@app.get("/biz/model")
+def biz_model() -> dict:
+    return V3.status()
+
+
+@app.get("/biz/decisions")
+def biz_decisions() -> dict:
+    ops = live()
+    with ops.lock:
+        return M.decisions(ops.day)
+
+
+@app.get("/biz/effectifs")
+def biz_effectifs() -> dict:
+    ops = live()
+    with ops.lock:
+        return M.effectifs(ops.day)
+
+
+@app.get("/biz/cloture")
+def biz_cloture() -> dict:
+    ops = live()
+    with ops.lock:
+        return M.cloture(ops.day)
+
+
+@app.get("/biz/retro")
+def biz_retro() -> dict:
+    ops = live()
+    with ops.lock:
+        return M.retrospective(ops.day)
+
+
+@app.get("/biz/experimental")
+def biz_experimental() -> dict:
+    try:
+        return V3.experimental()
+    except V3.ModelUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+
+@app.get("/biz/jours")
+def biz_jours(family: str) -> list:
+    return M.demo_days(live(), family)
 
 
 @app.get("/biz/charts")
@@ -197,7 +265,7 @@ def biz_contacts(jour_courant: bool = False) -> list:
 def biz_contact(date: str, cid: str) -> dict:
     ops = live()
     with ops.lock:
-        det = B.contact_detail(_day_by_date(date), cid)
+        det = M.explorer(_day_by_date(date), cid)
     if det is None:
         raise HTTPException(404, f"contact inconnu : {cid}")
     return det
@@ -208,11 +276,6 @@ def biz_supervision() -> dict:
     ops = live()
     with ops.lock:
         return B.supervision(ops.days()) | {"journees": [B.day_summary(d) for d in ops.days()]}
-
-
-@app.get("/biz/validation")
-def biz_validation() -> dict:
-    return B.validation()
 
 
 @app.get("/biz/scenarios")

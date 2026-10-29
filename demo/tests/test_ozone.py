@@ -2,6 +2,7 @@
 sélection automatique des journées, KPI, liste des demandes, filtres, parcours d'un client, alertes, validation,
 bilan, et rendu réel de la page (AppTest contre un service lancé dans le test, horloge arrêtée).
 
+Politique de routage : PPO V3 Risk-Aware uniquement (aucune référence à PPO V1 dans la page, testé).
 Jours utilisés : l'ordre fixe 9010-9099 (1er jour de chaque type) ; la carte de validation utilise le jour 9004 / cellule 2
 déjà divulgué (README), uniquement comme test de mécanisme.
 """
@@ -19,6 +20,7 @@ import pytest
 
 DEMO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(DEMO))
+sys.path.insert(0, str(DEMO / "tests"))
 os.environ["DEMO_LIVE_AUTOSTART"] = "0"
 
 import uvicorn  # noqa: E402
@@ -27,8 +29,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 import product.server as server  # noqa: E402
 from product import business as B  # noqa: E402
 from product.live import LiveDay, LiveOperations, day_date  # noqa: E402
+from stub_policy import FixedActionStub  # noqa: E402
 
-BANNED = ("seed", "Seed", "reward", "Reward", "RulePolicy", "AI-first", "désaccord", "tick", "checkpoint", "récompense",
+BANNED = ("PPO V1", "e1_s500", "PPO V2", "seed", "Seed", "reward", "Reward", "RulePolicy", "AI-first", "désaccord", "tick", "checkpoint", "récompense",
           "240 journées", "intervalle de confiance", "Headroom", "artifacts/", "Choose options", "Select all", "NORMAL_PPO",
           "AI_DEGRADATION", "Lab")
 MAIN = str(DEMO / "dashboard" / "main.py")
@@ -159,7 +162,12 @@ def test_page_running(running):
     assert all((s == "Terminé") == (r != "—") for s, r in zip(df["Statut"], df["Résultat observé"]))
     assert f"{running.day.arrivals}" in t  # Contacts reçus = observed arrivals
     c = B.controle_ia(running.day)
-    assert f"{c['echecs']} échecs / {c['traitements']} traitements IA terminés, {c['debut']}–{c['heure']}" in t
+    assert f"{B.echecs_txt(c)}, {c['debut']}–{c['heure']}" in t
+    assert "PPO V3 Risk-Aware" in t  # politique active
+    from product import monitoring as M
+
+    d = M.decisions(running.day)
+    assert d["ppo"] == len(running.day.actions) and d["ppo_ecarts"] == 0  # every decision shown is PPO V3's own
     no_technical_terms(t)
 
 
@@ -260,7 +268,7 @@ def test_pause_and_resume_buttons(running):
 def test_validation_card_approve(service):
     ops = LiveOperations(idle=True)
     ops.start_family("NORMAL")
-    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2)  # mechanism test on the disclosed approval-path day
+    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())  # mechanism test, stub policy
     server.LIVE = ops
     while ops.day.pending() is None:
         ops.day.step(1)
@@ -317,3 +325,40 @@ def test_prepare_dialog_starts_a_scenario_and_asks_confirmation_when_running(ser
     assert at.checkbox and at.checkbox[0].label.startswith("Interrompre la journée en cours")
     assert next(b for b in at.button if b.label == "▶ Démarrer").disabled  # reset of a running day needs confirmation
     no_technical_terms(text(at))
+
+
+def test_model_unavailable_blocks_the_page(service, monkeypatch):
+    from api import model_v3 as V3
+
+    real = V3.card()
+    monkeypatch.setattr(V3, "card", lambda: real | {"sha256": "0" * 64})
+    at = render()
+    assert any("PPO V3 Risk-Aware n'a pas pu être chargé" in e.value and "SHA-256" in e.value for e in at.error)
+    assert "Préparer une démonstration" not in " ".join(b.label for b in at.button)  # nothing else: no misleading demo
+
+
+def test_supervisor_intervention_shows_the_ppo_v3_proposal(service):
+    """During the approved prudence period the rule decides; the journey shows what PPO V3 proposed (mechanism day)."""
+    ops = LiveOperations(idle=True)
+    ops.start_family("NORMAL")
+    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())
+    server.LIVE = ops
+    while ops.day.agent.routed_by["RULE_PRUDENCE"] == 0:
+        ops.day.step(1)
+    r, p = next((r, p) for r, p in zip(ops.day.agent.memory.records("DecisionRecord"), ops.day.percepts)
+                if r["policy_used"] == "RULE_PRUDENCE")
+    at = render(client=f"{ops.day.date.isoformat()}|{p['contact_id']}")
+    tl = next(m.value for m in at.markdown if "Parcours enregistré" in m.value)
+    assert f"PPO V3 proposait « {B.AFFECTATION[p['ppo']['action']]} »" in tl and "règle de prudence" in tl
+
+
+def test_unfinished_at_closing_is_a_status(service):
+    ops = LiveOperations(idle=True)
+    ops.start_family("RAMADAN")  # 9012: one contact still in service at 21:00
+    while not ops.day.finished:
+        ops.tick(60)
+    server.LIVE = ops
+    at = render()
+    at.selectbox(key="f_statut").select("Non terminé à la fermeture").run()
+    df = table(at)
+    assert len(df) == B.bilan(ops.day)["non_termines"] >= 1 and set(df["Statut"]) == {"Non terminé à la fermeture"}
