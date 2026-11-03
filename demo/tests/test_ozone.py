@@ -147,8 +147,11 @@ def test_page_running(running):
                   "Demandes en attente", "Conseillers disponibles", "Occupation des conseillers", "Échecs IA · dernier contrôle",
                   "Charge humaine cumulée", "Rappels programmés", "Rappels résolus", "Rappels échoués",
                   "Suivi des demandes clients", "Activité, routage et qualité de service", "Superviseur", "À surveiller",
-                  "Heure simulée", "Politique active", "Dernier contrôle"):
+                  "Heure simulée", "Politique active", "Dernier contrôle", "Demandes clients", "Routage et assistant IA",
+                  "Conseillers", "Rappels", "Comment lire ce tableau de bord"):
         assert label in t, label
+    assert {"📊 Vue d'ensemble", "📋 Demandes en direct", "👥 Historique clients", "📈 Activité et qualité",
+            "🛡️ Superviseur"} <= {x.label for x in at.tabs}
     active = B.DECIDEUR[B.POLITIQUE_PAR_MODE[running.day.agent.mode.value]]
     assert "Dégradation de l'assistant IA" in t and f">{active}<" in t and "Indisponible" not in t
     assert "Taux d'automatisation" not in t
@@ -244,8 +247,10 @@ def test_contact_path_opens_its_client_history(running):
     rows = B.contact_rows([running.day])
     r = next(x for x in rows if x["identifiant"] != x["client"])  # a return: its client is the original contact
     at = render(client=f"{r['date']}|{r['identifiant']}")
-    next(b for b in at.button if b.label == "🕘 Historique du client ↓").click().run()
+    assert at.session_state["onglet"] == "📊 Vue d'ensemble"  # the page opens on the overview
+    next(b for b in at.button if b.label == "🕘 Historique du client").click().run()
     assert not at.exception, at.exception
+    assert at.session_state["onglet"] == "👥 Historique clients"  # the link opens the history tab
     assert tuple(at.session_state["hist_client"]) == (r["date"], r["client"]) and at.session_state["h_recherche"] == r["client"]
     assert f"Historique du client {r['client']}" in text(at)
     assert list(tables_avec(at, "Traités par l'IA")[0]["Client"]) == [r["client"]]

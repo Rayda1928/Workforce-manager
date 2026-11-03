@@ -1,9 +1,10 @@
 """Ozone Voyages — Centre de relation client : page métier unique (pilotage intelligent des demandes clients).
 
-En-tête (scénario, heure simulée, statut de la simulation, politique active) · indicateurs · suivi des demandes clients
-(liste + parcours d'un contact) · historique par client et par contact · activité, routage, ressources et qualité de
-service · superviseur. Le mode
-démonstration s'ouvre depuis l'en-tête (fenêtre de dialogue). Toutes les données viennent du service
+En-tête (scénario, heure simulée, statut de la simulation, politique active), puis « À surveiller » (validation demandée,
+demandes en attente) toujours visible, puis un onglet par sujet : vue d'ensemble (indicateurs groupés par thème, guide de
+lecture) · demandes en direct (liste + parcours d'un contact) · historique clients (par client, par contact, retours,
+prise en charge par heure) · activité et qualité · superviseur. Le mode démonstration s'ouvre depuis l'en-tête (fenêtre
+de dialogue). Toutes les données viennent du service
 (demo/product/server.py, GET /biz/*, /live/*) : Digital Twin réel, politique PPO V3 Risk-Aware gelée (checkpoint
 vérifié par SHA-256, aucune autre politique RL), superviseur Phase F gelé.
 
@@ -48,6 +49,16 @@ ETAPE = {"ARRIVAL": "📥", "AI_ATTEMPT_STARTED": "🤖", "AI_APPARENT_RESOLUTIO
 ORIENTATION = {"AI": "La demande est confiée à l'assistant IA.", "HUMAN": "La demande rejoint la file des conseillers.",
                "WAIT": "La demande est mise en attente courte, puis réévaluée.",
                "CALLBACK": "Un rappel est programmé : un conseiller rappellera le client."}
+INTRO = {"📊 Vue d'ensemble": "Les chiffres clés de la journée simulée, regroupés par thème et mis à jour en continu.",
+         "📋 Demandes en direct": "Toutes les demandes de la journée en cours. Cliquez sur une ligne pour suivre son parcours "
+                                 "étape par étape, de l'arrivée au résultat.",
+         "👥 Historique clients": "Tout ce qui s'est passé pour chaque client : ses contacts, qui les a traités et ses "
+                                 "éventuels retours. Les journées terminées restent disponibles après un redémarrage.",
+         "📈 Activité et qualité": "L'évolution de la journée par tranche de 15 minutes : volume, routage, charge des "
+                                  "conseillers, résolutions et échecs.",
+         "🛡️ Superviseur": "Le superviseur contrôle le centre toutes les 15 minutes et propose une règle de prudence au "
+                          "responsable si la situation se dégrade."}
+ONGLETS = list(INTRO)  # one tab per subject; « À surveiller » stays above the tabs
 
 C.setup()
 st.markdown("""<style>
@@ -70,6 +81,9 @@ st.markdown("""<style>
 .ov-step .n {flex:0 0 1.5rem; height:1.5rem; border-radius:999px; background:#1565C0; color:#fff; font-size:.78rem;
              font-weight:700; display:flex; align-items:center; justify-content:center;}
 .ov-step .c {font-size:.87rem; color:#374151;} .ov-step .c b {color:#0B2545;}
+.ov-group {font-size:.78rem; font-weight:700; color:#1565C0; text-transform:uppercase; letter-spacing:.4px;
+            border-bottom:1px solid #DCE6F2; padding-bottom:.2rem; margin:.6rem 0 .45rem 0;}
+.ov-intro {color:#4B5563; font-size:.9rem; margin:.2rem 0 .6rem 0;}
 .ov-twin {display:inline-block; background:#F3E8FF; color:#6B21A8; border-radius:999px; padding:.05rem .55rem;
           font-size:.74rem; font-weight:600;}
 </style>""", unsafe_allow_html=True)
@@ -226,31 +240,72 @@ def reinitialiser() -> None:
     ss.recherche, ss.f_statut, ss.f_aff, ss.f_res = "", ETATS[0], AFFS[0], RESULTATS[0]
 
 
+def groupe(titre: str) -> None:
+    st.markdown(f"<div class='ov-group'>{titre}</div>", unsafe_allow_html=True)
+
+
+def pas_encore(quoi: str) -> None:
+    st.markdown(f"<div class='ov-empty'>{quoi} s'affichera dès le démarrage d'une démonstration.</div>", unsafe_allow_html=True)
+
+
 @st.fragment(run_every=2.0)
 def indicateurs() -> None:
-    o = C.get("/biz/overview")
-    k = o["kpis"]
+    """Les 12 indicateurs de la journée, regroupés par thème."""
+    k = C.get("/biz/overview")["kpis"]
     entier = lambda v: C.num(v, 0)
-    r = st.columns(6)
-    carte(r[0], "Contacts reçus", k["contacts_recus"], entier)
-    carte(r[1], "Décisions vers l'IA", k["decisions_ia"], C.pct)
-    carte(r[2], "Taux de résolution observé", k["resolution"], lambda v: C.pct(v, 1))
-    carte(r[3], "Taux d'abandon", k["abandon"], lambda v: C.pct(v, 1))
     en, cb = k["en_ligne"], k["rappels_en_attente"]
-    carte(r[4], "Demandes en attente", en | ({"note": f"en ligne · + {cb['value']} rappel(s) en attente · {cb['note']}"}
-                                             if en["available"] else {}), entier)
-    carte(r[5], "Conseillers disponibles", k["conseillers_disponibles"], entier)
     ia = k["echec_ia"]
     lvl = C.ROUGE if ia["available"] and ia["value"] > 0.6 else C.ORANGE if ia["available"] and ia["value"] >= 0.45 else None
-    s = st.columns(6)
-    carte(s[0], "Occupation des conseillers", k["occupation_conseillers"], C.pct, small=True)
-    carte(s[1], "Échecs IA · dernier contrôle", ia | {"note": f"{ia['note']} · seuil 60 %"}, C.pct, small=True, color=lvl)
-    carte(s[2], "Charge humaine cumulée", k["charge_humaine"] | {"note": "interactions terminées depuis 08:00"}, C.duree, small=True)
-    carte(s[3], "Rappels programmés", k["rappels_programmes"] | {"note": f"dont {k['rappels_ouverts']['value']} encore ouvert(s)"},
-          entier, small=True)
-    carte(s[4], "Rappels résolus", k["rappels_resolus"], entier, small=True)
-    carte(s[5], "Rappels échoués", k["rappels_echoues"], entier, small=True)
+    a, b = st.columns([2, 1], gap="large")
+    with a:
+        groupe("Demandes clients")
+        r = st.columns(4)
+        carte(r[0], "Contacts reçus", k["contacts_recus"], entier)
+        carte(r[1], "Demandes en attente", en | ({"note": f"en ligne · + {cb['value']} rappel(s) en attente · {cb['note']}"}
+                                                 if en["available"] else {}), entier)
+        carte(r[2], "Taux de résolution observé", k["resolution"], lambda v: C.pct(v, 1))
+        carte(r[3], "Taux d'abandon", k["abandon"], lambda v: C.pct(v, 1))
+    with b:
+        groupe("Routage et assistant IA")
+        r = st.columns(2)
+        carte(r[0], "Décisions vers l'IA", k["decisions_ia"], C.pct)
+        carte(r[1], "Échecs IA · dernier contrôle", ia | {"note": f"{ia['note']} · seuil 60 %"}, C.pct, color=lvl)
+    a, b = st.columns(2, gap="large")
+    with a:
+        groupe("Conseillers")
+        r = st.columns(3)
+        carte(r[0], "Conseillers disponibles", k["conseillers_disponibles"], entier, small=True)
+        carte(r[1], "Occupation des conseillers", k["occupation_conseillers"], C.pct, small=True)
+        carte(r[2], "Charge humaine cumulée", k["charge_humaine"] | {"note": "interactions terminées depuis 08:00"}, C.duree,
+              small=True)
+    with b:
+        groupe("Rappels")
+        r = st.columns(3)
+        carte(r[0], "Rappels programmés", k["rappels_programmes"] | {"note": f"dont {k['rappels_ouverts']['value']} encore ouvert(s)"},
+              entier, small=True)
+        carte(r[1], "Rappels résolus", k["rappels_resolus"], entier, small=True)
+        carte(r[2], "Rappels échoués", k["rappels_echoues"], entier, small=True)
 
+
+def guide() -> None:
+    with st.expander("ℹ️ Comment lire ce tableau de bord"):
+        st.markdown(
+            "- **Contact** : une demande reçue (téléphone, chat, WhatsApp ou email). **Client** : un contact et son éventuel "
+            "**retour** dans la même journée (ex. C00740 puis C00740-R1).\n"
+            "- **Routage décidé** : où la politique de routage (PPO V3) envoie la demande : assistant IA, conseiller, courte "
+            "attente ou rappel. **Traité par** : qui a réellement pris la demande en charge, d'après ce qui s'est passé.\n"
+            "- **Résolution IA apparente** : l'assistant IA semble avoir résolu la demande, mais une erreur peut être découverte "
+            "plus tard (**fausse résolution IA**) ; le client peut alors revenir.\n"
+            "- **Rappel** : un conseiller rappellera le client plus tard ; un rappel programmé n'est pas encore une résolution.\n"
+            "- **Superviseur** : contrôle le centre toutes les 15 minutes et propose au responsable une **règle de prudence** "
+            "si la situation se dégrade.\n"
+            "- Toutes les données sont **synthétiques** : elles viennent d'une journée simulée par le Digital Twin.")
+
+
+@st.fragment(run_every=2.0)
+def a_surveiller() -> None:
+    """Ce qui demande une action ou de l'attention, visible quel que soit l'onglet ouvert."""
+    o = C.get("/biz/overview")
     if o["phase"] == "pret":
         st.markdown("<div class='ov-empty' style='margin-top:.8rem'><b>Aucune journée en cours.</b><br>Cliquez sur « Préparer une "
                     "démonstration » pour choisir un scénario : les contacts arriveront progressivement et la politique de "
@@ -315,6 +370,7 @@ def col_resultat(c) -> list[str]:
 def suivi() -> None:
     o = C.get("/biz/overview")
     if o["phase"] == "pret":
+        pas_encore("La liste des demandes")
         return
     C.section("Suivi des demandes clients")
     rows = C.get("/biz/contacts", jour_courant=True)
@@ -400,9 +456,9 @@ def parcours() -> None:
             ss.pop("client", None)
             st.query_params.clear()
             st.rerun(scope="fragment")
-        if top[1].button("🕘 Historique du client ↓", key="voir_hist", on_click=voir_historique, args=(date, d["client"]),
-                         help="Affiche tous les contacts de ce client dans « Historique des clients et des contacts », plus bas."):
-            st.rerun()  # the history section is another fragment: rerun the page so it shows the client now
+        if top[1].button("🕘 Historique du client", key="voir_hist", on_click=voir_historique, args=(date, d["client"]),
+                         help="Ouvre l'onglet « Historique clients » sur tous les contacts de ce client."):
+            st.rerun()  # the history is in another tab: rerun the page so it opens on this client
         conseiller = i["Demande explicite d'un conseiller"]
         occ, fail = e["Taux d'occupation des conseillers"], e["Taux d'échec IA récent"]
         s = etape(1, f"Demande reçue · {d['arrivee']}", f"{i['Canal']} · {i['Langue']} · priorité {d['priorite']}")
@@ -477,9 +533,9 @@ def reinitialiser_historique() -> None:
 
 
 def voir_historique(date: str, client: str) -> None:
-    """Depuis le parcours d'un contact : ouvre la fiche de son client et limite l'historique à ce client."""
+    """Depuis le parcours d'un contact : ouvre l'onglet historique sur la fiche de son client, limité à ce client."""
     reinitialiser_historique()
-    ss.h_jour, ss.h_recherche, ss.hist_client = date, client, (date, client)
+    ss.h_jour, ss.h_recherche, ss.hist_client, ss.onglet = date, client, (date, client), ONGLETS[2]
 
 
 def exporter(df: pd.DataFrame, nom: str, key: str) -> None:
@@ -569,6 +625,7 @@ def prise_en_charge(rows: list[dict]) -> list[dict]:
 def historique() -> None:
     jours = C.get("/biz/historique/jours")
     if not jours:
+        pas_encore("L'historique des clients")
         return
     C.section("Historique des clients et des contacts")
     lib = {j["date"]: f"{j['jour']} · {j['scenario']}" + (" · archivée" if j["archivee"] else "") for j in jours}
@@ -582,18 +639,19 @@ def historique() -> None:
     retours = f[4].selectbox("Clients", CLIENTS, key="h_clients", label_visibility="collapsed") == CLIENTS[1]
     f[5].button("Réinitialiser", on_click=reinitialiser_historique, width="stretch", key="h_reset")
     h = C.get(f"/biz/historique/{date}")
-    indicateurs_retours(h["retours"])
     revenus = {c["client"] for c in h["clients"] if c["retours"]}
     vis = sorted((r for r in h["contacts"] if (not q or q.strip().upper() in r["identifiant"])
                   and (canal == CANAUX[0] or r["canal"] == canal) and (traite == TRAITES[0] or r["traite_par"] == traite)
                   and (not retours or r["client"] in revenus)), key=lambda r: r["t"])
     trouves = {r["client"] for r in vis}
     clients = [c for c in h["clients"] if c["client"] in trouves]  # dans l'ordre de leur premier contact
-    st.caption(f"{len(clients)} client(s) · {len(vis)} contact(s) affiché(s) sur {len(h['contacts'])}, tous canaux confondus, du "
-               "plus ancien au plus récent. « Routage décidé » donne les décisions successives ; « Traité par » indique qui a "
-               "réellement pris le contact en charge. Le simulateur n'identifie pas les clients d'une journée à l'autre : un client "
-               "regroupe un contact et son éventuel retour, dans la même journée.")
-    par_client, tous, heures = st.tabs(["Par client", "Tous les contacts", "Prise en charge par heure"])
+    st.caption(f"{len(clients)} client(s) · {len(vis)} contact(s) affiché(s) sur {len(h['contacts'])}, du plus ancien au plus "
+               "récent. Cochez une ligne pour ouvrir l'historique complet du client. Un client regroupe un contact et son "
+               "éventuel retour, dans la même journée (le simulateur ne suit pas les clients d'un jour à l'autre).")
+    par_client, tous, revenus_tab, heures = st.tabs(["Par client", "Tous les contacts", "Retours de clients",
+                                                     "Prise en charge par heure"])
+    with revenus_tab:
+        indicateurs_retours(h["retours"])
     with par_client:
         if not clients:
             st.markdown("<div class='ov-empty'>Aucun client ne correspond à la recherche.</div>", unsafe_allow_html=True)
@@ -656,13 +714,13 @@ def lignes(rows, series, couleurs, titre, ytitre, fmt=None):
 
 
 @st.fragment(run_every=4.0)
-def activite_et_supervision() -> None:
+def activite() -> None:
     o = C.get("/biz/overview")
     if o["phase"] == "pret":
+        pas_encore("L'activité de la journée")
         return
     g = C.get("/biz/charts")
-    c, d = st.columns([1.6, 1])
-    with c:
+    with st.container():
         C.section("Activité, routage et qualité de service")
         a, b = st.columns(2)
         if g["demandes"]:
@@ -688,54 +746,68 @@ def activite_et_supervision() -> None:
         st.caption("Contacts reçus et qualité : événements enregistrés par tranche de 15 min (résolutions IA apparentes incluses, "
                    "échecs IA = échecs visibles + fausses résolutions découvertes). Routage : toutes les décisions, y compris "
                    "les actions à 0. Ressources et attente : état observé du centre toutes les 5 min.")
-    with d:
-        superviseur(o)
 
 
-def superviseur(o: dict) -> None:
+@st.fragment(run_every=4.0)
+def superviseur() -> None:
+    o = C.get("/biz/overview")
+    if o["phase"] == "pret":
+        pas_encore("Le suivi du superviseur")
+        return
     C.section("Superviseur")
-    e = o["etat"]
-    lvl = {"normal": "ok", "warning": "warn", "critical": "crit"}[e["niveau"]]
-    st.markdown(f"<div class='ov-card {lvl}'><div class='t'>État du centre : {e['libelle']}</div>"
-                f"<div class='m'>{e['texte']}<br>Politique active : <b>{o['politique']}</b></div></div>", unsafe_allow_html=True)
-    ia = C.get("/biz/alerte-ia")
-    ctl = o["controle"]
-    if ctl:
-        taux = "—" if ia["taux"] is None else C.pct(ia["taux"])
-        st.markdown(f"<div class='ov-card {'crit' if ia['taux'] and ia['taux'] > ia['seuil'] else 'ok'}'>"
-                    f"<div class='t'>Dernier contrôle · {ctl['heure']} (fenêtre {ctl['debut']}–{ctl['heure']})</div><div class='m'>"
-                    f"Échecs IA : <b>{taux}</b> (seuil {C.pct(ia['seuil'])}) — {ia['texte_echecs']}<br>"
-                    f"Abandons : <b>{C.pct(ctl['abandon'], 1) if ctl['arrivees'] else '—'}</b> — {ctl['abandons']} / "
-                    f"{ctl['arrivees']} contacts reçus<br>File conseiller : {ctl['file']} demande(s)<br>"
-                    f"<span style='color:#0B2545'>{ia['etat']}</span><br><span class='ov-note'>{ia['regle']}</span></div></div>",
-                    unsafe_allow_html=True)
-    else:
-        st.markdown("<div class='ov-card'><div class='t'>Dernier contrôle</div><div class='m'>Premier contrôle à 08:15.</div></div>",
-                    unsafe_allow_html=True)
-    sup = C.get("/biz/supervision")
-    al = [x for x in sup["alertes"] if x["jour"] == o["jour"]]
-    st.markdown("**Alertes détectées et recommandations**")
-    if not al:
-        st.caption("Aucune alerte du superviseur aujourd'hui.")
-    for x in reversed(al[-3:]):
-        suite = f" · {x['suite']}" if x["suite"] else ""
-        st.markdown(f"<div class='ov-card warn'><div class='t'>{x['heure']} · {x['alerte']} {C.pct(x['valeur'])} "
-                    f"(seuil {C.pct(x['seuil'])})</div><div class='m'>{x['decision']}{suite}</div></div>", unsafe_allow_html=True)
-    tr = [x for x in sup["transitions"] if x["jour"] == o["jour"]]
-    sc = [x for x in sup["secours"] if x["jour"] == o["jour"]]
-    if tr or sc:
-        with st.expander(f"Journal du superviseur ({len(tr)} changement(s) d'état)"):
-            if tr:
-                st.dataframe(pd.DataFrame(tr).rename(columns={"heure": "Heure", "de": "De", "vers": "Vers", "motif": "Motif"})
-                             .drop(columns=["jour"]).iloc[::-1], hide_index=True, width="stretch")
-            for x in sc:
-                st.markdown(f"- {x['heure']} : {x['evenement']}")
+    gauche, droite = st.columns(2, gap="large")
+    with gauche:
+        groupe("État du centre et dernier contrôle")
+        e = o["etat"]
+        lvl = {"normal": "ok", "warning": "warn", "critical": "crit"}[e["niveau"]]
+        st.markdown(f"<div class='ov-card {lvl}'><div class='t'>État du centre : {e['libelle']}</div>"
+                    f"<div class='m'>{e['texte']}<br>Politique active : <b>{o['politique']}</b></div></div>", unsafe_allow_html=True)
+        ia = C.get("/biz/alerte-ia")
+        ctl = o["controle"]
+        if ctl:
+            taux = "—" if ia["taux"] is None else C.pct(ia["taux"])
+            st.markdown(f"<div class='ov-card {'crit' if ia['taux'] and ia['taux'] > ia['seuil'] else 'ok'}'>"
+                        f"<div class='t'>Dernier contrôle · {ctl['heure']} (fenêtre {ctl['debut']}–{ctl['heure']})</div>"
+                        f"<div class='m'>Échecs IA : <b>{taux}</b> (seuil {C.pct(ia['seuil'])}) — {ia['texte_echecs']}<br>"
+                        f"Abandons : <b>{C.pct(ctl['abandon'], 1) if ctl['arrivees'] else '—'}</b> — {ctl['abandons']} / "
+                        f"{ctl['arrivees']} contacts reçus<br>File conseiller : {ctl['file']} demande(s)<br>"
+                        f"<span style='color:#0B2545'>{ia['etat']}</span><br><span class='ov-note'>{ia['regle']}</span></div></div>",
+                        unsafe_allow_html=True)
+        else:
+            st.markdown("<div class='ov-card'><div class='t'>Dernier contrôle</div><div class='m'>Premier contrôle à 08:15.</div>"
+                        "</div>", unsafe_allow_html=True)
+    with droite:
+        groupe("Alertes détectées et recommandations")
+        sup = C.get("/biz/supervision")
+        al = [x for x in sup["alertes"] if x["jour"] == o["jour"]]
+        if not al:
+            st.caption("Aucune alerte du superviseur aujourd'hui.")
+        for x in reversed(al[-3:]):
+            suite = f" · {x['suite']}" if x["suite"] else ""
+            st.markdown(f"<div class='ov-card warn'><div class='t'>{x['heure']} · {x['alerte']} {C.pct(x['valeur'])} "
+                        f"(seuil {C.pct(x['seuil'])})</div><div class='m'>{x['decision']}{suite}</div></div>",
+                        unsafe_allow_html=True)
+        tr = [x for x in sup["transitions"] if x["jour"] == o["jour"]]
+        sc = [x for x in sup["secours"] if x["jour"] == o["jour"]]
+        if tr or sc:
+            with st.expander(f"Journal du superviseur ({len(tr)} changement(s) d'état)"):
+                if tr:
+                    st.dataframe(pd.DataFrame(tr).rename(columns={"heure": "Heure", "de": "De", "vers": "Vers", "motif": "Motif"})
+                                 .drop(columns=["jour"]).iloc[::-1], hide_index=True, width="stretch")
+                for x in sc:
+                    st.markdown(f"- {x['heure']} : {x['evenement']}")
     st.caption("Le superviseur applique des règles fixes (seuils, contrôle toutes les 15 min) ; il ne prend pas de décision de "
                "routage et ne remplace pas PPO V3 sans validation du responsable, sauf secours technique.")
 
 
-indicateurs()
-suivi()
-historique()
-activite_et_supervision()
+# ---------------------------------------------------------------------------------------------- mise en page
+a_surveiller()  # visible quel que soit l'onglet : validation demandée, demandes à surveiller
+# keyed tabs: the "Historique du client" link of a contact's path selects the history tab (voir_historique)
+onglets = st.tabs(ONGLETS, key="onglet", default=ONGLETS[0], on_change="rerun")
+for label, tab, contenu in zip(ONGLETS, onglets, (indicateurs, suivi, historique, activite, superviseur)):
+    with tab:
+        st.markdown(f"<div class='ov-intro'>{INTRO[label]}</div>", unsafe_allow_html=True)
+        contenu()
+        if contenu is indicateurs:
+            guide()
 C.pied()

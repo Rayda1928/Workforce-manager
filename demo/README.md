@@ -30,6 +30,10 @@ and checks its recorded SHA-256, so the same frozen model is used on every PC. C
 powershell -ExecutionPolicy Bypass -File demo\run_dashboard.ps1     # puis http://localhost:8501
 ```
 ONE business page, entirely in French (`dashboard/metier/ozone.py`, data in `product/business.py`, `GET /biz/*`).
+Layout: header, then « À surveiller » (manager validation, waiting requests) always visible, then one tab per subject, each
+opened by a one-line explanation: 📊 Vue d'ensemble (12 indicators grouped as Demandes clients / Routage et assistant IA /
+Conseillers / Rappels, plus a reading guide) · 📋 Demandes en direct · 👥 Historique clients · 📈 Activité et qualité ·
+🛡️ Superviseur.
 
 **Historique des clients et des contacts** (`GET /biz/historique/jours`, `GET /biz/historique/{date}`): for each day kept
 in memory (up to 10), one tab per client and one per contact, with the successive routing decisions and who really handled
