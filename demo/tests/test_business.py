@@ -151,6 +151,138 @@ def test_contact_table_matches_records(ops):
     assert any(r["affectation"] == "Assistant IA" and r["statut"] == "Résolu (conseiller)" for r in rows)  # decision != outcome
 
 
+def test_traite_par_comes_from_events_not_from_the_decision():
+    assert B.traite_par(["ARRIVAL", "AI_ATTEMPT_STARTED", "AI_APPARENT_RESOLUTION"]) == "Assistant IA"
+    assert B.traite_par(["ARRIVAL", "HUMAN_QUEUE_ENTERED", "HUMAN_SERVICE_STARTED"]) == "Conseiller humain"
+    assert B.traite_par(["ARRIVAL", "CALLBACK_SCHEDULED", "CALLBACK_REACHED"]) == "Conseiller humain"
+    assert B.traite_par(["ARRIVAL", "AI_ATTEMPT_STARTED", "AI_VISIBLE_FAILURE", "HUMAN_SERVICE_STARTED"]) == "IA puis conseiller"
+    assert B.traite_par(["ARRIVAL", "HUMAN_QUEUE_ENTERED", "ABANDONMENT"]) == "Aucune prise en charge"  # routed, never served
+    assert B.traite_par(["ARRIVAL", "CALLBACK_SCHEDULED", "CALLBACK_ATTEMPT_STARTED"]) == "Aucune prise en charge"  # unanswered dial
+
+
+def test_contact_history_matches_records(ops):
+    d = ops.day
+    rows = B.contact_rows([d])
+    recs = d.agent.memory.records("DecisionRecord")
+    for row in rows:
+        assert row["routages"] == [B.AFFECTATION[r["action"]] for r in recs if r["contact_id"] == row["identifiant"]]
+        assert row["routages"][-1] == row["affectation"]
+        assert row["traite_par"] == B.traite_par([e["type"] for e in d.contact_events[row["identifiant"]]])
+    assert any(r["traite_par"] == "IA puis conseiller" and r["affectation"] == "Assistant IA" for r in rows)  # what the column adds
+
+
+def test_client_history_groups_a_contact_with_its_return(ops):
+    rows = B.contact_rows([ops.day])
+    clients = B.historique_clients(rows)
+    assert sum(c["contacts"] for c in clients) == len(rows)  # every contact in exactly one client
+    assert len({c["client"] for c in clients}) == len(clients) == len({r["client"] for r in rows})
+    revenu = next(c for c in clients if c["retours"])  # a real recontact of this day, not an invented link
+    mine = sorted((r for r in rows if r["client"] == revenu["client"]), key=lambda r: r["t"])
+    assert [r["identifiant"] for r in mine] == [revenu["client"], f"{revenu['client']}-R1"] and revenu["contacts"] == 2
+    assert (revenu["premier"], revenu["dernier"]) == (mine[0]["heure"], mine[-1]["heure"])
+    assert revenu["dernier_resultat"] == mine[-1]["resultat"]
+    assert revenu["par_ia"] == sum(r["traite_par"] in ("Assistant IA", "IA puis conseiller") for r in mine)
+    assert revenu["par_conseiller"] == sum(r["traite_par"] in ("Conseiller humain", "IA puis conseiller") for r in mine)
+
+
+def test_client_history_keeps_the_same_identifier_separate_across_days():
+    a = {"jour": "J1", "date": "2026-01-01", "client": "C00001", "t": 1.0, "heure": "08:01", "canal": "Chat", "type_demande": "Information",
+         "traite_par": "Assistant IA", "etat": "Terminé", "resultat": "Abandon"}
+    clients = B.historique_clients([a, a | {"jour": "J2", "date": "2026-01-02"}])
+    assert [(c["date"], c["contacts"]) for c in clients] == [("2026-01-01", 1), ("2026-01-02", 1)]
+
+
+def test_return_summary_comes_from_the_recorded_contacts(ops):
+    rows = B.contact_rows([ops.day])
+    clients = B.historique_clients(rows)
+    rt = B.retours(rows)
+    by_id = {r["identifiant"]: r for r in rows}
+    ret = [r for r in rows if r["identifiant"] != r["client"]]
+    assert rt["revenus"] == len(ret) == sum(c["retours"] for c in clients) > 0 and rt["clients"] == len(clients)
+    # the Digital Twin only creates a return after a discovered false AI resolution: the recorded origin says so
+    assert {by_id[r["client"]]["resultat"] for r in ret} == {"Fausse résolution IA découverte"}
+    assert {c["motif_retour"] for c in clients if c["retours"]} == {"Fausse résolution IA découverte"}
+    assert {c["motif_retour"] for c in clients if not c["retours"]} == {None}
+    assert rt["resolus"] + rt["sans_resolution"] + rt["en_cours"] == len(ret) == sum(rt["traites"].values())
+    assert rt["fausses_resolutions"] >= len(ret) and 0 < rt["part_fausses_revenues"] <= 1
+    assert rt["delai_moyen"] > 0  # a return arrives after the discovery that caused it
+
+
+def test_return_summary_on_controlled_rows():
+    base = {"jour": "J1", "date": "2026-01-01", "heure": "08:00", "canal": "Chat", "type_demande": "Information"}
+    fausse = "Fausse résolution IA découverte"
+    rows = [base | {"identifiant": "C1", "client": "C1", "t": 0, "t_fin": 30, "resultat": fausse, "etat": "Terminé",
+                    "traite_par": "Assistant IA"},
+            base | {"identifiant": "C1-R1", "client": "C1", "t": 50, "t_fin": 60, "resultat": "Résolu par un conseiller",
+                    "etat": "Terminé", "traite_par": "Conseiller humain"},
+            base | {"identifiant": "C2", "client": "C2", "t": 5, "t_fin": 40, "resultat": fausse, "etat": "Terminé",
+                    "traite_par": "Assistant IA"},  # discovered, no return (yet)
+            base | {"identifiant": "C3", "client": "C3", "t": 6, "t_fin": None, "resultat": "—", "etat": "En cours",
+                    "traite_par": "Aucune prise en charge"}]
+    rt = B.retours(rows)
+    assert (rt["clients"], rt["revenus"], rt["part_revenus"]) == (3, 1, 1 / 3)
+    assert (rt["fausses_resolutions"], rt["part_fausses_revenues"]) == (2, 0.5)
+    assert (rt["resolus"], rt["sans_resolution"], rt["en_cours"], rt["delai_moyen"]) == (1, 0, 0, 20)
+    assert rt["traites"] == {"Assistant IA": 0, "Conseiller humain": 1, "IA puis conseiller": 0, "Aucune prise en charge": 0}
+    vide = B.retours([])
+    assert (vide["part_revenus"], vide["part_fausses_revenues"], vide["delai_moyen"]) == (None, None, None)
+
+
+def test_finished_days_are_archived_and_served_after_a_restart(ops, tmp_path, monkeypatch):
+    from product import archive as A
+
+    monkeypatch.setenv("DEMO_ARCHIVE_DIR", str(tmp_path))
+    date = ops.day.date.isoformat()
+    c = TestClient(server.app)
+    en_direct = c.get(f"/biz/historique/{date}").json()
+    revenu = next(x for x in en_direct["clients"] if x["retours"])
+    fiche = c.get(f"/biz/historique/{date}/{revenu['client']}").json()
+    A.sauver(ops.day)
+    monkeypatch.setattr(server, "LIVE", LiveOperations(idle=True))  # service restarted: nothing in memory
+    assert c.get("/biz/historique/jours").json() == [{"date": date, "jour": B.jour_fr(ops.day), "scenario": B.scenario_fr(ops.day),
+                                                      "archivee": True}]
+    assert c.get(f"/biz/historique/{date}").json() == en_direct  # same facts as the live view, nothing recomputed
+    assert c.get(f"/biz/historique/{date}/{revenu['client']}").json() == fiche
+    assert c.get(f"/biz/historique/{date}/INCONNU").status_code == 404
+    assert c.get("/biz/historique/1999-01-01").status_code == 404
+
+
+def test_archive_keeps_the_most_recent_days(tmp_path, monkeypatch):
+    import datetime as dt
+    from types import SimpleNamespace
+
+    from product import archive as A
+
+    monkeypatch.setenv("DEMO_ARCHIVE_DIR", str(tmp_path))
+    monkeypatch.setattr(A, "ARCHIVE_MAX", 2)
+    monkeypatch.setattr(B, "contact_rows", lambda days: [])
+    jour = lambda d: SimpleNamespace(date=dt.date.fromisoformat(d), title="x · normal day")
+    for d in ("2026-01-01", "2026-01-02", "2026-01-03"):
+        A.sauver(jour(d))
+    assert [j["date"] for j in A.jours()] == ["2026-01-02", "2026-01-03"]
+    assert sorted(p.name for p in tmp_path.glob("2026-*")) == ["2026-01-02.json", "2026-01-03.json"]
+    A.sauver(jour("2026-01-02"))  # a replayed date becomes the most recent one
+    assert [j["date"] for j in A.jours()] == ["2026-01-03", "2026-01-02"]
+    (tmp_path / "2026-01-03.json").write_text("{illisible", encoding="utf-8")
+    assert A.charger("2026-01-03") is None and A.charger("2026-01-02")["scenario"] == "Journée normale"
+
+
+def test_history_endpoints(ops):
+    c = TestClient(server.app)
+    jours = c.get("/biz/historique/jours").json()
+    assert jours[-1]["date"] == ops.day.date.isoformat() and jours[-1]["scenario"] == "Dégradation de l'assistant IA"
+    h = c.get(f"/biz/historique/{jours[-1]['date']}").json()
+    assert len(h["contacts"]) == len(B.contact_rows([ops.day])) and h["clients"]
+    assert h["retours"] == B.retours(B.contact_rows([ops.day])) and jours[-1]["archivee"] is False
+    assert c.get("/biz/historique/1999-01-01").status_code == 404
+    revenu = next(x for x in h["clients"] if x["retours"])
+    fiche = c.get(f"/biz/historique/{revenu['date']}/{revenu['client']}").json()
+    assert [a["identifiant"] for a in fiche["appels"]] == [revenu["client"], f"{revenu['client']}-R1"]
+    assert fiche["contacts"] == 2 and all(a["decisions"] and a["evenements"] for a in fiche["appels"])
+    assert fiche["appels"][0]["t"] < fiche["appels"][1]["t"]
+    assert c.get(f"/biz/historique/{revenu['date']}/INCONNU").status_code == 404
+
+
 def test_contact_detail_matches_recorded_decision(ops):
     d = ops.day
     pairs = list(zip(d.agent.memory.records("DecisionRecord"), d.percepts))

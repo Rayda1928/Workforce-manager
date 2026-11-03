@@ -13,9 +13,11 @@ shows.
 from __future__ import annotations
 
 import datetime as dt
+import logging
 import threading
 import time
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
@@ -25,6 +27,7 @@ from callverse_workforce.encoding import ObservationEncoder
 from callverse_workforce.agent.manager import APPROVE, REJECT, ManagerDecision, SimulatedManager
 from callverse_workforce.phase_e.scenarios import FAMILIES
 
+log = logging.getLogger(__name__)
 LIVE_SEEDS = range(9010, 9100)  # live page only (9000-9009 were used for the terminal demo and the Lab presets)
 SCHEDULE: tuple[tuple[int, str, int], ...] = tuple((9010 + i, FAMILIES[i % 8], (i // 8) % 4) for i in range(90))
 # Simulated calendar, fixed with the schedule: each day type has a realistic 2026 period (first date, step in days);
@@ -289,6 +292,7 @@ class LiveOperations:
         self.speed = 1.0
         self.used = Counter({self.schedule[0][1]: 1})  # days already started, per day type
         self.started = True
+        self.on_day_finished: Callable[[LiveDay], Any] | None = None  # e.g. product.archive.sauver (set by the server)
         if idle:  # the placeholder day is never run nor counted as used
             self.started, self.paused, self.chain, self.used = False, True, False, Counter()
         self._thread: threading.Thread | None = None
@@ -313,6 +317,11 @@ class LiveOperations:
             self.day.step(sim_minutes)
             if self.day.finished:
                 self.finished_at = time.monotonic()
+                if self.on_day_finished is not None:
+                    try:
+                        self.on_day_finished(self.day)
+                    except Exception:  # noqa: BLE001 - display only: an archive failure never stops the simulation
+                        log.exception("archive of the finished day failed")
 
     def _family_index(self, family: str) -> int:
         idx = [i for i, (_, f, _) in enumerate(self.schedule) if f == family]

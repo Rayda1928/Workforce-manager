@@ -6,6 +6,8 @@ services:
     image: ozone-voyages-wfm:v3
     ports:
       - "${API_PORT:-8000}:8000"  # host port configurable if 8000 is already taken (API_PORT=8010 docker compose up)
+    volumes:
+      - historique:/data/historique  # finished days of the client history, kept across restarts
     healthcheck:
       # healthy only once PPO V3 is loaded and verified (otherwise the service answers 503 and the page is blocked)
       test: ["CMD", "python", "-c", "import json,sys,urllib.request as u; sys.exit(0 if json.load(u.urlopen('http://127.0.0.1:8000/biz/model', timeout=5))['ok'] else 1)"]
@@ -27,3 +29,6 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  historique:

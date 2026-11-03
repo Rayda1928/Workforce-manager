@@ -23,5 +23,6 @@
 
 demo/.venv/
 demo/.pytest_cache/
+demo/archive/
 **/__pycache__/
 **/*.pyc

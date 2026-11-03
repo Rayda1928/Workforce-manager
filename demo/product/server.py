@@ -28,6 +28,9 @@ def live() -> LiveOperations:
     if LIVE is None:
         try:
             LIVE = LiveOperations(idle=True)  # business app: nothing runs until a scenario is started
+            from product import archive
+
+            LIVE.on_day_finished = archive.sauver  # client history kept across restarts
         except V3.ModelUnavailable as exc:
             raise HTTPException(503, f"PPO V3 indisponible : {exc}") from exc
     return LIVE
@@ -175,16 +178,23 @@ def perf() -> dict:
 
 
 # ---------------------------------------------------------------------------------------------- vues métier (FR)
+from product import archive as A  # noqa: E402
 from product import business as B  # noqa: E402
 from product import monitoring as M  # noqa: E402
 
 
-def _day_by_date(date: str):
-    ops = live()
-    for d in reversed(ops.days()):  # the most recent run of a date (a day can be replayed)
+def _day_in_memory(date: str):
+    for d in reversed(live().days()):  # the most recent run of a date (a day can be replayed)
         if d.date.isoformat() == date:
             return d
-    raise HTTPException(404, f"journée inconnue : {date}")
+    return None
+
+
+def _day_by_date(date: str):
+    d = _day_in_memory(date)
+    if d is None:
+        raise HTTPException(404, f"journée inconnue : {date}")
+    return d
 
 
 @app.get("/biz/overview")
@@ -269,6 +279,47 @@ def biz_contact(date: str, cid: str) -> dict:
     if det is None:
         raise HTTPException(404, f"contact inconnu : {cid}")
     return det
+
+
+@app.get("/biz/historique/jours")
+def biz_historique_jours() -> list:
+    """Days kept in memory (most recent last), preceded by the archived days that are no longer in memory."""
+    ops = live()
+    with ops.lock:
+        memoire = [{"date": d.date.isoformat(), "jour": B.jour_fr(d), "scenario": B.scenario_fr(d), "archivee": False}
+                   for d in ops.days() if d.contact_events]
+    dates = {j["date"] for j in memoire}
+    return [j | {"archivee": True} for j in A.jours() if j["date"] not in dates] + memoire
+
+
+@app.get("/biz/historique/{date}")
+def biz_historique(date: str) -> dict:
+    ops = live()
+    with ops.lock:
+        d = _day_in_memory(date)
+        rows = None if d is None else B.contact_rows([d])
+    if rows is None:
+        a = A.charger(date)
+        if a is None:
+            raise HTTPException(404, f"journée inconnue : {date}")
+        rows = a["contacts"]
+    return {"contacts": rows, "clients": B.historique_clients(rows), "retours": B.retours(rows)}
+
+
+@app.get("/biz/historique/{date}/{client}")
+def biz_historique_client(date: str, client: str) -> dict:
+    ops = live()
+    with ops.lock:
+        d = _day_in_memory(date)
+        h = None if d is None else B.historique_client(d, client)
+    if d is None:
+        a = A.charger(date)
+        if a is None:
+            raise HTTPException(404, f"journée inconnue : {date}")
+        h = a["fiches"].get(client)
+    if h is None:
+        raise HTTPException(404, f"client inconnu : {client}")
+    return h
 
 
 @app.get("/biz/supervision")

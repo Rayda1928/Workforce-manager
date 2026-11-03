@@ -187,6 +187,103 @@ def test_filters_search_and_reset(running):
     assert len(table(at)) == min(250, len(B.contact_rows([running.day])))
 
 
+def tables_avec(at, colonne):
+    vals = [d.value.data if hasattr(d.value, "data") else d.value for d in at.dataframe]
+    return [v for v in vals if colonne in v.columns]
+
+
+def test_history_by_client_and_by_contact(running):
+    rows = B.contact_rows([running.day])
+    clients = B.historique_clients(rows)
+    at = render()
+    t = text(at)
+    assert "Historique des clients et des contacts" in t
+    assert list(tables_avec(at, "Traités par l'IA")[0]["Client"]) == [c["client"] for c in clients]  # every client, oldest first
+    tous = tables_avec(at, "Traité par")[-1]
+    assert list(tous["Contact"]) == [r["identifiant"] for r in sorted(rows, key=lambda r: r["t"])]  # new rows go at the end
+    assert set(tous["Traité par"]) <= {"Assistant IA", "Conseiller humain", "IA puis conseiller", "Aucune prise en charge"}
+    r = next(x for x in rows if x["traite_par"] == "IA puis conseiller")
+    at.text_input(key="h_recherche").input(r["identifiant"]).run()
+    ligne = tables_avec(at, "Traité par")[-1].iloc[0]
+    assert (ligne["Contact"], ligne["Traité par"], ligne["Routage décidé"]) == (r["identifiant"], r["traite_par"], " → ".join(r["routages"]))
+    at.text_input(key="h_recherche").input("").run()
+    at.selectbox(key="h_traite").select("Conseiller humain").run()
+    assert set(tables_avec(at, "Traité par")[-1]["Traité par"]) == {"Conseiller humain"}
+    at.selectbox(key="h_traite").select("Tous les traitements").run()
+    at.selectbox(key="h_clients").select("Clients revenus").run()
+    revenus = [c for c in clients if c["retours"]]
+    table_clients = tables_avec(at, "Traités par l'IA")[0]
+    assert len(table_clients) == len(revenus) > 0 and all(table_clients["Retours"] > 0)
+    no_technical_terms(text(at))
+
+
+def telechargements(at) -> list[str]:
+    return [b.proto.label for b in at.get("download_button")]
+
+
+def test_history_returns_exports_and_hourly_chart(running):
+    rows = B.contact_rows([running.day])
+    rt = B.retours(rows)
+    at = render()
+    t = text(at)
+    for label in ("Clients revenus", "Fausses résolutions IA suivies d'un retour", "Retours résolus", "Délai moyen avant retour"):
+        assert label in t, label
+    assert f"{rt['part_revenus'] * 100:.1f} % des {rt['clients']} clients".replace(".", ",") in t
+    assert f"sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA découverte(s)" in t
+    assert f"Retours pris en charge par : assistant IA {rt['traites']['Assistant IA']}" in t
+    clients = tables_avec(at, "Motif du retour")[0]
+    assert set(clients.loc[clients["Retours"] > 0, "Motif du retour"]) == {"Fausse résolution IA découverte"}
+    assert set(clients.loc[clients["Retours"] == 0, "Motif du retour"]) == {"—"}
+    assert telechargements(at) == ["⬇ Exporter (CSV)"] * 2  # clients and contacts (the client sheet is closed)
+    assert "Prise en charge par heure" in [x.label for x in at.tabs]
+    assert any("Qui a pris en charge les contacts" in c.proto.spec for c in at.get("vega_lite_chart"))
+    no_technical_terms(text(at))
+
+
+def test_contact_path_opens_its_client_history(running):
+    rows = B.contact_rows([running.day])
+    r = next(x for x in rows if x["identifiant"] != x["client"])  # a return: its client is the original contact
+    at = render(client=f"{r['date']}|{r['identifiant']}")
+    next(b for b in at.button if b.label == "🕘 Historique du client ↓").click().run()
+    assert not at.exception, at.exception
+    assert tuple(at.session_state["hist_client"]) == (r["date"], r["client"]) and at.session_state["h_recherche"] == r["client"]
+    assert f"Historique du client {r['client']}" in text(at)
+    assert list(tables_avec(at, "Traités par l'IA")[0]["Client"]) == [r["client"]]
+
+
+def test_archived_days_are_shown_after_a_restart(running, tmp_path, monkeypatch):
+    from product import archive as A
+
+    monkeypatch.setenv("DEMO_ARCHIVE_DIR", str(tmp_path))
+    A.sauver(running.day)
+    monkeypatch.setattr(server, "LIVE", LiveOperations(idle=True))  # service restarted: no day in memory
+    at = render()
+    t = text(at)
+    assert "Aucune journée en cours" in t and "Historique des clients et des contacts" in t and "· archivée" in t
+    assert len(tables_avec(at, "Traités par l'IA")[0]) == len(B.historique_clients(B.contact_rows([running.day])))
+    no_technical_terms(t)
+
+
+def test_client_sheet_lists_all_the_contacts_of_the_selected_client(running):
+    rows = B.contact_rows([running.day])
+    c = next(x for x in B.historique_clients(rows) if x["retours"])
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(MAIN, default_timeout=120)
+    at.session_state["hist_client"] = (c["date"], c["client"])
+    at.run()
+    assert not at.exception, at.exception
+    t = text(at)
+    assert f"Historique du client {c['client']}" in t and "retour du client après : Fausse résolution IA découverte" in t
+    assert len(telechargements(at)) == 3  # clients, contacts and this client's sheet
+    for x in B.historique_client(running.day, c["client"])["appels"]:
+        assert f"{x['identifiant']} · {x['heure']}" in t
+        for e in x["evenements"]:
+            assert B.EVENEMENT[e["type"]] in t  # every recorded event of every contact of this client
+    next(b for b in at.button if b.label == "✕ Fermer").click().run()
+    assert "hist_client" not in at.session_state and f"Historique du client {c['client']}" not in text(at)
+
+
 def test_callback_journey_is_shown_as_simulated(running):
     d = running.day
     rows = B.contact_rows([d])
@@ -284,8 +381,12 @@ def test_validation_card_approve(service):
 def test_end_of_day_summary(service):
     ops = LiveOperations(idle=True)
     ops.start_family("NORMAL")
+    archivees = []
+    ops.on_day_finished = archivees.append
     while not ops.day.finished:
         ops.tick(60)
+    ops.tick(60)  # the finished day is not archived a second time
+    assert archivees == [ops.day]
     server.LIVE = ops
     d = ops.day
     b = B.bilan(d)

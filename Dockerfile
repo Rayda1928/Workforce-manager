@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    PYTHONPATH=/app/src:/app/demo
+    PYTHONPATH=/app/src:/app/demo \
+    DEMO_ARCHIVE_DIR=/data/historique
 
 WORKDIR /app
 
@@ -17,6 +18,8 @@ RUN pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt
 # code and frozen inputs are owned by root and read-only for the service user
 COPY . /app
 RUN useradd --create-home --uid 10001 ozone \
+    # the only writable place: archive of finished days for the client history (volume in docker-compose.yml)
+    && mkdir -p /data/historique && chown -R ozone /data \
     # the build fails if the PPO V3 checkpoint is missing or does not match the SHA-256 of model_card.json
     && python -c "from api import model_v3 as V3; print('PPO V3 checkpoint OK:', V3.checkpoint())"
 

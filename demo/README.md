@@ -31,6 +31,26 @@ powershell -ExecutionPolicy Bypass -File demo\run_dashboard.ps1     # puis http:
 ```
 ONE business page, entirely in French (`dashboard/metier/ozone.py`, data in `product/business.py`, `GET /biz/*`).
 
+**Historique des clients et des contacts** (`GET /biz/historique/jours`, `GET /biz/historique/{date}`): for each day kept
+in memory (up to 10), one tab per client and one per contact, with the successive routing decisions and who really handled
+the contact (`traite_par`, from the recorded events). Ticking a row in either tab opens the client's full history
+(`GET /biz/historique/{date}/{client}`): one card per contact, with every recorded decision and event. Rows are oldest
+first, so new contacts are appended and a tick stays on its row. The Digital Twin has no customer identifier: a "client" is a contact
+plus its possible recontact (`C00740` + `C00740-R1`), within one day, so most clients have a single contact. No customer
+identity or repeat contact is invented.
+- **Returns** (`retours` in `GET /biz/historique/{date}`, `business.retours`): clients who came back, share of discovered
+  false AI resolutions followed by a return, outcome of the returns, who handled them, mean delay between the discovery and
+  the return. In the Digital Twin a client only comes back after a discovered false AI resolution
+  (`twin/digital_twin.py: _maybe_schedule_recontact`); the "Motif du retour" column shows the recorded outcome of the first
+  contact, never an assumption.
+- **Exports**: "⬇ Exporter (CSV)" for the clients tab, the contacts tab and the open client card (`;` separator, UTF-8
+  with BOM, opens directly in a French Excel).
+- **From a contact's path**: "🕘 Historique du client ↓" opens that client's card in the history section.
+- **"Prise en charge par heure"** tab: contacts per arrival hour and per "Traité par" (filters applied).
+- **Archive** (`product/archive.py`): each finished day is written to `demo/archive/historique/<date>.json` (or
+  `DEMO_ARCHIVE_DIR`; in Docker the `historique` volume), so the history is still there after a restart (label
+  "· archivée"). The 30 most recent days are kept; a replayed date replaces its file; interrupted days are not archived.
+
 **Routing policy: PPO V3 Risk-Aware only.**
 - **Checkpoint:** `demo/models/ppo_v3_risk_aware/step_2700000.zip`, with SHA-256 `36b4659c…fdd56fe5` checked at every
   load (`api/model_v3.py`).

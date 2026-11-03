@@ -332,6 +332,24 @@ def _evolution(day) -> list[dict[str, Any]]:
              "Taux d'abandon": ab[b] / arr[b] if arr[b] else None} for b, a in sorted(dec.items())]
 
 
+TRAITE_IA, TRAITE_CONSEILLER, TRAITE_LES_DEUX, TRAITE_AUCUN = ("Assistant IA", "Conseiller humain", "IA puis conseiller",
+                                                               "Aucune prise en charge")
+
+
+def traite_par(types: list[str]) -> str:
+    """Qui a réellement pris le contact en charge, d'après ses événements (une décision « conseiller » peut finir en
+    abandon sans service, et une décision « IA » peut finir chez un conseiller après un échec visible)."""
+    ia = "AI_ATTEMPT_STARTED" in types
+    conseiller = "HUMAN_SERVICE_STARTED" in types or "CALLBACK_REACHED" in types
+    return TRAITE_LES_DEUX if ia and conseiller else TRAITE_IA if ia else TRAITE_CONSEILLER if conseiller else TRAITE_AUCUN
+
+
+def racine(cid: str) -> str:
+    """Client d'un contact : le simulateur n'a pas d'identifiant client, seul un retour est relié à son contact d'origine
+    (C00740-R1 -> C00740, twin/generator.py: recontact_id_for). Les identifiants repartent de zéro chaque journée."""
+    return cid.split("-R", 1)[0]
+
+
 def contact_rows(days) -> list[dict[str, Any]]:
     out = []
     for day in days:
@@ -345,7 +363,7 @@ def contact_rows(days) -> list[dict[str, Any]]:
                     if e["type"] in ("AI_ATTEMPT_STARTED", "HUMAN_SERVICE_STARTED") and "online_wait" in e["data"]]
             last = next((e["type"] for e in reversed(evs) if e["type"] in STATUT), None)
             p0, r_last = items[0][1], items[-1][0]
-            final = next((e["type"] for e in reversed(evs) if e["type"] in FINALS), None)
+            final, t_fin = next(((e["type"], e["t"]) for e in reversed(evs) if e["type"] in FINALS), (None, None))
             statut = STATUT.get(last, "Décision prise")
             ouvert = "Non terminé à la fermeture" if day.finished else None
             out.append({"jour": jour_fr(day), "date": day.date.isoformat(), "identifiant": cid, "t": arrival,
@@ -357,8 +375,45 @@ def contact_rows(days) -> list[dict[str, Any]]:
                         "decisions": len(items), "statut": statut, "groupe": GROUPE.get(statut, "En cours"),
                         "etat": "Terminé" if final else ouvert or ETAT_CONTACT.get(GROUPE.get(statut, "En cours"), "En cours"),
                         "resultat": RESULTAT_FINAL[final] if final else "—",
-                        "attente_min": round(wait[-1], 2) if wait else None})
+                        "attente_min": round(wait[-1], 2) if wait else None, "client": racine(cid), "t_fin": t_fin,
+                        "routages": [AFFECTATION[r["action"]] for r, _ in items],
+                        "traite_par": traite_par([e["type"] for e in evs])})
     return out
+
+
+def historique_clients(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Une ligne par client et par journée, à partir des lignes de contact_rows (un client reste propre à sa journée)."""
+    by: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for r in sorted(rows, key=lambda r: r["t"]):
+        by[(r["date"], r["client"])].append(r)
+    return [{"date": date, "jour": cs[0]["jour"], "client": client, "contacts": len(cs), "retours": len(cs) - 1,
+             "premier": cs[0]["heure"], "dernier": cs[-1]["heure"], "t": cs[-1]["t"], "canal": cs[0]["canal"],
+             "type_demande": cs[0]["type_demande"],
+             "par_ia": sum(c["traite_par"] in (TRAITE_IA, TRAITE_LES_DEUX) for c in cs),
+             "par_conseiller": sum(c["traite_par"] in (TRAITE_CONSEILLER, TRAITE_LES_DEUX) for c in cs),
+             "etat": cs[-1]["etat"], "dernier_resultat": cs[-1]["resultat"],
+             "motif_retour": cs[0]["resultat"] if len(cs) > 1 else None} for (date, client), cs in by.items()]
+
+
+def retours(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Synthèse des retours d'une journée. Dans le Digital Twin, un client ne revient qu'après une fausse résolution IA
+    découverte (twin/digital_twin.py: _maybe_schedule_recontact) : le motif affiché est l'issue enregistrée du contact
+    d'origine, jamais supposé. Un retour peut encore arriver plus tard dans la journée."""
+    by_id = {r["identifiant"]: r for r in rows}
+    ret = [r for r in rows if r["identifiant"] != r["client"] and r["client"] in by_id]
+    fausses = [r for r in rows if r["identifiant"] == r["client"] and r["resultat"] == RESULTAT_FINAL["FALSE_AI_DISCOVERED"]]
+    n_clients = len({r["client"] for r in rows})
+    revenus = {r["client"] for r in ret}
+    delais = [r["t"] - by_id[r["client"]]["t_fin"] for r in ret if by_id[r["client"]]["t_fin"] is not None]
+    issue = Counter("Résolu" if r["resultat"].startswith("Résolu") else "En cours" if r["etat"] != "Terminé"
+                    else "Sans résolution" for r in ret)
+    traites = Counter(r["traite_par"] for r in ret)
+    return {"clients": n_clients, "revenus": len(ret), "part_revenus": len(ret) / n_clients if n_clients else None,
+            "fausses_resolutions": len(fausses),
+            "part_fausses_revenues": sum(r["identifiant"] in revenus for r in fausses) / len(fausses) if fausses else None,
+            "resolus": issue["Résolu"], "sans_resolution": issue["Sans résolution"], "en_cours": issue["En cours"],
+            "traites": {k: traites[k] for k in (TRAITE_IA, TRAITE_CONSEILLER, TRAITE_LES_DEUX, TRAITE_AUCUN)},
+            "delai_moyen": sum(delais) / len(delais) if delais else None}
 
 
 ETAT_CONTACT = {"En attente": "En attente", "Rappel programmé": "Rappel en cours"}
@@ -411,10 +466,24 @@ def contact_detail(day, cid: str) -> dict[str, Any] | None:
         rappel = {"tentatives": after.count("CALLBACK_ATTEMPT_STARTED"), "joint": "CALLBACK_REACHED" in after,
                   "issue": "résolu" if "CALLBACK_RESOLVED" in after else "échoué" if any(x in CB_ECHECS for x in after)
                   else "ouvert"}
-    return {"jour": jour_fr(day), "info": info, "priorite": NIVEAU[o0["urgency_pred"]], "decisions": history, "evenements": events,
+    return {"jour": jour_fr(day), "client": racine(cid), "info": info, "priorite": NIVEAU[o0["urgency_pred"]],
+            "decisions": history, "evenements": events,
             "arrivee": RD.clock(first), "statut": statut, "groupe": GROUPE.get(statut, "En cours"),
             "resultat": RESULTAT_FINAL[final] if final else None, "termine": final is not None, "rappel": rappel,
             "note": "Faits enregistrés uniquement : l'application n'affiche pas d'explication générée du modèle."}
+
+
+def historique_client(day, client: str, rows: list[dict[str, Any]] | None = None) -> dict[str, Any] | None:
+    """Tout l'historique d'un client sur la journée : sa synthèse, puis chaque contact avec ses décisions et ses événements.
+    rows : lignes contact_rows([day]) déjà calculées (archivage d'une journée entière)."""
+    rows = [r for r in (contact_rows([day]) if rows is None else rows) if r["client"] == client]
+    if not rows:
+        return None
+    appels = []
+    for r in sorted(rows, key=lambda r: r["t"]):
+        d = contact_detail(day, r["identifiant"])
+        appels.append(r | {"info": d["info"], "decisions": d["decisions"], "evenements": d["evenements"]})
+    return historique_clients(rows)[0] | {"appels": appels}
 
 
 def supervision(days) -> dict[str, Any]:

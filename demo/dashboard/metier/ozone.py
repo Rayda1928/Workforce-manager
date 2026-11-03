@@ -1,7 +1,8 @@
 """Ozone Voyages — Centre de relation client : page métier unique (pilotage intelligent des demandes clients).
 
 En-tête (scénario, heure simulée, statut de la simulation, politique active) · indicateurs · suivi des demandes clients
-(liste + parcours d'un contact) · activité, routage, ressources et qualité de service · superviseur. Le mode
+(liste + parcours d'un contact) · historique par client et par contact · activité, routage, ressources et qualité de
+service · superviseur. Le mode
 démonstration s'ouvre depuis l'en-tête (fenêtre de dialogue). Toutes les données viennent du service
 (demo/product/server.py, GET /biz/*, /live/*) : Digital Twin réel, politique PPO V3 Risk-Aware gelée (checkpoint
 vérifié par SHA-256, aucune autre politique RL), superviseur Phase F gelé.
@@ -27,10 +28,17 @@ BADGE_AFF = {"Assistant IA": ("#E8F0FE", "#1A4FA0"), "Conseiller humain": ("#FFF
 BADGE_ETAT = {"En cours": ("#E8F0FE", "#1A4FA0"), "En attente": ("#FFF4E5", "#8A4B00"),
               "Rappel en cours": ("#E6F6F4", "#11645B"), "Terminé": ("#F1F3F5", "#374151"),
               "Non terminé à la fermeture": ("#FDE8E8", "#9B1C1C")}
+BADGE_TRAITE = {"Assistant IA": BADGE_AFF["Assistant IA"], "Conseiller humain": BADGE_AFF["Conseiller humain"],
+                "IA puis conseiller": ("#F3E8FF", "#6B21A8"), "Aucune prise en charge": ("#F1F3F5", "#4B5563")}
+TRAITE_COULEUR = {"Assistant IA": C.BLEU, "Conseiller humain": C.ORANGE, "IA puis conseiller": "#8E44AD",
+                  "Aucune prise en charge": "#90A4AE"}
 AFF_COULEUR = {"Assistant IA": C.BLEU, "Conseiller humain": C.ORANGE, "En attente": "#90A4AE", "Rappel programmé": "#26A69A"}
 ETATS = ["Tous les statuts", "En cours", "En attente", "Rappel en cours", "Terminé", "Non terminé à la fermeture"]
 AFFS = ["Tous les routages", "Assistant IA", "Conseiller humain", "En attente", "Rappel programmé"]
 RESULTATS = ["Tous les résultats", "Résolu", "Abandon", "Échec", "Aucun pour l'instant"]
+CANAUX = ["Tous les canaux", "Téléphone", "Chat", "WhatsApp", "Email"]
+TRAITES = ["Tous les traitements", "Assistant IA", "Conseiller humain", "IA puis conseiller", "Aucune prise en charge"]
+CLIENTS = ["Tous les clients", "Clients revenus"]
 ETAPE = {"ARRIVAL": "📥", "AI_ATTEMPT_STARTED": "🤖", "AI_APPARENT_RESOLUTION": "✅", "HUMAN_RESOLVED": "✅",
          "CALLBACK_RESOLVED": "✅", "AI_VISIBLE_FAILURE": "⚠️", "FALSE_AI_DISCOVERED": "⚠️", "AI_ESCALATION": "↪️",
          "ABANDONMENT": "⛔", "HUMAN_QUEUE_ENTERED": "⏳", "WAIT_STARTED": "⏳", "HUMAN_SERVICE_STARTED": "🧑‍💼",
@@ -293,6 +301,16 @@ def groupe_resultat(r: str) -> str:
     return "Aucun pour l'instant" if r == "—" else "Résolu" if r.startswith("Résolu") else "Abandon" if r == "Abandon" else "Échec"
 
 
+def col_badge(colors: dict):
+    return lambda c: [f"background-color:{colors.get(v, ('#fff', '#111'))[0]};color:{colors.get(v, ('#fff', '#111'))[1]};"
+                      "font-weight:600" for v in c]
+
+
+def col_resultat(c) -> list[str]:
+    return ["color:#1E6B34;font-weight:600" if v.startswith("Résolu") else
+            "color:#6B7280" if v == "—" else "color:#9B1C1C;font-weight:600" for v in c]
+
+
 @st.fragment(run_every=3.0)
 def suivi() -> None:
     o = C.get("/biz/overview")
@@ -323,12 +341,8 @@ def suivi() -> None:
                                 "Canal": r["canal"], "Priorité": r["priorite"], "Routage": r["affectation"],
                                 "Statut": r["etat"], "Résultat observé": r["resultat"],
                                 "Attente": C.duree(r["attente_min"]) if r["attente_min"] is not None else "—"} for r in shown])
-            col = lambda colors: (lambda c: [f"background-color:{colors.get(v, ('#fff', '#111'))[0]};"
-                                             f"color:{colors.get(v, ('#fff', '#111'))[1]};font-weight:600" for v in c])
-            res_col = lambda c: ["color:#1E6B34;font-weight:600" if v.startswith("Résolu") else
-                                 "color:#6B7280" if v == "—" else "color:#9B1C1C;font-weight:600" for v in c]
-            sty = (df.style.apply(col(BADGE_AFF), subset=["Routage"]).apply(col(BADGE_ETAT), subset=["Statut"])
-                   .apply(res_col, subset=["Résultat observé"]))
+            sty = (df.style.apply(col_badge(BADGE_AFF), subset=["Routage"]).apply(col_badge(BADGE_ETAT), subset=["Statut"])
+                   .apply(col_resultat, subset=["Résultat observé"]))
             key = f"tbl_{len(rows)}_{g}_{a}_{res}_{q}"  # re-keyed when the data changes: the followed contact is kept by id
             ss[f"{key}_ids"] = [(r["date"], r["identifiant"]) for r in shown]
             st.dataframe(sty, hide_index=True, width="stretch", height=430, on_select=partial(selectionner, key),
@@ -341,6 +355,16 @@ def suivi() -> None:
 
 def etape(n: int, titre: str, corps: str) -> str:
     return f"<div class='ov-step'><div class='n'>{n}</div><div class='c'><b>{titre}</b><br>{corps}</div></div>"
+
+
+def chronologie(d: dict) -> str:
+    """Décisions et événements enregistrés d'un contact, dans l'ordre du temps."""
+    steps = [(x["t"], 1, f"{x['heure']} — <b>Décision : {x['action']}</b> <span class='ov-note'>({x['decideur']})</span>")
+             for x in d["decisions"]]
+    steps += [(x["t"], 0 if x["type"] == "ARRIVAL" else 2, f"{x['heure']} — {ETAPE.get(x['type'], '•')} {x['evenement']}"
+               + (f" <span class='ov-note'>(tentative {x['tentative']})</span>" if "tentative" in x else ""))
+              for x in d["evenements"]]
+    return "<div class='ov-tl'>" + "".join(f"<div>{t}</div>" for _, _, t in sorted(steps)) + "</div>"
 
 
 def parcours() -> None:
@@ -376,6 +400,9 @@ def parcours() -> None:
             ss.pop("client", None)
             st.query_params.clear()
             st.rerun(scope="fragment")
+        if top[1].button("🕘 Historique du client ↓", key="voir_hist", on_click=voir_historique, args=(date, d["client"]),
+                         help="Affiche tous les contacts de ce client dans « Historique des clients et des contacts », plus bas."):
+            st.rerun()  # the history section is another fragment: rerun the page so it shows the client now
         conseiller = i["Demande explicite d'un conseiller"]
         occ, fail = e["Taux d'occupation des conseillers"], e["Taux d'échec IA récent"]
         s = etape(1, f"Demande reçue · {d['arrivee']}", f"{i['Canal']} · {i['Langue']} · priorité {d['priorite']}")
@@ -407,13 +434,7 @@ def parcours() -> None:
                    + (f"<br>Non autorisées — {' ; '.join(bloque)}" if bloque else "")
                    + (f"<br>{' · '.join(notes)}" if notes else "") + "</span>")
         s += etape(5, "Orientation", ORIENTATION[dec["action_code"]])
-        steps = [(x["t"], 1, f"{x['heure']} — <b>Décision : {x['action']}</b> <span class='ov-note'>({x['decideur']})</span>")
-                 for x in d["decisions"]]
-        steps += [(x["t"], 0 if x["type"] == "ARRIVAL" else 2, f"{x['heure']} — {ETAPE.get(x['type'], '•')} {x['evenement']}"
-                   + (f" <span class='ov-note'>(tentative {x['tentative']})</span>" if "tentative" in x else ""))
-                  for x in d["evenements"]]
-        s += etape(6, "Traitement simulé <span class='ov-twin'>Parcours simulé par le Digital Twin</span>",
-                   "<div class='ov-tl'>" + "".join(f"<div>{t}</div>" for _, _, t in sorted(steps)) + "</div>")
+        s += etape(6, "Traitement simulé <span class='ov-twin'>Parcours simulé par le Digital Twin</span>", chronologie(d))
         fin = d["resultat"] or ("Non terminé à la fermeture : contact encore en cours lorsque l'horizon de simulation (21:00) "
                                 "a été atteint, ni résolu ni abandonné" if d["non_termine_fermeture"]
                                 else "aucun résultat final enregistré pour l'instant (contact en cours)")
@@ -430,6 +451,182 @@ def parcours() -> None:
         s += etape(7, "Résultat enregistré", f"<b>{fin}</b>{extra}")
         st.markdown("<div><b>Parcours enregistré</b>" + s + "</div>", unsafe_allow_html=True)
         st.caption(d["note"])
+
+
+# ---------------------------------------------------------------------------------------------- historique
+def choisir_client(key: str) -> None:
+    rows = ss[key].selection.rows
+    if rows:
+        ss.hist_client = ss[f"{key}_ids"][rows[0]][:2]
+
+
+def cle_table(base: str, ids: list) -> str:
+    """Clé d'un tableau sélectionnable : inchangée tant que des lignes s'ajoutent à la fin (la coche et les clics en cours
+    restent valables), nouvelle seulement si des lignes existantes changent de place (la coche désignerait une autre ligne)."""
+    avant = ss.get(f"{base}_vus", [])
+    if ids[:len(avant)] != avant:
+        ss[f"{base}_gen"] = ss.get(f"{base}_gen", 0) + 1
+    ss[f"{base}_vus"] = ids
+    key = f"{base}_{ss.get(f'{base}_gen', 0)}"
+    ss[f"{key}_ids"] = ids
+    return key
+
+
+def reinitialiser_historique() -> None:
+    ss.h_recherche, ss.h_canal, ss.h_traite, ss.h_clients = "", CANAUX[0], TRAITES[0], CLIENTS[0]
+
+
+def voir_historique(date: str, client: str) -> None:
+    """Depuis le parcours d'un contact : ouvre la fiche de son client et limite l'historique à ce client."""
+    reinitialiser_historique()
+    ss.h_jour, ss.h_recherche, ss.hist_client = date, client, (date, client)
+
+
+def exporter(df: pd.DataFrame, nom: str, key: str) -> None:
+    """CSV lisible directement par Excel en français (séparateur « ; », UTF-8 avec BOM pour les accents)."""
+    st.download_button("⬇ Exporter (CSV)", df.to_csv(index=False, sep=";").encode("utf-8-sig"), nom, "text/csv",
+                       key=key, on_click="ignore")
+
+
+def lignes_fiche(h: dict) -> pd.DataFrame:
+    """Décisions et événements de tous les contacts du client, dans l'ordre de la fiche (même tri que chronologie)."""
+    out = []
+    for a in h["appels"]:
+        steps = [(x["t"], 1, "Décision", f"{x['action']} ({x['decideur']})", x["heure"]) for x in a["decisions"]]
+        steps += [(x["t"], 0 if x["type"] == "ARRIVAL" else 2, "Événement",
+                   x["evenement"] + (f" (tentative {x['tentative']})" if "tentative" in x else ""), x["heure"])
+                  for x in a["evenements"]]
+        out += [{"Client": h["client"], "Contact": a["identifiant"], "Heure": heure, "Type": typ, "Détail": txt}
+                for _, _, typ, txt, heure in sorted(steps)]
+    return pd.DataFrame(out)
+
+
+def fiche_client(date: str) -> None:
+    """Tout l'historique du client coché, sous les onglets : une carte par contact, du plus ancien au plus récent."""
+    h = C.get(f"/biz/historique/{date}/{ss.hist_client[1]}")
+    with st.container(border=True):
+        top = st.columns([5, 1])
+        top[0].markdown(f"<div class='ov-section' style='margin:0'>Historique du client {h['client']}</div>"
+                        f"<span class='ov-note'>{h['contacts']} contact(s), dont {h['retours']} retour(s) · {h['par_ia']} traité(s) "
+                        f"par l'IA · {h['par_conseiller']} traité(s) par un conseiller</span>", unsafe_allow_html=True)
+        top[1].button("✕ Fermer", key="h_fermer", width="stretch", on_click=lambda: ss.pop("hist_client", None))
+        with top[1]:
+            exporter(lignes_fiche(h), f"historique_client_{h['client']}_{date}.csv", "h_csv_fiche")
+        for n, a in enumerate(h["appels"], 1):
+            retour = f" · retour du client après : {h['motif_retour']}" if n > 1 else ""
+            attente = C.duree(a["attente_min"]) if a["attente_min"] is not None else "—"
+            st.markdown(f"<div class='ov-card'><div class='t'>Contact {n} · {a['identifiant']} · {a['heure']}{retour}</div>"
+                        f"<div class='m'>{a['canal']} · {a['type_demande']} · {a['langue']} · priorité {a['priorite']} · score IA "
+                        f"{C.pct(a['score_ia'])} · attente {attente}<br>Routage décidé : <b>{' → '.join(a['routages'])}</b> · "
+                        f"{badge(a['traite_par'], BADGE_TRAITE)} {badge_resultat(a['resultat'])} {badge(a['etat'], BADGE_ETAT)}"
+                        f"{chronologie(a)}</div></div>", unsafe_allow_html=True)
+
+
+def table_contacts(rows: list[dict], base: str, date: str, hauteur: int) -> pd.DataFrame:
+    key = cle_table(base, [(date, r["client"], r["identifiant"]) for r in rows])
+    df = pd.DataFrame([{"Contact": r["identifiant"], "Heure": r["heure"], "Canal": r["canal"], "Demande": r["type_demande"],
+                        "Priorité": r["priorite"], "Score IA": C.pct(r["score_ia"]),
+                        "Attente": C.duree(r["attente_min"]) if r["attente_min"] is not None else "—",
+                        "Routage décidé": " → ".join(r["routages"]), "Traité par": r["traite_par"],
+                        "Résultat": r["resultat"], "Statut": r["etat"]} for r in rows])
+    st.dataframe(df.style.apply(col_badge(BADGE_TRAITE), subset=["Traité par"]).apply(col_resultat, subset=["Résultat"]),
+                 hide_index=True, width="stretch", height=hauteur, on_select=partial(choisir_client, key),
+                 selection_mode="single-row", key=key)
+    return df
+
+
+def indicateurs_retours(rt: dict) -> None:
+    """Ce que deviennent les clients revenus, sur toute la journée (les filtres de la liste ne s'appliquent pas)."""
+    m = lambda v, note, vide=None: {"value": v, "available": v is not None, "note": note if v is not None else vide}
+    entier = lambda v: C.num(v, 0)
+    k = st.columns(4)
+    carte(k[0], "Clients revenus", m(rt["revenus"], f"{C.pct(rt['part_revenus'], 1)} des {rt['clients']} clients"
+                                     if rt["part_revenus"] is not None else "aucun client"), entier, small=True)
+    carte(k[1], "Fausses résolutions IA suivies d'un retour",
+          m(rt["part_fausses_revenues"], f"sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA découverte(s)",
+            "aucune fausse résolution IA découverte"), C.pct, small=True, color=C.ROUGE if rt["revenus"] else None)
+    carte(k[2], "Retours résolus", m(rt["resolus"], f"{rt['sans_resolution']} sans résolution · {rt['en_cours']} en cours"),
+          entier, small=True)
+    carte(k[3], "Délai moyen avant retour", m(rt["delai_moyen"], "après la découverte de la fausse résolution",
+                                              "aucun retour pour l'instant"), C.duree, small=True)
+    t = rt["traites"]
+    st.caption(f"Retours pris en charge par : assistant IA {t['Assistant IA']} · conseiller {t['Conseiller humain']} · IA puis "
+               f"conseiller {t['IA puis conseiller']} · aucune prise en charge {t['Aucune prise en charge']}. Dans la "
+               "simulation, un client ne revient qu'après une fausse résolution IA découverte ; un retour peut encore arriver "
+               "plus tard dans la journée. Indicateurs calculés sur toute la journée.")
+
+
+def prise_en_charge(rows: list[dict]) -> list[dict]:
+    """Contacts par heure d'arrivée et par « Traité par » (les quatre catégories, y compris à 0)."""
+    par_h: dict[str, dict[str, int]] = {}
+    for r in rows:
+        h = par_h.setdefault(f"{r['heure'][:2]}h", dict.fromkeys(TRAITE_COULEUR, 0))
+        h[r["traite_par"]] += 1
+    return [{"heure": h} | n for h, n in sorted(par_h.items())]
+
+
+@st.fragment(run_every=5.0)
+def historique() -> None:
+    jours = C.get("/biz/historique/jours")
+    if not jours:
+        return
+    C.section("Historique des clients et des contacts")
+    lib = {j["date"]: f"{j['jour']} · {j['scenario']}" + (" · archivée" if j["archivee"] else "") for j in jours}
+    f = st.columns([1.7, 1.2, 1, 1, 1, 0.75])
+    dates = list(reversed(lib))
+    date = f[0].selectbox("Journée", dates, format_func=lib.get, key="h_jour", label_visibility="collapsed")
+    q = f[1].text_input("Rechercher un client", key="h_recherche", placeholder="Client ou contact, ex. C00123",
+                        label_visibility="collapsed")
+    canal = f[2].selectbox("Canal", CANAUX, key="h_canal", label_visibility="collapsed")
+    traite = f[3].selectbox("Traité par", TRAITES, key="h_traite", label_visibility="collapsed")
+    retours = f[4].selectbox("Clients", CLIENTS, key="h_clients", label_visibility="collapsed") == CLIENTS[1]
+    f[5].button("Réinitialiser", on_click=reinitialiser_historique, width="stretch", key="h_reset")
+    h = C.get(f"/biz/historique/{date}")
+    indicateurs_retours(h["retours"])
+    revenus = {c["client"] for c in h["clients"] if c["retours"]}
+    vis = sorted((r for r in h["contacts"] if (not q or q.strip().upper() in r["identifiant"])
+                  and (canal == CANAUX[0] or r["canal"] == canal) and (traite == TRAITES[0] or r["traite_par"] == traite)
+                  and (not retours or r["client"] in revenus)), key=lambda r: r["t"])
+    trouves = {r["client"] for r in vis}
+    clients = [c for c in h["clients"] if c["client"] in trouves]  # dans l'ordre de leur premier contact
+    st.caption(f"{len(clients)} client(s) · {len(vis)} contact(s) affiché(s) sur {len(h['contacts'])}, tous canaux confondus, du "
+               "plus ancien au plus récent. « Routage décidé » donne les décisions successives ; « Traité par » indique qui a "
+               "réellement pris le contact en charge. Le simulateur n'identifie pas les clients d'une journée à l'autre : un client "
+               "regroupe un contact et son éventuel retour, dans la même journée.")
+    par_client, tous, heures = st.tabs(["Par client", "Tous les contacts", "Prise en charge par heure"])
+    with par_client:
+        if not clients:
+            st.markdown("<div class='ov-empty'>Aucun client ne correspond à la recherche.</div>", unsafe_allow_html=True)
+        else:
+            df = pd.DataFrame([{"Client": c["client"], "Premier contact": c["premier"], "Dernier contact": c["dernier"],
+                                "Contacts": c["contacts"], "Retours": c["retours"], "Motif du retour": c["motif_retour"] or "—",
+                                "Demande": c["type_demande"], "Canal": c["canal"],
+                                "Traités par l'IA": c["par_ia"], "Traités par un conseiller": c["par_conseiller"],
+                                "Dernier résultat": c["dernier_resultat"], "Statut": c["etat"]} for c in clients])
+            key = cle_table(f"hist_clients_{date}_{canal}_{traite}_{retours}_{q}", [(date, c["client"]) for c in clients])
+            st.dataframe(df.style.apply(col_resultat, subset=["Dernier résultat"]), hide_index=True, width="stretch", height=280,
+                         on_select=partial(choisir_client, key), selection_mode="single-row", key=key)
+            exporter(df, f"historique_clients_{date}.csv", "h_csv_clients")
+    with tous:
+        if not vis:
+            st.markdown("<div class='ov-empty'>Aucun contact ne correspond à la recherche.</div>", unsafe_allow_html=True)
+        else:
+            df = table_contacts(vis, f"hist_contacts_{date}_{canal}_{traite}_{retours}_{q}", date, 400)
+            exporter(df, f"historique_contacts_{date}.csv", "h_csv_contacts")
+    with heures:
+        if vis:
+            st.altair_chart(barres(prise_en_charge(vis), TRAITE_COULEUR, "Qui a pris en charge les contacts, par heure d'arrivée",
+                                   "contacts"), width="stretch")
+            st.caption("« IA puis conseiller » : l'assistant IA a commencé, puis un conseiller a pris le relais (échec visible "
+                       "ou transfert). « Aucune prise en charge » : contact parti ou encore en attente sans avoir été servi. "
+                       "Calculé sur les contacts affichés (filtres appliqués).")
+        else:
+            st.markdown("<div class='ov-empty'>Aucun contact ne correspond à la recherche.</div>", unsafe_allow_html=True)
+    choix = ss.get("hist_client")
+    if choix and choix[0] == date and any(c["client"] == choix[1] for c in h["clients"]):
+        fiche_client(date)
+    else:
+        st.caption("Cochez un client ou un contact dans la liste pour afficher tout l'historique de ce client.")
 
 
 # ---------------------------------------------------------------------------------------------- graphiques
@@ -539,5 +736,6 @@ def superviseur(o: dict) -> None:
 
 indicateurs()
 suivi()
+historique()
 activite_et_supervision()
 C.pied()
