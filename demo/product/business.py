@@ -38,10 +38,13 @@ MOTIF = {"ai_unavailable": "assistant IA indisponible", "human_requested": "le c
 ETAT = {"NORMAL_PPO": ("Normal", "normal", "PPO V3 Risk-Aware oriente chaque demande."),
         "EMERGENCY_ANALYSIS": ("Avertissement", "warning", "Anomalie détectée : le superviseur évalue s'il faut changer de mode "
                                                            "(PPO V3 continue d'orienter les demandes)."),
-        "WAITING_MANAGER_APPROVAL": ("Décision requise", "critical", "Le superviseur propose la règle de prudence : validation du "
-                                                                    "responsable attendue (PPO V3 continue en attendant)."),
-        "TEMPORARY_PRUDENCE": ("Mode prudent", "warning", "La règle de prudence oriente les demandes pendant 30 min, puis retour "
-                                                          "automatique à PPO V3."),
+        "WAITING_MANAGER_APPROVAL": ("Décision requise", "critical", "Le superviseur propose une restriction temporaire de l'IA : "
+                                                                    "validation du responsable attendue (PPO V3 continue en "
+                                                                    "attendant)."),
+        "TEMPORARY_PRUDENCE": ("Intervention active", "warning", "Intervention approuvée par le responsable : PPO V3 continue "
+                                                                 "d'orienter les demandes, l'IA est réservée aux demandes à faible "
+                                                                 "risque jusqu'à l'expiration, puis retour automatique au masque "
+                                                                 "habituel."),
         "TECHNICAL_FALLBACK": ("Critique", "critical", "Secours technique : une règle fixe oriente les demandes.")}
 EVENEMENT = {"ARRIVAL": "Demande reçue", "AI_ATTEMPT_STARTED": "Prise en charge par l'assistant IA",
              "AI_APPARENT_RESOLUTION": "Résolue par l'assistant IA (apparente)", "AI_VISIBLE_FAILURE": "Échec visible de l'assistant IA",
@@ -70,7 +73,7 @@ FINALS = RESOLUTIONS + ("ABANDONMENT", "CALLBACK_FAILED", "CALLBACK_WINDOW_EXPIR
 RESULTATS = {"AI_APPARENT_RESOLUTION": "Résolu par l'IA (apparent)", "HUMAN_RESOLVED": "Résolu par un conseiller",
              "CALLBACK_RESOLVED": "Résolu par rappel", "ABANDONMENT": "Abandon", "AI_VISIBLE_FAILURE": "Échec IA visible"}
 SCENARIO = {"normal day": "Journée normale", "summer high season": "Haute saison d'été", "Ramadan": "Ramadan",
-            "school holidays · Omra season": "Vacances scolaires · Omra", "AI service degraded": "Dégradation de l'assistant IA",
+            "school holidays · Omra season": "Vacances scolaires", "AI service degraded": "Dégradation de l'assistant IA",
             "staff shortage": "Manque de conseillers", "demand surge": "Pic de demandes", "peak overload day": "Journée de surcharge"}
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -80,7 +83,14 @@ TRANSITION = {"emergency_AI_FAILURE_RATE": "alerte taux d'échec IA", "emergency
               "recommendation_sent": "proposition envoyée au responsable", "manager_approved": "proposition approuvée",
               "manager_rejected": "proposition refusée", "prudence_expired_auto_return": "fin du mode prudent, retour automatique",
               "ppo_technical_failure": "panne technique du routage", "ppo_recovered": "routage rétabli",
-              "prudence_end_ppo_unhealthy": "fin du mode prudent, routage encore indisponible", "ppo_load_failure": "routage non chargé"}
+              "prudence_end_ppo_unhealthy": "fin du mode prudent, routage encore indisponible", "ppo_load_failure": "routage non chargé",
+              "supervision_failure": "erreur du superviseur : analyse abandonnée, routage maintenu",
+              "proposal_expired": "proposition expirée sans réponse : aucune restriction",
+              "intervention_cancelled": "intervention annulée par le responsable"}
+INTERVENTION = {"activated": "Intervention activée", "refused": "Proposition refusée", "expired_unanswered": "Proposition expirée",
+                "expired": "Intervention expirée", "cancelled": "Intervention annulée",
+                "interrupted": "Intervention interrompue (secours technique)"}
+RESTRICTION_FR = "IA réservée aux demandes à faible risque (score IA ≥ 80 %, sensibilité faible, urgence non élevée)"
 
 
 def jour_fr(day) -> str:
@@ -143,7 +153,10 @@ def controle_ia(day) -> dict[str, Any] | None:
     s = snaps[-1]
     t, w = s["t"], day.cfg.kpi_window_minutes
     ev = [e["type"] for evs in day.contact_events.values() for e in evs if t - w <= e["t"] <= t]
+    lp = day.agent.memory.last_percept
     return {"t": t, "heure": RD.clock(t), "debut": RD.clock(t - w), "taux": s["kpis"]["ai_failure_rate_30"],
+            # le superviseur ne contrôle qu'à une décision de routage : sans nouvelle demande, plus de contrôle
+            "derniere_demande": RD.clock(lp.timestamp) if lp else None, "journee_terminee": day.finished,
             "traitements": s["kpis"]["n_ai_30"], "echecs": sum(x in AI_FAIL for x in ev),
             "visibles": sum(x == "AI_VISIBLE_FAILURE" for x in ev), "fausses": sum(x == "FALSE_AI_DISCOVERED" for x in ev),
             "abandon": s["kpis"]["abandonment_rate_30"], "arrivees": s["kpis"]["n_arrivals_30"],
@@ -222,7 +235,8 @@ def kpis(day) -> dict[str, Any]:
     Une résolution IA apparente n'est jamais comptée comme confirmée : elle peut se révéler fausse plus tard."""
     lp = day.agent.memory.last_percept
     obs = lp.observation if lp else None
-    vu = f"état observé à {RD.clock(lp.timestamp)}" if lp else None
+    # journée terminée : l'état instantané date de la dernière décision de routage, pas de l'heure de clôture
+    vu = f"État observé à {RD.clock(lp.timestamp)}" if lp and day.finished else None
     pairs = _routed(day)
     n = len(pairs)
     n_ai = sum(1 for r, _ in pairs if r["action"] == "AI")
@@ -252,8 +266,8 @@ def kpis(day) -> dict[str, Any]:
         "decisions": metric(n, src_dec, "", "un contact peut recevoir plusieurs décisions (mise en attente puis réévaluation)"),
         "decisions_ia": metric(n_ai / n if n else None, src_dec, "%", f"{n_ai} décisions vers l'IA / {n} décisions"),
         "en_ligne": metric(int(obs.human_queue_size + obs.wait_queue_size) if obs else None, src_obs, "",
-                           f"file conseiller {int(obs.human_queue_size)} + mises en attente {int(obs.wait_queue_size)} · {vu}"
-                           if obs else None),
+                           f"file conseiller {int(obs.human_queue_size)} + mises en attente {int(obs.wait_queue_size)}"
+                           + (f" · {vu}" if vu else "") if obs else None),
         "rappels_en_attente": metric(int(obs.callbacks_pending) if obs else None, src_obs, "", vu),
         "attente_plus_longue": metric(float(obs.oldest_human_wait) if obs else None, src_obs, "min", vu),
         "conseillers_disponibles": metric(int(obs.humans_available) if obs else None, src_obs, "", vu),
@@ -368,7 +382,7 @@ def contact_rows(days) -> list[dict[str, Any]]:
             ouvert = "Non terminé à la fermeture" if day.finished else None
             out.append({"jour": jour_fr(day), "date": day.date.isoformat(), "identifiant": cid, "t": arrival,
                         "score_ia": round(p0["ai_confidence"], 2),
-                        "intervention": any(r["policy_used"] != "PPO" for r, _ in items),
+                        "intervention": any(r["policy_used"] != "PPO" or r.get("ai_blocked_by_intervention") for r, _ in items),
                         "heure": RD.clock(arrival), "canal": CANAL[p0["channel"]], "type_demande": DEMANDE[p0["request_type"]],
                         "langue": LANGUE[p0["language"]], "priorite": NIVEAU[p0["obs"]["urgency_pred"]],
                         "affectation": AFFECTATION[r_last["action"]], "politique": DECIDEUR[r_last["policy_used"]],
@@ -402,6 +416,9 @@ def retours(rows: list[dict[str, Any]]) -> dict[str, Any]:
     by_id = {r["identifiant"]: r for r in rows}
     ret = [r for r in rows if r["identifiant"] != r["client"] and r["client"] in by_id]
     fausses = [r for r in rows if r["identifiant"] == r["client"] and r["resultat"] == RESULTAT_FINAL["FALSE_AI_DISCOVERED"]]
+    # affichage seulement : toutes les fausses résolutions découvertes, retours compris (un retour ne revient jamais :
+    # max_depth = 1, d'où le dénominateur limité aux premiers contacts)
+    fausses_total = sum(r["resultat"] == RESULTAT_FINAL["FALSE_AI_DISCOVERED"] for r in rows)
     n_clients = len({r["client"] for r in rows})
     revenus = {r["client"] for r in ret}
     delais = [r["t"] - by_id[r["client"]]["t_fin"] for r in ret if by_id[r["client"]]["t_fin"] is not None]
@@ -409,9 +426,10 @@ def retours(rows: list[dict[str, Any]]) -> dict[str, Any]:
                     else "Sans résolution" for r in ret)
     traites = Counter(r["traite_par"] for r in ret)
     return {"clients": n_clients, "revenus": len(ret), "part_revenus": len(ret) / n_clients if n_clients else None,
-            "fausses_resolutions": len(fausses),
+            "fausses_resolutions": len(fausses), "fausses_resolutions_total": fausses_total,
             "part_fausses_revenues": sum(r["identifiant"] in revenus for r in fausses) / len(fausses) if fausses else None,
             "resolus": issue["Résolu"], "sans_resolution": issue["Sans résolution"], "en_cours": issue["En cours"],
+            "resolus_ia_apparentes": sum(r["resultat"] == RESULTAT_FINAL["AI_APPARENT_RESOLUTION"] for r in ret),
             "traites": {k: traites[k] for k in (TRAITE_IA, TRAITE_CONSEILLER, TRAITE_LES_DEUX, TRAITE_AUCUN)},
             "delai_moyen": sum(delais) / len(delais) if delais else None}
 
@@ -446,11 +464,14 @@ def contact_detail(day, cid: str) -> dict[str, Any] | None:
                      "Attente du client jusqu'ici (min)": o["waiting_time_so_far"]},
             "confiance_ia": o["ai_resolution_score"],
             "autorisees": [{"action": AFFECTATION[a], "autorisee": ok,
-                            "motif": ", ".join(MOTIF.get(m, m) for m in p["mask_reasons"].get(a, []))}
-                           for a, ok in zip(ACTIONS, p["mask"])],
+                            "motif": "restriction temporaire approuvée par le responsable"
+                            if a == "AI" and r.get("ai_blocked_by_intervention")
+                            else ", ".join(MOTIF.get(m, m) for m in p["mask_reasons"].get(a, []))}
+                           for a, ok in zip(ACTIONS, r.get("final_mask", p["mask"]))],
             "action": AFFECTATION[r["action"]], "action_code": r["action"], "politique": r["policy_used"],
             "decideur": DECIDEUR.get(r["policy_used"], r["policy_used"]),
-            "contraint": sum(p["mask"]) == 1,  # une seule action autorisée par le masque enregistré
+            "intervention_id": r.get("intervention_id"), "ia_retiree": bool(r.get("ai_blocked_by_intervention")),
+            "contraint": sum(r.get("final_mask", p["mask"])) == 1,  # une seule action autorisée par le masque appliqué
             "etat_systeme": ETAT[r["mode"]][0], "regle_de_securite": r["guardrail"]})
     evs = day.contact_events.get(cid, [])
     events = [{"heure": RD.clock(e["t"]), "t": e["t"], "type": e["type"], "evenement": EVENEMENT.get(e["type"], e["type"]),
@@ -487,7 +508,7 @@ def historique_client(day, client: str, rows: list[dict[str, Any]] | None = None
 
 
 def supervision(days) -> dict[str, Any]:
-    out = {"alertes": [], "transitions": [], "interventions": [], "secours": [], "echecs_ia_par_heure": []}
+    out = {"alertes": [], "transitions": [], "interventions": [], "historique": [], "secours": [], "echecs_ia_par_heure": []}
     for day in days:
         j = jour_fr(day)
         for a in day.alerts():
@@ -502,17 +523,27 @@ def supervision(days) -> dict[str, Any]:
                            "QUEUE_GROWTH": "Hausse de la file"}.get(a["trigger"], a["trigger"]),
                 "valeur": a["observed"], "seuil": a["threshold"],
                 "effet_estime": w.get("estimated_gain"), "scenarios_favorables": w.get("share_positive"),
-                "decision": "PPO V3 maintenu : la règle de prudence n'apportait pas d'amélioration estimée suffisante"
+                "decision": "PPO V3 maintenu : la restriction de l'IA n'apportait pas d'amélioration estimée suffisante"
                 if a["recommendation"] == "KEEP_PPO"
-                else "Règle de prudence proposée au responsable" if a["recommendation"] else "Analyse en cours",
+                else "Restriction temporaire de l'IA proposée au responsable" if a["recommendation"] else "Analyse en cours",
                 "suite": None if card is None else _answer(card)})
         for t in day.agent.memory.records("ModeTransition"):
             out["transitions"].append({"jour": j, "heure": RD.clock(t["t"]), "de": ETAT[t["from"]][0], "vers": ETAT[t["to"]][0],
                                        "motif": TRANSITION.get(t["reason"], t["reason"])})
         for rid in day.inbox.requests:
             c = day.card(rid)
-            out["interventions"].append({"jour": j, "envoyee": c["sent"], "proposition": "Mode prudent pendant 30 min",
+            out["interventions"].append({"jour": j, "envoyee": c["sent"], "proposition": proposition_fr(c),
                                          "effet_estime": c["gain"], "reponse": _answer(c), "a": c["answered_at"]})
+            out["historique"].append({"jour": j, "t": day.inbox.requests[rid].sent_t, "heure": c["sent"],
+                                      "evenement": "Proposition envoyée", "detail": f"{rid} · {proposition_fr(c)}"})
+        for e in day.agent.memory.records("InterventionEvent"):
+            t = e.get("actual_end", e["t"]) if e["event"] in ("expired", "cancelled", "interrupted") else e["t"]
+            n = (f" · IA retirée pour {e['affected_decisions']} décision(s) sur {e['decisions']}"
+                 if "affected_decisions" in e else "")
+            out["historique"].append({"jour": j, "t": t, "heure": RD.clock(t), "evenement": INTERVENTION.get(e["event"], e["event"]),
+                                      "detail": (e.get("intervention_id") or e.get("request_id") or "")
+                                      + (f" · jusqu'à {RD.clock(e['end'])}" if e["event"] == "activated" else "") + n})
+        out["historique"].sort(key=lambda x: (x["jour"], x["t"]))
         for f in day.agent.memory.records("TechnicalFallbackEvent"):
             out["secours"].append({"jour": j, "heure": RD.clock(f["t"]),
                                    "evenement": "Début du secours technique" if f["phase"] == "start" else "Fin du secours technique"})
@@ -525,12 +556,20 @@ def supervision(days) -> dict[str, Any]:
     return out
 
 
+def proposition_fr(card: dict) -> str:
+    if card.get("restriction") is None:  # proposition de l'ancienne règle de prudence (superviseur Phase F)
+        return "Mode prudent pendant 30 min"
+    return f"Restriction de l'IA pendant {card['duration']:g} min"
+
+
 def _answer(card: dict) -> str:
     a = card.get("answer")
     if a is None:
         return "En attente de réponse"
+    if a["decision"] == "EXPIRE":
+        return f"Expirée sans réponse à {card['answered_at']} : aucune restriction appliquée"
     verb = "Approuvée" if a["decision"] == "APPROVE" else "Refusée"
-    return f"{verb} par le responsable" if a["by_person"] else f"{verb} automatiquement (pas de réponse en 5 min)"
+    return f"{verb} par le responsable" if a["by_person"] else f"{verb} automatiquement"
 
 
 def day_summary(day) -> dict[str, Any]:
@@ -551,7 +590,7 @@ GROUPE = {  # statut détaillé -> filtre simple de la page
 SCENARIOS = (("NORMAL", "Journée normale", "Activité habituelle hors saison."),
              ("SUMMER", "Haute saison d'été", "Environ +35 % de demandes, davantage de réservations."),
              ("RAMADAN", "Ramadan", "Matinées calmes, pic de demandes en soirée."),
-             ("OMRA_HOLIDAYS", "Vacances scolaires · Omra", "Demande élevée et régulière sur la journée."),
+             ("OMRA_HOLIDAYS", "Vacances scolaires", "Demande élevée et régulière sur la journée."),
              ("AI_DEGRADATION", "Dégradation de l'assistant IA", "L'assistant IA échoue plus souvent pendant une partie de la journée."),
              ("HUMAN_SHORTAGE", "Manque de conseillers", "Plusieurs conseillers absents pendant 4 heures."),
              ("DEMAND_SHOCK", "Pic de demandes", "Afflux soudain de demandes sur une période."),
@@ -579,7 +618,8 @@ def alerte_ia(day) -> dict[str, Any]:
     """Pourquoi une alerte « échec IA » est (ou n'est pas) déclenchée, d'après le dernier contrôle enregistré du
     superviseur et sa configuration gelée (seuils inchangés)."""
     c = day.cfg
-    regle = (f"Le superviseur contrôle toutes les {c.cadence_minutes:g} min. Une alerte « échec IA » se déclenche si le taux "
+    regle = (f"Le superviseur contrôle toutes les {c.cadence_minutes:g} min, à la première demande reçue après chaque échéance "
+             f"(sans nouvelle demande, aucun contrôle n'a lieu). Une alerte « échec IA » se déclenche si le taux "
              f"d'échec dépasse {c.t_ai:.0%} sur au moins {c.n_min_ai} traitements IA (30 dernières min), "
              f"{c.debounce} contrôles de suite ; puis pause de {c.cooldown_minutes:g} min.").replace("%", " %")
     snaps = day.agent.memory.records("SupervisionSnapshot")

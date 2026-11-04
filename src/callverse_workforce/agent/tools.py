@@ -79,7 +79,8 @@ class ToolRegistry:
         arr = m.count({"ARRIVAL"}, since)
         ab = m.count({"ABANDONMENT"}, since)
         obs = m.last_percept.observation if m.last_percept else None
-        k = {"t": now, "ai_failure_rate_30": min(1.0, fail / done) if done else 0.0, "n_ai_30": done,
+        k = {"t": now, "observation_t": m.last_percept.timestamp if m.last_percept else None,
+             "ai_failure_rate_30": min(1.0, fail / done) if done else 0.0, "n_ai_30": done,
              "abandonment_rate_30": ab / arr if arr else 0.0, "n_arrivals_30": arr,
              "human_queue_growth": queue_growth(m.queue_samples, now, w)}
         k |= {f: (float(getattr(obs, f)) if obs is not None else 0.0) for f in CENTER_FIELDS}

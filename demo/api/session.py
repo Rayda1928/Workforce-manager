@@ -90,7 +90,7 @@ def frozen_inputs() -> tuple[str, dict, SupervisionConfig]:
 
 class DemoSession:
     def __init__(self, family: str, seed: int, cell: int = 0, policy: str = "agent", manager: str = "simulated",
-                 mechanism_policy=None) -> None:
+                 mechanism_policy=None, prudence: str = "rule") -> None:
         """mechanism_policy: tests only, a controlled stub policy (RoutingPolicyAdapter) to exercise a supervisor path that
         PPO V3 never triggers on the demo days (manager approval); never used by the dashboard, which always runs PPO V3."""
         check_seed(seed)
@@ -118,7 +118,8 @@ class DemoSession:
             inner = mechanism_policy
         self.flaky = FlakyPolicy(inner, lambda: self.now)
         self.agent = WorkforceManagerAgent(self.flaky, RulePolicyAdapter(self.rule_params), self.cfg, public, base, self.manager,
-                                           day_seed=seed, whatif_cache=None, keep_decision_records=True)
+                                           day_seed=seed, whatif_cache=None, keep_decision_records=True,
+                                           prudence=prudence)
         if policy != "rule" and mechanism_policy is None and self.agent.ppo_unhealthy:  # never a silent RulePolicy day presented as PPO
             raise V3.ModelUnavailable(f"PPO V3 non chargé par l'agent : {self.agent.engine.last_error}")
         self.executor = RoutingExecutor(V1_1_REGISTRY, simulation_handlers(V1_1_REGISTRY, self.env))

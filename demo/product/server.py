@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from api import model_v3 as V3
 from api.app import app as lab_app
 from api.session import RD
-from product.live import LiveOperations
+from product.live import LiveOperations, ProposalNotFound
 from product.performance import performance, summary_lines
 
 LIVE: LiveOperations | None = None
@@ -50,7 +50,12 @@ app.include_router(lab_app.router)  # the Lab endpoints, unchanged
 
 
 class Answer(BaseModel):
+    """Answer to ONE proposal, identified as it was shown to the manager (all fields required)."""
+
+    run_id: str
+    request_id: str
     decision: Literal["approve", "refuse"]
+    expected_version: int
 
 
 @app.get("/live/state")
@@ -89,8 +94,28 @@ def live_inbox() -> dict:
 
 @app.post("/live/manager")
 def live_manager(body: Answer) -> dict:
+    """404: unknown proposal in this simulation; 409: other simulation, expired, already answered, other version or no
+    longer pending. The answer is never applied to another proposal."""
     try:
-        return live().respond(body.decision)
+        return live().respond(body.run_id, body.request_id, body.decision, body.expected_version)
+    except ProposalNotFound as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+class Cancel(BaseModel):
+    """Early end of THE intervention shown to the manager (both fields required)."""
+
+    run_id: str
+    intervention_id: str
+
+
+@app.post("/live/intervention/cancel")
+def live_cancel_intervention(body: Cancel) -> dict:
+    """409: other simulation, day over, or this intervention is not the active one."""
+    try:
+        return live().cancel_intervention(body.run_id, body.intervention_id)
     except LookupError as exc:
         raise HTTPException(409, str(exc)) from exc
 
@@ -207,8 +232,9 @@ def biz_overview() -> dict:
                 "etat": {"code": d.agent.mode.value, "libelle": label, "niveau": level, "texte": text},
                 "terminee": d.finished, "pause": ops.paused, "vitesse": ops.speed, "kpis": B.kpis(d), "demande": d.pending(),
                 "phase": ops.phase(), "demandes_recues": d.arrivals,
-                "politique": B.DECIDEUR[B.POLITIQUE_PAR_MODE[d.agent.mode.value]], "controle": B.controle_ia(d),
-                "seed": d.seed, "fermeture": RD.clock(d.horizon)}
+                "politique": B.DECIDEUR[d.agent.policy_for(d.agent.mode)], "controle": B.controle_ia(d),
+                "intervention": d.intervention_view(),
+                "seed": d.seed, "fermeture": RD.clock(d.horizon), "sante": ops.health()}
 
 
 @app.get("/biz/model")

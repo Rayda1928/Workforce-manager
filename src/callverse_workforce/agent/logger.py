@@ -18,11 +18,13 @@ class DecisionLogger:
         self.memory = memory
         self.keep_decisions = keep_decisions
 
-    def decision(self, percept, action_id: str, mode: str, policy_used: str, guardrail: str | None, latency_ms: float) -> None:
+    def decision(self, percept, action_id: str, mode: str, policy_used: str, guardrail: str | None, latency_ms: float,
+                 extra: dict[str, Any] | None = None) -> None:
+        """extra: fields of a decision taken under a human-approved intervention (effective / final mask, intervention)."""
         if self.keep_decisions:
             self.memory.record("DecisionRecord", percept.timestamp, decision_id=percept.decision_id, contact_id=percept.contact_id,
                                decision_type=percept.decision_type.value, mode=mode, policy_used=policy_used, action=action_id,
-                               mask=list(percept.action_mask.valid), guardrail=guardrail, latency_ms=latency_ms)
+                               mask=list(percept.action_mask.valid), guardrail=guardrail, latency_ms=latency_ms, **(extra or {}))
 
     def outcomes(self, events) -> None:
         for e in events:

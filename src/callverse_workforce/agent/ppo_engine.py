@@ -19,10 +19,11 @@ class PPODecisionEngine:
         self.last_error: str | None = None
         self.latencies: list[float] = []
 
-    def decide(self, policy: RoutingPolicyAdapter, state: EncodedState | None, percept: Percept) -> str:
+    def decide(self, policy: RoutingPolicyAdapter, state: EncodedState | None, percept: Percept, mask=None) -> str:
+        """``mask``: effective mask of the decision (default: the simulator mask of the percept)."""
         t0 = time.perf_counter()
         try:
-            action = policy.predict(state, percept.observation, percept.action_mask)
+            action = policy.predict(state, percept.observation, percept.action_mask if mask is None else mask)
         except Exception as exc:  # noqa: BLE001 - every inference failure is a technical failure
             self.errors += 1
             self.last_error = f"{type(exc).__name__}: {exc}"

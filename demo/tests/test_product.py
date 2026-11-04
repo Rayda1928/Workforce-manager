@@ -1,10 +1,9 @@
 """Product dashboard backend: live days advance and chain in the fixed order; manager inbox (approve / refuse /
-automatic answer); every Performance number matches its source artifact; protected seeds are refused.
+expiry without answer); every Performance number matches its source artifact; protected seeds are refused.
 
-The inbox tests use day 9004 / cell 2, the already-disclosed approval-path day of the terminal demo (demo/README.md).
-It is a mechanism test only and never appears on the live page, which runs 9010-9099 in the fixed SCHEDULE order. PPO V3
-never triggers a manager proposal on these days (the supervisor recommends KEEP_PPO), so the inbox path is driven by the
-a controlled stub policy (tests/stub_policy.py, always HUMAN), never the V1 checkpoint; the dashboard itself always runs PPO V3.
+The inbox tests use the natural proposal of PPO V3 on the isolated DEV day 9001 with a test-only gain threshold
+(tests/hil_days.py): with the frozen supervisor no demo day produces a proposal (reports/hitl_reintegration_validation.md).
+It never appears on the live page, which runs 9010-9099 in the fixed SCHEDULE order with PPO V3.
 """
 
 from __future__ import annotations
@@ -28,7 +27,7 @@ from api.session import RD, SeedRefused, frozen_inputs  # noqa: E402
 from callverse_workforce.phase_e import evaluation as EV  # noqa: E402
 from callverse_workforce.phase_e.scenarios import FAMILIES  # noqa: E402
 from product import performance as PF  # noqa: E402
-from stub_policy import FixedActionStub  # noqa: E402
+from hil_days import proposal_day  # noqa: E402
 from product.live import CALENDAR, SCHEDULE, LiveDay, LiveOperations, day_date, day_title  # noqa: E402
 
 
@@ -154,16 +153,18 @@ def test_live_advances_and_chains_days_in_fixed_order():
                                                  ("refuse", "NORMAL_PPO", "refused by you")])
 def test_inbox_answer_by_the_manager(answer, mode, status):
     ops = LiveOperations(schedule=SCHEDULE[:1])
-    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())  # mechanism test (see docstring)
+    ops.day = proposal_day()  # natural proposal, real PPO V3 (see docstring)
     server.LIVE = ops
     client = TestClient(server.app)
-    assert client.post("/live/manager", json={"decision": answer}).status_code == 409  # nothing waiting yet
-    card = until_pending(ops.day)
-    assert card["status"] == "waiting" and card["auto_answer_at"] == RD.clock(ops.day.inbox.requests[card["request_id"]].sent_t + 5)
+    reply = lambda c: {"run_id": c["run_id"], "request_id": c["request_id"], "decision": answer, "expected_version": c["version"]}
+    not_yet = {"run_id": ops.day.id, "request_id": "Q001", "version": 1}
+    assert client.post("/live/manager", json=reply(not_yet)).status_code == 404  # never issued
+    card = ops.day.pending()
+    assert card["status"] == "waiting" and card["expires_at"] == RD.clock(ops.day.inbox.requests[card["request_id"]].sent_t + 5)
     assert client.get("/live/state").json()["inbox"]["request_id"] == card["request_id"]
-    r = client.post("/live/manager", json={"decision": answer})
+    r = client.post("/live/manager", json=reply(card))  # the proposal shown, identified (run, request, version)
     assert r.status_code == 200
-    assert client.post("/live/manager", json={"decision": answer}).status_code == 409  # answered once only
+    assert client.post("/live/manager", json=reply(card)).status_code == 409  # answered once only
     ops.day.step(3)
     assert ops.day.agent.mode.value == mode and ops.day.pending() is None
     hist = client.get("/live/inbox").json()["history"]
@@ -171,19 +172,20 @@ def test_inbox_answer_by_the_manager(answer, mode, status):
     assert client.get("/live/alerts").json()[-1]["outcome"] == status
 
 
-def test_inbox_auto_answer_is_the_phase_f_manager():
-    day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())
-    card = until_pending(day)
+def test_inbox_unanswered_proposal_expires_and_is_never_approved():
+    """No automatic approval any more: a proposal nobody answers expires at its deadline (frozen 5 min) and activates
+    nothing; the day goes on with PPO V3 and the usual mask (same day replayed with a refusal: same routing)."""
+    day = proposal_day()
+    rid = day.pending()["request_id"]
     while not day.finished:
         day.step(37)
-    rid = card["request_id"]
     final = day.card(rid)
-    assert final["status"].startswith("approved automatically (no answer within 5 min")
+    assert final["status"] == "expired" and final["answer"]["decision"] == "EXPIRE" and not final["answer"]["by_person"]
     assert final["answered_at"] == RD.clock(day.inbox.requests[rid].sent_t + 5)
-    ref = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())  # same day, nobody answering
-    while not ref.finished:
-        ref.step(60)
-    assert day.state()["action_hash"] == ref.state()["action_hash"] and day.cumulative_reward() == ref.cumulative_reward()
+    m = day.agent.memory
+    assert not any(e["event"] == "activated" for e in m.records("InterventionEvent"))
+    assert not m.records("PrudencePeriod") and not any("final_mask" in r for r in m.records("DecisionRecord"))
+    assert {r["policy_used"] for r in m.records("DecisionRecord")} == {"PPO"}
 
 
 # ---------------------------------------------------------------------------------------------- performance page

@@ -59,7 +59,7 @@ def test_kpis_come_from_recorded_sources(ops):
     waits = B._service_waits(d)
     assert k["attente_p95"]["value"] == float(__import__("numpy").percentile(waits, 95))
     assert all(m["available"] and m["source"] for m in k.values())
-    assert "état observé à" in k["conseillers_disponibles"]["note"]  # instantaneous values carry their timestamp
+    assert k["conseillers_disponibles"]["note"] is None  # during the simulation: no "État observé à HH:MM" subtitle
 
 
 def test_ai_failure_count_rate_and_volume_share_one_snapshot(ops):

@@ -91,11 +91,18 @@ class MemoryStore:
                 c.state, c.since = new, ev.timestamp
         self._evict()
 
-    def add_decision(self, percept: Percept, action_id: str, mode: str, policy_used: str) -> None:
-        obs = percept.observation
+    def observe_percept(self, percept: Percept) -> None:
+        """Current observation of the centre, recorded at the START of the routing event (before supervision), so the
+        supervision tools read the state of this instant, never the previous decision's (timestamped by the percept)."""
+        if self.last_percept is not None and self.last_percept.decision_id == percept.decision_id:
+            return  # same decision point observed twice: no duplicate queue sample
         self.last_percept = percept
         self.now = max(self.now, percept.timestamp)
-        self.queue_samples.append((percept.timestamp, obs.human_queue_size))
+        self.queue_samples.append((percept.timestamp, percept.observation.human_queue_size))
+
+    def add_decision(self, percept: Percept, action_id: str, mode: str, policy_used: str) -> None:
+        obs = percept.observation
+        self.observe_percept(percept)  # no-op when route() already recorded this observation
         self.decisions.append({"t": percept.timestamp, "contact_id": percept.contact_id, "action": action_id,
                                "mode": mode, "policy": policy_used, "request_type": _value(obs.request_type)})
         observed = {f: _value(getattr(obs, f)) for f in OBSERVED_FIELDS}

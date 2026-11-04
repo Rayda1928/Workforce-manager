@@ -23,7 +23,8 @@ from metier import commun as C
 ss = st.session_state
 VITESSES = {"Lente": 0.5, "Normale": 1.0, "Rapide": 2.0}
 PHASE = {"pret": ("Prête · en attente de démarrage", "#6B7280"), "en_cours": ("En cours", "#1E8E3E"),
-         "pause": ("En pause", "#E37400"), "terminee": ("Journée terminée", "#1565C0")}
+         "pause": ("En pause", "#E37400"), "terminee": ("Simulation clôturée", "#1565C0"),
+         "echec": ("Simulation interrompue (erreur)", "#B42318")}
 BADGE_AFF = {"Assistant IA": ("#E8F0FE", "#1A4FA0"), "Conseiller humain": ("#FFF1E0", "#9A4A00"),
              "En attente": ("#F1F3F5", "#4B5563"), "Rappel programmé": ("#E6F6F4", "#11645B")}
 BADGE_ETAT = {"En cours": ("#E8F0FE", "#1A4FA0"), "En attente": ("#FFF4E5", "#8A4B00"),
@@ -56,8 +57,9 @@ INTRO = {"📊 Vue d'ensemble": "Les chiffres clés de la journée simulée, reg
                                  "éventuels retours. Les journées terminées restent disponibles après un redémarrage.",
          "📈 Activité et qualité": "L'évolution de la journée par tranche de 15 minutes : volume, routage, charge des "
                                   "conseillers, résolutions et échecs.",
-         "🛡️ Superviseur": "Le superviseur contrôle le centre toutes les 15 minutes et propose une règle de prudence au "
-                          "responsable si la situation se dégrade."}
+         "🛡️ Superviseur": "Le superviseur contrôle le centre toutes les 15 minutes, à la première demande reçue après chaque "
+                          "échéance, et propose au responsable une restriction temporaire de l'IA si la situation se "
+                          "dégrade ; rien n'est appliqué sans son approbation."}
 ONGLETS = list(INTRO)  # one tab per subject; « À surveiller » stays above the tabs
 
 C.setup()
@@ -150,7 +152,7 @@ def preparer() -> None:
 @st.dialog("Bilan de la journée", width="large")
 def bilan() -> None:
     b = C.get("/biz/bilan")
-    st.markdown(f"**{b['jour']} · {b['scenario']}** — {'journée terminée' if b['terminee'] else 'en cours, à ' + b['heure']}")
+    st.markdown(f"**{b['jour']} · {b['scenario']}** — {'simulation clôturée à ' + b['heure'] if b['terminee'] else 'en cours, à ' + b['heure']}")
     na = lambda v, f: f(v) if v is not None else "Indisponible"
     cb = b["rappels"]
     lignes = ((("Contacts reçus", C.num(b["demandes_recues"], 0)), ("Contacts résolus", C.num(b["resolues"], 0)),
@@ -173,7 +175,7 @@ def bilan() -> None:
             st.markdown(f"- {a['heure']} · {a['alerte']} {C.pct(a['valeur'])} (seuil {C.pct(a['seuil'])}) — {a['decision']}"
                         + (f" · {a['suite']}" if a["suite"] else ""))
     for i in b["interventions"]:
-        st.markdown(f"- Proposition de règle de prudence à {i['envoyee']} : **{i['reponse']}**")
+        st.markdown(f"- Proposition à {i['envoyee']} ({i['proposition'].lower()}) : **{i['reponse']}**")
     if st.button("Préparer une nouvelle démonstration", type="primary"):
         ss.ouvrir = "preparer"
         st.rerun()
@@ -197,6 +199,8 @@ def statut() -> None:
     o = C.get("/biz/overview")
     ph = o["phase"]
     lib, coul = PHASE[ph]
+    if ph == "terminee" and o["heure"] == o["fermeture"]:  # l'heure affichée est bien l'horizon de la simulation
+        lib = f"{lib} à {o['fermeture']}"
     meta = lambda l, v: f"<div><div class='ov-meta-l'>{l}</div><div class='ov-meta-v'>{v}</div></div>"
     c = st.columns([3, 1], vertical_alignment="center")
     if ph == "pret":
@@ -208,7 +212,6 @@ def statut() -> None:
                   f"<div><div class='ov-meta-l'>Heure simulée</div><div class='ov-clock'>{o['heure']}</div></div>"
                   + meta("Scénario", o["scenario"]) + meta("Journée", o["jour"])
                   + meta("Simulation", f"<span style='color:{coul}'>● {lib}</span>")
-                  + meta("Politique active", o["politique"])
                   + meta("Superviseur", f"<span style='color:{C.NIVEAU_COULEUR[e['niveau']]}'>● {e['libelle']}</span>")
                   + "</div>", unsafe_allow_html=True)
     with c[1]:
@@ -261,7 +264,8 @@ def indicateurs() -> None:
         groupe("Demandes clients")
         r = st.columns(4)
         carte(r[0], "Contacts reçus", k["contacts_recus"], entier)
-        carte(r[1], "Demandes en attente", en | ({"note": f"en ligne · + {cb['value']} rappel(s) en attente · {cb['note']}"}
+        carte(r[1], "Demandes en attente", en | ({"note": f"en ligne · + {cb['value']} rappel(s) en attente"
+                                                          + (f" · {cb['note']}" if cb["note"] else "")}
                                                  if en["available"] else {}), entier)
         carte(r[2], "Taux de résolution observé", k["resolution"], lambda v: C.pct(v, 1))
         carte(r[3], "Taux d'abandon", k["abandon"], lambda v: C.pct(v, 1))
@@ -297,9 +301,30 @@ def guide() -> None:
             "- **Résolution IA apparente** : l'assistant IA semble avoir résolu la demande, mais une erreur peut être découverte "
             "plus tard (**fausse résolution IA**) ; le client peut alors revenir.\n"
             "- **Rappel** : un conseiller rappellera le client plus tard ; un rappel programmé n'est pas encore une résolution.\n"
-            "- **Superviseur** : contrôle le centre toutes les 15 minutes et propose au responsable une **règle de prudence** "
-            "si la situation se dégrade.\n"
+            "- **Superviseur** : contrôle le centre toutes les 15 minutes, à la première demande reçue après chaque échéance "
+            "(sans nouvelle demande, pas de contrôle), et propose au responsable une **restriction temporaire de l'IA** "
+            "si la situation se dégrade : pendant l'intervention approuvée, PPO V3 continue d'orienter les demandes mais "
+            "l'assistant IA est réservé aux demandes à faible risque.\n"
             "- Toutes les données sont **synthétiques** : elles viennent d'une journée simulée par le Digital Twin.")
+
+
+RESTRICTION = ("l'assistant IA reste autorisé uniquement pour les demandes à faible risque (score IA ≥ 80 %, sensibilité "
+               "faible, urgence non élevée, et IA déjà autorisée par les règles métier)")
+
+
+def valeur(trigger: str | None, v: float) -> str:
+    return C.num(v, 2) if trigger == "QUEUE_GROWTH" else C.pct(v)  # hausse de file : demandes / 15 min, pas un taux
+
+
+def repondre(v: dict, decision: str) -> bool:
+    """Réponse à LA proposition affichée (simulation, proposition et version transmises) ; un refus du service est
+    affiché tel quel : la réponse n'est jamais reportée sur une autre proposition."""
+    r = C.post("/live/manager", json={"run_id": v["run_id"], "request_id": v["request_id"], "decision": decision,
+                                      "expected_version": v["version"]})
+    if r.status_code != 200:
+        st.error(f"Réponse non appliquée : {r.json().get('detail', r.text)}")
+        return False
+    return True
 
 
 @st.fragment(run_every=2.0)
@@ -311,8 +336,18 @@ def a_surveiller() -> None:
                     "démonstration » pour choisir un scénario : les contacts arriveront progressivement et la politique de "
                     "routage les orientera en direct.</div>", unsafe_allow_html=True)
         return
+    s = o.get("sante") or {}
+    if o["phase"] == "echec":
+        st.error(f"**Simulation interrompue à {s.get('erreur_heure')}** : {s.get('erreur')}. Aucune action n'a été choisie à la "
+                 "place de la décision impossible ; préparez une nouvelle démonstration (en haut à droite).")
+    elif s.get("progression_bloquee"):
+        st.warning("La simulation ne progresse plus alors qu'elle est en cours : l'horloge est bloquée.")
+    if s.get("superviseur_degrade"):
+        st.warning(f"Superviseur en erreur ({s.get('derniere_erreur_superviseur')}) : le contrôle n'a pas pu être fait, le "
+                   "routage continue normalement.")
     if o["phase"] == "terminee":
-        st.success("Journée terminée. Consultez le bilan ou préparez une nouvelle démonstration (en haut à droite).")
+        st.success(f"Simulation clôturée à {o['fermeture']}. Consultez le bilan ou préparez une nouvelle démonstration "
+                   "(en haut à droite).")
 
     att = C.get("/biz/attention")
     v = att["validation"]
@@ -320,24 +355,26 @@ def a_surveiller() -> None:
         with st.container(border=True):
             a = v.get("alert") or {}
             w = a.get("whatif") or {}
-            st.markdown(f"#### 🔔 Validation demandée · {v['sent']}")
+            st.markdown(f"#### 🔔 Validation demandée · {v['sent']} · proposition {v['request_id']}")
             st.markdown(f"**Situation détectée :** {C.TRIGGER_FR.get(a.get('trigger'), 'indicateur')} de "
-                        f"**{C.pct(a.get('observed', 0))}** (seuil {C.pct(a.get('threshold', 0.6))}).  \n**Proposition du "
-                        "superviseur :** appliquer la règle de prudence pendant 30 minutes, puis retour automatique à PPO.")
+                        f"**{valeur(a.get('trigger'), a.get('observed', 0))}** (seuil "
+                        f"{valeur(a.get('trigger'), a.get('threshold', 0))}).  \n**Proposition du superviseur :** pendant "
+                        f"{v['duration']:g} minutes, {RESTRICTION}. PPO V3 continue d'orienter les demandes ; retour automatique "
+                        "au fonctionnement habituel à la fin.")
             if w:
-                st.markdown(f"**Estimation du superviseur :** sur {w['k']} évolutions simulées des 2 prochaines heures, la règle de "
-                            f"prudence fait mieux dans {C.pct(w['share_positive'])} des cas (effet estimé "
+                st.markdown(f"**Estimation du superviseur :** sur {w['k']} évolutions simulées des 2 prochaines heures, cette "
+                            f"restriction fait mieux dans {C.pct(w['share_positive'])} des cas (effet estimé "
                             f"{C.num(w['estimated_gain'], 1, True)} points sur l'indicateur de service du simulateur).")
-            st.caption(f"Sans réponse, la règle standard du responsable s'applique à {v['auto_answer_at']}.")
+            st.caption(f"Sans réponse avant {v['expires_at']}, la proposition expire : aucune restriction n'est appliquée.")
             b1, b2, _ = st.columns([1, 1, 4])
-            if b1.button("✅ Approuver", type="primary", key=f"ok{v['request_id']}", width="stretch"):
-                C.post("/live/manager", json={"decision": "approve"})
-                st.toast("Proposition approuvée : règle de prudence pendant 30 minutes.")
-                st.rerun(scope="fragment")
-            if b2.button("❌ Refuser", key=f"no{v['request_id']}", width="stretch"):
-                C.post("/live/manager", json={"decision": "refuse"})
-                st.toast("Proposition refusée : PPO continue d'orienter les demandes.")
-                st.rerun(scope="fragment")
+            if b1.button("✅ Approuver", type="primary", key=f"ok{v['run_id']}{v['request_id']}", width="stretch"):
+                if repondre(v, "approve"):
+                    st.toast(f"Proposition approuvée : restriction de l'IA pendant {v['duration']:g} minutes.")
+                    st.rerun(scope="fragment")
+            if b2.button("❌ Refuser", key=f"no{v['run_id']}{v['request_id']}", width="stretch"):
+                if repondre(v, "refuse"):
+                    st.toast("Proposition refusée : PPO V3 continue avec le masque habituel.")
+                    st.rerun(scope="fragment")
     chips = []
     if att["en_attente"]:
         chips.append((f"⏳ {len(att['en_attente'])} demande(s) en attente en ligne", "#FFF4E5", "#8A4B00"))
@@ -476,7 +513,11 @@ def parcours() -> None:
         notes = []
         if dec["contraint"]:
             notes.append("choix contraint : c'était la seule action autorisée")
-        if dec["intervention"]:
+        if dec.get("ia_retiree"):
+            notes.append(f"intervention {dec['intervention_id']} approuvée par le responsable : assistant IA retiré pour cette "
+                         f"demande, PPO V3 a choisi parmi les actions restantes (sur le masque habituel : "
+                         f"« {dec['proposition'] or 'indisponible'} »)")
+        elif dec["intervention"]:
             notes.append(f"intervention du superviseur : PPO V3 proposait « {dec['proposition'] or 'indisponible'} », "
                          f"action exécutée par la {dec['decideur'].lower()}")
         if dec["regle_de_securite"]:
@@ -598,11 +639,16 @@ def indicateurs_retours(rt: dict) -> None:
     k = st.columns(4)
     carte(k[0], "Clients revenus", m(rt["revenus"], f"{C.pct(rt['part_revenus'], 1)} des {rt['clients']} clients"
                                      if rt["part_revenus"] is not None else "aucun client"), entier, small=True)
+    sur_retour = rt["fausses_resolutions_total"] - rt["fausses_resolutions"]
     carte(k[1], "Fausses résolutions IA suivies d'un retour",
-          m(rt["part_fausses_revenues"], f"sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA découverte(s)",
+          m(rt["part_fausses_revenues"], f"{rt['revenus']} retour(s) sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA "
+            "découverte(s) sur un premier contact"
+            + (f" · {rt['fausses_resolutions_total']} découvertes au total, dont {sur_retour} sur un contact de retour"
+               if sur_retour else ""),
             "aucune fausse résolution IA découverte"), C.pct, small=True, color=C.ROUGE if rt["revenus"] else None)
-    carte(k[2], "Retours résolus", m(rt["resolus"], f"{rt['sans_resolution']} sans résolution · {rt['en_cours']} en cours"),
-          entier, small=True)
+    carte(k[2], "Retours résolus (observés)",
+          m(rt["resolus"], f"dont {rt['resolus_ia_apparentes']} par l'IA, apparentes (non confirmées) · "
+            f"{rt['sans_resolution']} sans résolution · {rt['en_cours']} en cours"), entier, small=True)
     carte(k[3], "Délai moyen avant retour", m(rt["delai_moyen"], "après la découverte de la fausse résolution",
                                               "aucun retour pour l'instant"), C.duree, small=True)
     t = rt["traites"]
@@ -768,7 +814,10 @@ def superviseur() -> None:
             taux = "—" if ia["taux"] is None else C.pct(ia["taux"])
             st.markdown(f"<div class='ov-card {'crit' if ia['taux'] and ia['taux'] > ia['seuil'] else 'ok'}'>"
                         f"<div class='t'>Dernier contrôle · {ctl['heure']} (fenêtre {ctl['debut']}–{ctl['heure']})</div>"
-                        f"<div class='m'>Échecs IA : <b>{taux}</b> (seuil {C.pct(ia['seuil'])}) — {ia['texte_echecs']}<br>"
+                        f"<div class='m'>"
+                        + (f"<b>Dernier contrôle de la journée</b> : aucune demande après {ctl['derniere_demande']}, donc aucun "
+                           "contrôle ensuite.<br>" if ctl["journee_terminee"] else "")
+                        + f"Échecs IA : <b>{taux}</b> (seuil {C.pct(ia['seuil'])}) — {ia['texte_echecs']}<br>"
                         f"Abandons : <b>{C.pct(ctl['abandon'], 1) if ctl['arrivees'] else '—'}</b> — {ctl['abandons']} / "
                         f"{ctl['arrivees']} contacts reçus<br>File conseiller : {ctl['file']} demande(s)<br>"
                         f"<span style='color:#0B2545'>{ia['etat']}</span><br><span class='ov-note'>{ia['regle']}</span></div></div>",
@@ -776,6 +825,7 @@ def superviseur() -> None:
         else:
             st.markdown("<div class='ov-card'><div class='t'>Dernier contrôle</div><div class='m'>Premier contrôle à 08:15.</div>"
                         "</div>", unsafe_allow_html=True)
+        intervention_responsable(o)
     with droite:
         groupe("Alertes détectées et recommandations")
         sup = C.get("/biz/supervision")
@@ -787,6 +837,11 @@ def superviseur() -> None:
             st.markdown(f"<div class='ov-card warn'><div class='t'>{x['heure']} · {x['alerte']} {C.pct(x['valeur'])} "
                         f"(seuil {C.pct(x['seuil'])})</div><div class='m'>{x['decision']}{suite}</div></div>",
                         unsafe_allow_html=True)
+        hist = [x for x in sup["historique"] if x["jour"] == o["jour"]]
+        if hist:
+            with st.expander(f"Historique des interventions ({len(hist)} événement(s))"):
+                st.dataframe(pd.DataFrame(hist).rename(columns={"heure": "Heure", "evenement": "Événement", "detail": "Détail"})
+                             .drop(columns=["jour", "t"]).iloc[::-1], hide_index=True, width="stretch")
         tr = [x for x in sup["transitions"] if x["jour"] == o["jour"]]
         sc = [x for x in sup["secours"] if x["jour"] == o["jour"]]
         if tr or sc:
@@ -796,8 +851,42 @@ def superviseur() -> None:
                                  .drop(columns=["jour"]).iloc[::-1], hide_index=True, width="stretch")
                 for x in sc:
                     st.markdown(f"- {x['heure']} : {x['evenement']}")
-    st.caption("Le superviseur applique des règles fixes (seuils, contrôle toutes les 15 min) ; il ne prend pas de décision de "
-               "routage et ne remplace pas PPO V3 sans validation du responsable, sauf secours technique.")
+    st.caption("Le superviseur applique des règles fixes (seuils, contrôle toutes les 15 min à la première demande reçue après "
+               "chaque échéance) ; il ne prend pas de décision de "
+               "routage et ne restreint PPO V3 qu'après validation du responsable, sauf secours technique.")
+
+
+def intervention_responsable(o: dict) -> None:
+    """Proposition en attente (résultats contrefactuels, statut), restriction active (durée restante, expiration)."""
+    groupe("Intervention du responsable")
+    v, iv = o.get("demande"), o.get("intervention")
+    if v:
+        w = (v.get("alert") or {}).get("whatif") or {}
+        ce = v.get("centre") or {}
+        st.markdown(f"<div class='ov-card crit'><div class='t'>Proposition {v['request_id']} en attente · envoyée à {v['sent']}"
+                    f"</div><div class='m'>Restriction proposée : {RESTRICTION}, pendant <b>{v['duration']:g} min</b>.<br>"
+                    f"État du centre au contrôle : file conseiller {ce.get('human_queue_size', '—')} · occupation "
+                    f"{C.pct(ce['human_utilization']) if 'human_utilization' in ce else '—'} · {ce.get('n_ai_30', '—')} "
+                    f"traitements IA (30 min)<br>Simulation contrefactuelle : {w.get('k', '—')} futurs, effet estimé "
+                    f"<b>{C.num(v['gain'], 1, True)}</b> points, favorable dans <b>{C.pct(v['share_positive'] or 0)}</b> des cas "
+                    f"(critères : effet &gt; {v['criteres']['g_min']:g} et ≥ 60 % des futurs)<br>Statut : en attente de votre réponse "
+                    f"(boutons en haut de page) · expire à <b>{v['expires_at']}</b> sans restriction</div></div>",
+                    unsafe_allow_html=True)
+    if iv:
+        st.markdown(f"<div class='ov-card warn'><div class='t'>Intervention active · {iv['id']} (proposition {iv['request_id']})"
+                    f"</div><div class='m'>{RESTRICTION[0].upper() + RESTRICTION[1:]}.<br>Début : <b>{iv['debut']}</b> · "
+                    f"expiration automatique : <b>{iv['fin']}</b> · temps simulé restant : <b>{iv['restant']:.0f} min</b><br>"
+                    f"Décisions prises sous l'intervention : {iv['decisions']}, dont <b>{iv['affected_decisions']}</b> où "
+                    "l'assistant IA a été retiré</div></div>", unsafe_allow_html=True)
+        if st.button("Mettre fin à l'intervention", key=f"fin{iv['run_id']}{iv['id']}"):
+            r = C.post("/live/intervention/cancel", json={"run_id": iv["run_id"], "intervention_id": iv["id"]})
+            if r.status_code == 200:
+                st.toast("Intervention terminée : PPO V3 reprend le masque habituel.")
+                st.rerun(scope="fragment")
+            else:
+                st.error(f"Annulation non appliquée : {r.json().get('detail', r.text)}")
+    if not v and not iv:
+        st.caption("Aucune proposition en attente ni intervention active.")
 
 
 # ---------------------------------------------------------------------------------------------- mise en page

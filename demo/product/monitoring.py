@@ -63,7 +63,10 @@ def decisions(day) -> dict[str, Any]:
     tot = Counter(r["action"] for r, _ in pairs)
     par_contact = Counter(p["contact_id"] for _, p in pairs)
     ppo = [(r, p) for r, p in pairs if r["policy_used"] == "PPO"]
-    ecarts = sum(1 for r, p in ppo if p.get("ppo") is None or p["ppo"]["action"] != r["action"])
+    # PPO V3's own argmax is computed on the usual mask: a decision whose mask an approved intervention restricted is an
+    # intervention (listed below), not a discrepancy
+    ecarts = sum(1 for r, p in ppo if not r.get("ai_blocked_by_intervention")
+                 and (p.get("ppo") is None or p["ppo"]["action"] != r["action"]))
     libres = [(r, p) for r, p in ppo if r["action"] == "HUMAN" and p["mask"][0]]
     timeline: dict[float, Counter] = defaultdict(Counter)
     for r, _ in pairs:
@@ -81,7 +84,7 @@ def decisions(day) -> dict[str, Any]:
                "proposition": B.AFFECTATION[p["ppo"]["action"]] if p.get("ppo") else "indisponible",
                "executee": B.AFFECTATION[r["action"]],
                "differente": bool(p.get("ppo")) and p["ppo"]["action"] != r["action"]}
-              for r, p in pairs if r["policy_used"] != "PPO"]
+              for r, p in pairs if r["policy_used"] != "PPO" or r.get("ai_blocked_by_intervention")]
     mem = day.agent.memory
     return {
         "decisions": len(pairs), "contacts": len(par_contact), "contacts_multi": sum(1 for v in par_contact.values() if v > 1),
@@ -259,8 +262,13 @@ def explorer(day, cid: str) -> dict[str, Any] | None:
         h["proposition"] = B.AFFECTATION[pr["action"]] if pr else None
         h["proposition_code"] = pr["action"] if pr else None
         h["probas"] = {B.AFFECTATION[a]: v for a, v in pr["probs"].items()} if pr else None
-        h["intervention"] = r["policy_used"] != "PPO"
-        h["explication"] = interpretation(r["action"], p) if r["policy_used"] == "PPO" else (
+        h["intervention"] = r["policy_used"] != "PPO" or bool(r.get("ai_blocked_by_intervention"))
+        h["ia_retiree"] = bool(r.get("ai_blocked_by_intervention"))
+        h["explication"] = (
+            f"L'intervention {r['intervention_id']} approuvée par le responsable a retiré l'assistant IA pour cette demande ; "
+            f"PPO V3 a choisi {B.AFFECTATION[r['action']].lower()} parmi les actions restantes"
+            + (f" (sur le masque habituel, il proposait : {B.AFFECTATION[pr['action']].lower()})." if pr else ".")
+        ) if h["ia_retiree"] else interpretation(r["action"], p) if r["policy_used"] == "PPO" else (
             f"Décision exécutée par la {B.DECIDEUR[r['policy_used']].lower()} (état du superviseur : {B.ETAT[r['mode']][0]}) ; "
             + (f"PPO V3 aurait proposé : {B.AFFECTATION[pr['action']].lower()}." if pr else "proposition PPO V3 indisponible."))
     evs = day.contact_events.get(cid, [])
@@ -280,7 +288,10 @@ def explorer(day, cid: str) -> dict[str, Any] | None:
                    + (f" (tentative {x['tentative']})" if "tentative" in x else ""), x["type"]))
     for x in d["decisions"]:
         tl.append((x["t"], 1, x["heure"], f"Score IA estimé : {x['confiance_ia'] * 100:.0f} %", "SCORE"))
-        if x["intervention"]:
+        if x.get("ia_retiree"):
+            tl.append((x["t"], 1.1, x["heure"], f"Assistant IA retiré par l'intervention {x['intervention_id']}", "SUPERVISEUR"))
+            tl.append((x["t"], 1.2, x["heure"], f"Décision PPO V3 (masque restreint) : {x['action']}", "PPO"))
+        elif x["intervention"]:
             tl.append((x["t"], 1.1, x["heure"], f"Proposition PPO V3 : {x['proposition'] or 'indisponible'}", "PPO"))
             tl.append((x["t"], 1.2, x["heure"], f"Action exécutée : {x['action']} ({x['decideur']})", "SUPERVISEUR"))
         else:

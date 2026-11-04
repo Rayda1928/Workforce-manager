@@ -1,9 +1,10 @@
 """Live operations engine for the product dashboard: the agent (PPO + supervisor) runs demo days one after another.
 
-Demonstration only. Each day is a DemoSession (the exact loop of agent.evaluation.run_agent_day) with two inert
-additions: decisions are captured for the plain-language feed, and the manager is an inbox. A person may answer a
-proposal; if nobody answers within the frozen Phase F approval delay, the Phase F simulated manager answers, so an
-unattended day is bit-identical to run_agent_day (tested).
+Demonstration only. Each day is a DemoSession (the loop of agent.evaluation.run_agent_day) with the human-in-the-loop
+supervisor: decisions are captured for the plain-language feed and the manager is an inbox. A proposal is activated ONLY
+by an explicit approval of a person on the dashboard; a proposal nobody answers within the frozen Phase F approval delay
+EXPIRES (no restriction, PPO V3 continues with its usual mask). An approved intervention keeps PPO V3 routing with AI
+removed from the mask for risky requests (agent/intervention.py) until it expires automatically.
 
 The day order is FIXED IN ADVANCE (SCHEDULE below, written before any live day was run): seeds 9010, 9011, ... with
 the scenario families in registry order and the cells rotating every 8 days. No day is picked or skipped for what it
@@ -18,13 +19,13 @@ import threading
 import time
 from collections import Counter, defaultdict
 from collections.abc import Callable
-from dataclasses import replace
 from typing import Any
 
 from api import model_v3 as V3
+from callverse_workforce.agent.guardrails import RoutingFailure
 from api.session import RD, DemoSession, SeedRefused, check_seed
 from callverse_workforce.encoding import ObservationEncoder
-from callverse_workforce.agent.manager import APPROVE, REJECT, ManagerDecision, SimulatedManager
+from callverse_workforce.agent.manager import APPROVE, EXPIRE, REJECT, ManagerDecision, SimulatedManager
 from callverse_workforce.phase_e.scenarios import FAMILIES
 
 log = logging.getLogger(__name__)
@@ -44,6 +45,7 @@ SIM_MIN_PER_SEC = 3.0  # 1 simulated hour in about 20 seconds
 SIM_MIN_PER_SEC_INBOX = 1 / 3  # while a proposal waits: the 5 simulated minutes last about 15 seconds
 TICK_SECONDS = 0.5
 END_OF_DAY_SECONDS = 6.0
+STALL_SECONDS = 15.0  # a RUNNING day whose simulated time has not moved for this long is reported as stalled
 HISTORY_DAYS = 10
 BUCKET = 15.0
 
@@ -52,6 +54,7 @@ REQUEST = {"FAQ": "Information", "BOOKING": "New booking", "CHANGE_CANCEL": "Boo
 LANGUAGE = {"FR": "French", "EN": "English", "AR_MSA": "Arabic", "AR_DIALECT": "Tunisian Arabic"}
 ACTION = {"AI": "AI assistant", "HUMAN": "Human advisor", "WAIT": "Short wait", "CALLBACK": "Callback"}
 DECIDED_BY = {"PPO": "AI routing", "RULE_PRUDENCE": "Cautious rule (approved)", "RULE_TECH_FALLBACK": "Safety fallback"}
+PROPOSAL = "Limit AI temporarily to low-risk requests (AI score >= 80 %, low sensitivity, non-high urgency)"
 STATUS = {"NORMAL_PPO": "Normal: PPO routing", "EMERGENCY_ANALYSIS": "Analysing anomaly",
           "WAITING_MANAGER_APPROVAL": "Waiting for manager", "TEMPORARY_PRUDENCE": "Temporary prudence",
           "TECHNICAL_FALLBACK": "Technical fallback"}
@@ -71,34 +74,55 @@ def day_title(index: int) -> str:
     return f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')} · {CALENDAR[SCHEDULE[index % len(SCHEDULE)][1]][2]}"
 
 
+class ProposalNotFound(LookupError):
+    """No such proposal in this simulation (unknown or not yet issued): HTTP 404."""
+
+
+class ProposalConflict(LookupError):
+    """The answer does not apply to the proposal as it is now (other simulation, expired, already answered, other
+    version, no longer pending): HTTP 409. It is never redirected to another proposal."""
+
+
 class InboxManager:
-    """Manager inbox: a person may answer; otherwise the Phase F simulated manager answers at its frozen delay."""
+    """Human manager inbox. A proposal is answered by a person on the dashboard, or EXPIRES at its deadline (the frozen
+    Phase F approval delay after it was sent): an expiry is never an approval, it activates nothing. The Phase F
+    simulated manager is kept only for its delay; it never answers here."""
 
     def __init__(self, simulated: SimulatedManager) -> None:
-        self.sim = simulated
+        self.delay = simulated.delay
         self.requests: dict[str, Any] = {}
-        self.answers: dict[str, ManagerDecision] = {}  # request_id -> final answer (by a person or automatic)
+        self.answers: dict[str, ManagerDecision] = {}  # request_id -> final answer (by a person, or the expiry)
         self._person: list[ManagerDecision] = []
 
     def notify_manager(self, request) -> None:
         self.requests[request.request_id] = request
-        self.sim.notify_manager(request)
 
     def deadline(self, request_id: str) -> float:
-        return self.requests[request_id].sent_t + self.sim.delay
+        return self.requests[request_id].sent_t + self.delay
+
+    def version(self, request_id: str) -> int:
+        """Version of a proposal: 1 while it waits for an answer, 2 once answered or expired."""
+        answered = request_id in self.answers or any(d.request_id == request_id for d in self._person)
+        return 2 if answered else 1
 
     def respond(self, request_id: str, decision: str, t: float) -> None:
-        if request_id in self.answers or any(d.request_id == request_id for d in self._person):
-            raise LookupError("this proposal was already answered")
-        self.sim._pending = [d for d in self.sim._pending if d.request_id != request_id]
+        if request_id not in self.requests:
+            raise ProposalNotFound(f"proposition inconnue : {request_id}")
+        if self.version(request_id) != 1:
+            raise ProposalConflict("this proposal was already answered")
+        if t >= self.deadline(request_id):
+            raise ProposalConflict(f"proposition {request_id} expirée")
         self._person.append(ManagerDecision(request_id, decision, t, "manager (dashboard)"))
 
     def poll(self, now: float) -> ManagerDecision | None:
-        d = self._person.pop(0) if self._person else self.sim.poll(now)
-        if d is not None and d.profile != "manager (dashboard)":
-            d = replace(d, profile="automatic (no answer)")
-        if d is not None:
-            self.answers[d.request_id] = d
+        if self._person:
+            d = self._person.pop(0)
+        else:  # the oldest unanswered proposal whose deadline has passed expires (response time = its deadline)
+            due = [rid for rid in self.requests if rid not in self.answers and self.deadline(rid) <= now]
+            if not due:
+                return None
+            d = ManagerDecision(due[0], EXPIRE, self.deadline(due[0]), "expiry (no answer)")
+        self.answers[d.request_id] = d
         return d
 
 
@@ -132,20 +156,48 @@ class CapturingPerception:
             return None
 
 
+def executed_decisions(day) -> list:
+    """Routing decisions the simulator really executed (its own event log)."""
+    return [e for e in day.env.twin.events.records if e.event_type.value == "ROUTING_DECISION"]
+
+
 class LiveDay(DemoSession):
     def __init__(self, index: int, seed: int, family: str, cell: int, mechanism_policy=None) -> None:
         check_seed(seed)
-        super().__init__(family, seed, cell, policy="agent", manager="simulated", mechanism_policy=mechanism_policy)
+        super().__init__(family, seed, cell, policy="agent", manager="simulated", mechanism_policy=mechanism_policy,
+                         prudence="restricted_ppo")
         self.index, self.date, self.title = index, day_date(index), day_title(index)
         self.inbox = InboxManager(self.manager)  # wraps the Phase F simulated manager created by DemoSession
         self.agent.manager = self.manager = self.inbox  # set before any step: the agent has not used it yet
         self.manager_mode = "inbox"
         self.percepts: list[dict[str, Any]] = []
+        self.failed_percepts: list[dict[str, Any]] = []  # decision points that could not be decided (RoutingFailure)
         self.perception = CapturingPerception(self.perception, self.percepts)
         self.service_waits: list[float] = []
         self.ai_failures = 0
         self.contact_events: dict[str, list[dict[str, Any]]] = defaultdict(list)  # observable events per contact
         self.arrivals = 0
+
+    def step(self, minutes: float) -> dict[str, Any]:
+        """DemoSession.step; on an error, the percept of the decision point that could not be decided is moved to
+        failed_percepts, so percepts and DecisionRecords stay 1:1 (business views) and the failure stays traceable."""
+        try:
+            super().step(minutes)
+        except Exception as exc:
+            n = len(self.agent.memory.records("DecisionRecord"))
+            if len(self.percepts) > n:
+                self.failed_percepts += self.percepts[n:]
+                del self.percepts[n:]
+            elif not isinstance(exc, RoutingFailure) and n and len(executed_decisions(self)) < n:
+                # decided and recorded, but the simulator failed while executing it: traced, never retried
+                last = self.agent.memory.records("DecisionRecord")[-1]
+                self.agent.memory.record("ExecutionFailure", self.now, decision_id=last["decision_id"],
+                                         contact_id=last["contact_id"], action=last["action"],
+                                         error=f"{type(exc).__name__}: {exc}", executed=False)
+            raise
+        if not self.finished:  # answers, proposal expiry and the end of an intervention at the clock, between decisions
+            self.agent.advance_time(self.clock)
+        return self.state()
 
     def _observe(self) -> None:  # same events, same order as DemoSession._observe; adds observable counters
         events = self.perception.new_events()
@@ -179,19 +231,29 @@ class LiveDay(DemoSession):
         al = next((a for a in self.alerts() if a.get("request_id") == rid), {})
         ans = self.inbox.answers.get(rid)
         w = al.get("whatif") or {}
-        if ans is None:
-            status = "waiting"
-        elif ans.profile == "manager (dashboard)":
-            status = "approved by you" if ans.decision == APPROVE else "refused by you"
-        else:
-            status = ("approved automatically" if ans.decision == APPROVE else "refused automatically") + \
-                     f" (no answer within {self.inbox.sim.delay:g} min, standard manager rule)"
-        return {"request_id": rid, "sent": RD.clock(req.sent_t), "auto_answer_at": RD.clock(self.inbox.deadline(rid)),
-                "headline": "Switch to the cautious routing rule for 30 minutes?",
+        snap = next((s for s in self.agent.memory.records("SupervisionSnapshot") if s["t"] == req.sent_t), None)
+        status = ("waiting" if ans is None else "expired" if ans.decision == EXPIRE
+                  else "approved by you" if ans.decision == APPROVE else "refused by you")
+        iv = next((e for e in self.agent.memory.records("InterventionEvent")
+                   if e.get("request_id") == rid and e["event"] == "activated"), None)
+        return {"run_id": self.id, "request_id": rid, "version": self.inbox.version(rid),
+                "sent": RD.clock(req.sent_t), "expires_at": RD.clock(self.inbox.deadline(rid)),
+                "headline": PROPOSAL, "restriction": req.restriction, "duration": req.duration_minutes,
                 "explanation": plain_alert(al) if al else "", "gain": req.estimated_gain,
                 "share_positive": w.get("share_positive"), "futures": w.get("k"), "status": status, "alert": al,
+                "centre": None if snap is None else snap["kpis"],
+                "criteres": {"g_min": self.cfg.g_min, "confiance": self.cfg.confidence},
                 "answer": None if ans is None else {"decision": ans.decision, "by_person": ans.profile == "manager (dashboard)"},
-                "answered_at": RD.clock(ans.response_t) if ans else None}
+                "answered_at": RD.clock(ans.response_t) if ans else None,
+                "intervention_id": None if iv is None else iv["intervention_id"]}
+
+    def intervention_view(self) -> dict[str, Any] | None:
+        """Active human-approved intervention (None if none): what it restricts, since / until when, its effect so far."""
+        iv = self.agent.status()["intervention"]
+        if iv is None:
+            return None
+        return iv | {"run_id": self.id, "debut": RD.clock(iv["start"]), "fin": RD.clock(iv["end"]),
+                     "restant": max(0.0, iv["end"] - self.clock)}
 
     def feed(self, last: int = 12) -> list[dict[str, Any]]:
         recs = self.agent.memory.records("DecisionRecord")[-last:]
@@ -246,7 +308,7 @@ class LiveDay(DemoSession):
             out.append({"time": a["clock"], "title": f"{TRIGGER.get(a['trigger'], a['trigger'])} above the alert level",
                         "text": plain_alert(a), "outcome": outcome, "raw": a,
                         "recommendation": None if rec is None else ("Keep the AI routing" if rec == "KEEP_PPO"
-                                                                    else "Switch to the cautious rule for 30 min")})
+                                                                    else "Restrict AI to low-risk requests for 30 min")})
         return out
 
 
@@ -256,7 +318,7 @@ def plain_alert(a: dict[str, Any]) -> str:
     s = f"{TRIGGER.get(a['trigger'], a['trigger'])} reached {fmt(a['observed'])} (alert level {fmt(a['threshold'])})."
     w = a.get("whatif")
     if w:
-        s += (f" The agent simulated {w['k']} possible next {w['horizon']:g} minutes: switching to the cautious rule would "
+        s += (f" The agent simulated {w['k']} possible next {w['horizon']:g} minutes: temporarily restricting AI would "
               f"change the service score by {w['estimated_gain']:+.1f} points (better in {w['share_positive']:.0%} of them).")
     return s
 
@@ -293,6 +355,8 @@ class LiveOperations:
         self.used = Counter({self.schedule[0][1]: 1})  # days already started, per day type
         self.started = True
         self.on_day_finished: Callable[[LiveDay], Any] | None = None  # e.g. product.archive.sauver (set by the server)
+        self.failure: dict[str, Any] | None = None  # set when the running day stopped on an error (FAILED)
+        self.last_progress = time.monotonic()  # last time the simulated clock moved (watchdog)
         if idle:  # the placeholder day is never run nor counted as used
             self.started, self.paused, self.chain, self.used = False, True, False, Counter()
         self._thread: threading.Thread | None = None
@@ -306,6 +370,8 @@ class LiveOperations:
         with self.lock:
             if not self.started:  # idle business app: nothing runs before a scenario is started
                 return
+            if self.failure is not None:  # a failed day never resumes: no decision is replayed or executed twice
+                return
             if self.day.finished:
                 if not self.chain:
                     return
@@ -314,7 +380,14 @@ class LiveOperations:
                 self.day = self._start(self.index)
                 self.finished_at = None
                 return
-            self.day.step(sim_minutes)
+            before = self.day.clock
+            try:
+                self.day.step(sim_minutes)
+            except Exception as exc:  # noqa: BLE001 - recorded, logged and exposed (FAILED), never silent
+                self._fail(exc)
+                return
+            if self.day.clock != before:
+                self.last_progress = time.monotonic()
             if self.day.finished:
                 self.finished_at = time.monotonic()
                 if self.on_day_finished is not None:
@@ -322,6 +395,35 @@ class LiveOperations:
                         self.on_day_finished(self.day)
                     except Exception:  # noqa: BLE001 - display only: an archive failure never stops the simulation
                         log.exception("archive of the finished day failed")
+
+    def _fail(self, exc: BaseException) -> None:
+        """The day stops: the routing failure or simulation error is logged with its traceback and exposed by health()."""
+        log.error("live day %s (seed %s) stopped at %s", self.day.id, self.day.seed, RD.clock(self.day.now), exc_info=exc)
+        self.failure = {"heure": RD.clock(self.day.now), "type": "routage" if isinstance(exc, RoutingFailure) else "simulation",
+                        "erreur": f"{type(exc).__name__}: {exc}"}
+
+    def health(self) -> dict[str, Any]:
+        """RUNNING / PAUSED / COMPLETED / FAILED (or IDLE before a scenario is started), plus the clock watchdog: the clock
+        thread is alive, and a RUNNING day whose simulated time has not moved for STALL_SECONDS is flagged as stalled."""
+        with self.lock:
+            d = self.day
+            if self.failure is not None:
+                etat = "FAILED"
+            elif not self.started:
+                etat = "IDLE"
+            elif d.finished:
+                etat = "COMPLETED"
+            elif self.paused:
+                etat = "PAUSED"
+            else:
+                etat = "RUNNING"
+            alive = self._thread is not None and self._thread.is_alive()
+            sup = d.agent.status()["supervision"]
+            return {"etat": etat, "erreur": self.failure["erreur"] if self.failure else None,
+                    "erreur_heure": self.failure["heure"] if self.failure else None, "horloge_active": alive,
+                    "progression_bloquee": etat == "RUNNING" and alive and time.monotonic() - self.last_progress > STALL_SECONDS,
+                    "superviseur_degrade": sup["degraded"], "erreurs_superviseur": sup["errors"],
+                    "derniere_erreur_superviseur": sup["last_error"]}
 
     def _family_index(self, family: str) -> int:
         idx = [i for i, (_, f, _) in enumerate(self.schedule) if f == family]
@@ -337,6 +439,8 @@ class LiveOperations:
     def phase(self) -> str:
         if not self.started:
             return "pret"
+        if self.failure is not None:
+            return "echec"
         if self.day.finished:
             return "terminee"
         return "pause" if self.paused else "en_cours"
@@ -362,6 +466,7 @@ class LiveOperations:
                 self.history = (self.history + [self.day])[-HISTORY_DAYS:]
             self.index, self.day = i, self._start(i)
             self.finished_at, self.chain, self.paused, self.started = None, False, False, True
+            self.failure, self.last_progress = None, time.monotonic()  # a new day: the failed one stays in the history
             return {"day_title": self.day.title}
 
     def reset(self) -> dict[str, Any]:
@@ -371,6 +476,7 @@ class LiveOperations:
                 self.history = (self.history + [self.day])[-HISTORY_DAYS:]
             self.day = self._start(0)
             self.started, self.paused, self.chain, self.finished_at = False, True, False, None
+            self.failure = None
             return {"phase": self.phase()}
 
     def advance(self, sim_minutes: float) -> dict[str, Any]:
@@ -381,13 +487,49 @@ class LiveOperations:
             self.tick(sim_minutes)
             return {"clock": self.day.state()["clock"], "phase": self.phase()}
 
-    def respond(self, decision: str) -> dict[str, Any]:
+    def respond(self, run_id: str, request_id: str, decision: str, expected_version: int) -> dict[str, Any]:
+        """Answer of the manager to the proposal (run_id, request_id, expected_version) shown on the screen. Checked and
+        applied atomically under the clock lock; an answer that does not match the proposal as it is now is refused
+        (ProposalNotFound / ProposalConflict), never redirected to the proposal currently waiting."""
+        if decision not in ("approve", "refuse"):
+            raise ValueError(f"décision inconnue : {decision!r}")
         with self.lock:
-            card = self.day.pending()
-            if card is None:
-                raise LookupError("no proposal is waiting")
-            self.day.inbox.respond(card["request_id"], {"approve": APPROVE, "refuse": REJECT}[decision], self.day.now)
-            return {"request_id": card["request_id"], "decision": decision, "answered_at": RD.clock(self.day.now)}
+            d = self.day
+            if run_id != d.id:
+                raise ProposalConflict(f"réponse refusée : elle concerne une autre simulation ({run_id}, simulation en cours "
+                                       f"{d.id})")
+            if request_id not in d.inbox.requests:
+                raise ProposalNotFound(f"proposition inconnue dans cette simulation : {request_id}")
+            if d.clock >= d.inbox.deadline(request_id):
+                raise ProposalConflict(f"proposition {request_id} expirée à {RD.clock(d.inbox.deadline(request_id))} : "
+                                       "elle ne peut plus être approuvée ni refusée")
+            current = d.inbox.version(request_id)
+            if current != 1:
+                raise ProposalConflict(f"proposition {request_id} déjà traitée")
+            if expected_version != current:
+                raise ProposalConflict(f"version {expected_version} de {request_id} différente de la version courante {current}")
+            pending = d.agent.pending_request
+            if d.finished or pending is None or pending.request_id != request_id:
+                raise ProposalConflict(f"proposition {request_id} n'est plus en attente")
+            d.inbox.respond(request_id, {"approve": APPROVE, "refuse": REJECT}[decision], d.clock)
+            d.agent.advance_time(d.clock)  # applied now: an approved restriction starts at the time of the answer
+            iv = d.intervention_view()
+            return {"run_id": run_id, "request_id": request_id, "decision": decision, "version": d.inbox.version(request_id),
+                    "answered_at": RD.clock(d.clock), "intervention_id": None if iv is None else iv["id"]}
+
+    def cancel_intervention(self, run_id: str, intervention_id: str) -> dict[str, Any]:
+        """The manager ends the intervention shown on the screen (run_id, intervention_id) before its scheduled end."""
+        with self.lock:
+            d = self.day
+            if run_id != d.id:
+                raise ProposalConflict(f"annulation refusée : elle concerne une autre simulation ({run_id})")
+            if d.finished:
+                raise ProposalConflict("la journée est terminée")
+            try:
+                d.agent.cancel_intervention(intervention_id, d.clock)
+            except LookupError as exc:
+                raise ProposalConflict(str(exc)) from exc
+            return {"run_id": run_id, "intervention_id": intervention_id, "cancelled_at": RD.clock(d.clock)}
 
     # ---------------------------------------------------------------------------------------------- clock
     def start_clock(self) -> None:
@@ -400,14 +542,19 @@ class LiveOperations:
 
     def _run(self) -> None:
         while not self._stop.wait(TICK_SECONDS):
-            if self.paused:
-                continue
-            if self.day.finished and self.finished_at is not None and time.monotonic() - self.finished_at < END_OF_DAY_SECONDS:
-                continue
-            if self.day.finished and not self.chain:
-                continue
-            rate = SIM_MIN_PER_SEC_INBOX if self.day.pending() else SIM_MIN_PER_SEC * self.speed
-            self.tick(rate * TICK_SECONDS)
+            try:
+                if self.paused or self.failure is not None:
+                    self.last_progress = time.monotonic()  # not expected to move: never reported as stalled
+                    continue
+                if self.day.finished and self.finished_at is not None and time.monotonic() - self.finished_at < END_OF_DAY_SECONDS:
+                    continue
+                if self.day.finished and not self.chain:
+                    continue
+                rate = SIM_MIN_PER_SEC_INBOX if self.day.pending() else SIM_MIN_PER_SEC * self.speed
+                self.tick(rate * TICK_SECONDS)
+            except Exception as exc:  # noqa: BLE001 - the clock thread never dies silently: the day is marked FAILED
+                with self.lock:
+                    self._fail(exc)
 
     # ---------------------------------------------------------------------------------------------- views
     def state(self) -> dict[str, Any]:
@@ -416,7 +563,8 @@ class LiveOperations:
             return {"agency": "Ozone Voyages Contact Centre", "date": d.date.isoformat(), "day_title": d.title,
                     "clock": d.state()["clock"], "day_number": self.index + 1, "status_code": d.agent.mode.value,
                     "status": STATUS[d.agent.mode.value], "day_closed": d.finished, "paused": self.paused,
-                    "kpis": d.kpis(), "inbox": d.pending(), "speed": self.speed, "chained": self.chain}
+                    "kpis": d.kpis(), "inbox": d.pending(), "speed": self.speed, "chained": self.chain,
+                    "sante": self.health()}
 
     def days(self) -> list[LiveDay]:
         return self.history + [self.day]

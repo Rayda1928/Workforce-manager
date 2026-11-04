@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 APPROVE, REJECT = "APPROVE", "REJECT"
+EXPIRE = "EXPIRE"  # no answer before the proposal's deadline (dashboard inbox): never an approval
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,8 @@ class ManagerRequest:
     valid_emergency: bool
     valid_whatif: bool
     evidence: dict[str, Any] = field(default_factory=dict)
+    restriction: str | None = None  # exactly what an approval activates (None: legacy RulePolicy prudence)
+    duration_minutes: float | None = None
 
 
 @dataclass(frozen=True)
@@ -78,6 +81,8 @@ class ExternalManager:
     def respond(self, request_id: str, decision: str, t: float) -> None:
         if decision not in (APPROVE, REJECT):
             raise ValueError(decision)
+        if request_id not in {r.request_id for r in self.requests}:
+            raise LookupError(f"unknown manager request {request_id!r}")
         self._responses.append(ManagerDecision(request_id, decision, t, "external"))
 
     def poll(self, now: float) -> ManagerDecision | None:

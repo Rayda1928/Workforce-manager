@@ -3,8 +3,9 @@ sélection automatique des journées, KPI, liste des demandes, filtres, parcours
 bilan, et rendu réel de la page (AppTest contre un service lancé dans le test, horloge arrêtée).
 
 Politique de routage : PPO V3 Risk-Aware uniquement (aucune référence à PPO V1 dans la page, testé).
-Jours utilisés : l'ordre fixe 9010-9099 (1er jour de chaque type) ; la carte de validation utilise le jour 9004 / cellule 2
-déjà divulgué (README), uniquement comme test de mécanisme.
+Jours utilisés : l'ordre fixe 9010-9099 (1er jour de chaque type) ; la carte de validation utilise la proposition naturelle
+de PPO V3 sur la journée DEV isolée 9001 avec un seuil de gain de test (tests/hil_days.py), aucune journée de
+démonstration n'en produisant avec le seuil gelé.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 import product.server as server  # noqa: E402
 from product import business as B  # noqa: E402
 from product.live import LiveDay, LiveOperations, day_date  # noqa: E402
-from stub_policy import FixedActionStub  # noqa: E402
+from hil_days import proposal_day  # noqa: E402
 
 BANNED = ("PPO V1", "e1_s500", "PPO V2", "seed", "Seed", "reward", "Reward", "RulePolicy", "AI-first", "désaccord", "tick", "checkpoint", "récompense",
           "240 journées", "intervalle de confiance", "Headroom", "artifacts/", "Choose options", "Select all", "NORMAL_PPO",
@@ -232,7 +233,9 @@ def test_history_returns_exports_and_hourly_chart(running):
     for label in ("Clients revenus", "Fausses résolutions IA suivies d'un retour", "Retours résolus", "Délai moyen avant retour"):
         assert label in t, label
     assert f"{rt['part_revenus'] * 100:.1f} % des {rt['clients']} clients".replace(".", ",") in t
-    assert f"sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA découverte(s)" in t
+    assert (f"{rt['revenus']} retour(s) sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA découverte(s) sur un "
+            "premier contact") in t
+    assert "Retours résolus (observés)" in t and f"dont {rt['resolus_ia_apparentes']} par l'IA, apparentes (non confirmées)" in t
     assert f"Retours pris en charge par : assistant IA {rt['traites']['Assistant IA']}" in t
     clients = tables_avec(at, "Motif du retour")[0]
     assert set(clients.loc[clients["Retours"] > 0, "Motif du retour"]) == {"Fausse résolution IA découverte"}
@@ -370,16 +373,14 @@ def test_pause_and_resume_buttons(running):
 def test_validation_card_approve(service):
     ops = LiveOperations(idle=True)
     ops.start_family("NORMAL")
-    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())  # mechanism test, stub policy
+    ops.day = proposal_day()  # natural proposal of PPO V3 (isolated DEV day, test gain threshold: tests/hil_days.py)
     server.LIVE = ops
-    while ops.day.pending() is None:
-        ops.day.step(1)
     at = render()
     t = text(at)
-    assert "Validation demandée" in t and "Proposition du superviseur" in t
+    assert "Validation demandée" in t and "Proposition du superviseur" in t and "faible risque" in t
     next(b for b in at.button if b.label == "✅ Approuver").click().run()
     ops.day.step(2)
-    assert ops.day.agent.mode.value == "TEMPORARY_PRUDENCE"
+    assert ops.day.agent.mode.value == "TEMPORARY_PRUDENCE" and ops.day.agent.intervention is not None
     assert B.supervision([ops.day])["interventions"][-1]["reponse"] == "Approuvée par le responsable"
 
 
@@ -400,7 +401,14 @@ def test_end_of_day_summary(service):
     assert b["resolues"] == sum(fin[x] for x in B.RESOLUTIONS) and b["echecs_ia"] == d.ai_failures
     at = render()
     t = text(at)
-    assert "Journée terminée" in t and "📋 Consulter le bilan" in [x.label for x in at.button]
+    assert "Journée terminée" not in t and "📋 Consulter le bilan" in [x.label for x in at.button]
+    # présentation de fin de journée (1er jour NORMAL = 9010, journée de l'audit reports/dashboard_kpi_audit.md)
+    assert d.seed == 9010 and "Simulation clôturée à 21:00" in t
+    assert "État observé à 19:57" in t  # état instantané : dernière décision, jamais présenté comme mesuré à 21:00
+    assert "Dernier contrôle de la journée</b> : aucune demande après 19:57" in t or \
+        "Dernier contrôle de la journée : aucune demande après 19:57" in t
+    assert "36 découvertes au total, dont 1 sur un contact de retour" in t
+    assert "dont 10 par l'IA, apparentes (non confirmées)" in t
     next(x for x in at.button if x.label == "📋 Consulter le bilan").click().run()
     assert not at.exception
     t = text(at)
@@ -444,18 +452,22 @@ def test_model_unavailable_blocks_the_page(service, monkeypatch):
 
 
 def test_supervisor_intervention_shows_the_ppo_v3_proposal(service):
-    """During the approved prudence period the rule decides; the journey shows what PPO V3 proposed (mechanism day)."""
+    """During an approved intervention PPO V3 decides on the restricted mask; the journey of a contact whose AI option
+    was removed says so, with what PPO V3 chose on the usual mask (natural proposal, tests/hil_days.py)."""
     ops = LiveOperations(idle=True)
     ops.start_family("NORMAL")
-    ops.day = LiveDay(0, 9004, "AI_DEGRADATION", 2, mechanism_policy=FixedActionStub())
+    ops.day = proposal_day()
     server.LIVE = ops
-    while ops.day.agent.routed_by["RULE_PRUDENCE"] == 0:
+    c = ops.day.pending()
+    ops.respond(c["run_id"], c["request_id"], "approve", c["version"])
+    while not any(r.get("ai_blocked_by_intervention") for r in ops.day.agent.memory.records("DecisionRecord")):
         ops.day.step(1)
     r, p = next((r, p) for r, p in zip(ops.day.agent.memory.records("DecisionRecord"), ops.day.percepts)
-                if r["policy_used"] == "RULE_PRUDENCE")
+                if r.get("ai_blocked_by_intervention"))
     at = render(client=f"{ops.day.date.isoformat()}|{p['contact_id']}")
-    tl = next(m.value for m in at.markdown if "Parcours enregistré" in m.value)
-    assert f"PPO V3 proposait « {B.AFFECTATION[p['ppo']['action']]} »" in tl and "règle de prudence" in tl
+    t = text(at)
+    assert f"intervention {r['intervention_id']} approuvée par le responsable" in t and "assistant IA retiré" in t
+    assert f"« {B.AFFECTATION[p['ppo']['action']]} »" in t and r["action"] != "AI"
 
 
 def test_unfinished_at_closing_is_a_status(service):
