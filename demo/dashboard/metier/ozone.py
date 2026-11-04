@@ -632,32 +632,6 @@ def table_contacts(rows: list[dict], base: str, date: str, hauteur: int) -> pd.D
     return df
 
 
-def indicateurs_retours(rt: dict) -> None:
-    """Ce que deviennent les clients revenus, sur toute la journée (les filtres de la liste ne s'appliquent pas)."""
-    m = lambda v, note, vide=None: {"value": v, "available": v is not None, "note": note if v is not None else vide}
-    entier = lambda v: C.num(v, 0)
-    k = st.columns(4)
-    carte(k[0], "Clients revenus", m(rt["revenus"], f"{C.pct(rt['part_revenus'], 1)} des {rt['clients']} clients"
-                                     if rt["part_revenus"] is not None else "aucun client"), entier, small=True)
-    sur_retour = rt["fausses_resolutions_total"] - rt["fausses_resolutions"]
-    carte(k[1], "Fausses résolutions IA suivies d'un retour",
-          m(rt["part_fausses_revenues"], f"{rt['revenus']} retour(s) sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA "
-            "découverte(s) sur un premier contact"
-            + (f" · {rt['fausses_resolutions_total']} découvertes au total, dont {sur_retour} sur un contact de retour"
-               if sur_retour else ""),
-            "aucune fausse résolution IA découverte"), C.pct, small=True, color=C.ROUGE if rt["revenus"] else None)
-    carte(k[2], "Retours résolus (observés)",
-          m(rt["resolus"], f"dont {rt['resolus_ia_apparentes']} par l'IA, apparentes (non confirmées) · "
-            f"{rt['sans_resolution']} sans résolution · {rt['en_cours']} en cours"), entier, small=True)
-    carte(k[3], "Délai moyen avant retour", m(rt["delai_moyen"], "après la découverte de la fausse résolution",
-                                              "aucun retour pour l'instant"), C.duree, small=True)
-    t = rt["traites"]
-    st.caption(f"Retours pris en charge par : assistant IA {t['Assistant IA']} · conseiller {t['Conseiller humain']} · IA puis "
-               f"conseiller {t['IA puis conseiller']} · aucune prise en charge {t['Aucune prise en charge']}. Dans la "
-               "simulation, un client ne revient qu'après une fausse résolution IA découverte ; un retour peut encore arriver "
-               "plus tard dans la journée. Indicateurs calculés sur toute la journée.")
-
-
 def prise_en_charge(rows: list[dict]) -> list[dict]:
     """Contacts par heure d'arrivée et par « Traité par » (les quatre catégories, y compris à 0)."""
     par_h: dict[str, dict[str, int]] = {}
@@ -694,10 +668,7 @@ def historique() -> None:
     st.caption(f"{len(clients)} client(s) · {len(vis)} contact(s) affiché(s) sur {len(h['contacts'])}, du plus ancien au plus "
                "récent. Cochez une ligne pour ouvrir l'historique complet du client. Un client regroupe un contact et son "
                "éventuel retour, dans la même journée (le simulateur ne suit pas les clients d'un jour à l'autre).")
-    par_client, tous, revenus_tab, heures = st.tabs(["Par client", "Tous les contacts", "Retours de clients",
-                                                     "Prise en charge par heure"])
-    with revenus_tab:
-        indicateurs_retours(h["retours"])
+    par_client, tous, heures = st.tabs(["Par client", "Tous les contacts", "Prise en charge par heure"])
     with par_client:
         if not clients:
             st.markdown("<div class='ov-empty'>Aucun client ne correspond à la recherche.</div>", unsafe_allow_html=True)

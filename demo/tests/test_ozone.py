@@ -227,16 +227,13 @@ def telechargements(at) -> list[str]:
 
 def test_history_returns_exports_and_hourly_chart(running):
     rows = B.contact_rows([running.day])
-    rt = B.retours(rows)
     at = render()
     t = text(at)
-    for label in ("Clients revenus", "Fausses résolutions IA suivies d'un retour", "Retours résolus", "Délai moyen avant retour"):
-        assert label in t, label
-    assert f"{rt['part_revenus'] * 100:.1f} % des {rt['clients']} clients".replace(".", ",") in t
-    assert (f"{rt['revenus']} retour(s) sur {rt['fausses_resolutions']} fausse(s) résolution(s) IA découverte(s) sur un "
-            "premier contact") in t
-    assert "Retours résolus (observés)" in t and f"dont {rt['resolus_ia_apparentes']} par l'IA, apparentes (non confirmées)" in t
-    assert f"Retours pris en charge par : assistant IA {rt['traites']['Assistant IA']}" in t
+    # l'onglet « Retours de clients » et ses indicateurs ont été retirés de la page (demande du 2026-11-04)
+    assert "Retours de clients" not in [x.label for x in at.tabs]
+    for label in ("Fausses résolutions IA suivies d'un retour", "Retours résolus (observés)", "Délai moyen avant retour",
+                  "Retours pris en charge par"):
+        assert label not in t, label
     clients = tables_avec(at, "Motif du retour")[0]
     assert set(clients.loc[clients["Retours"] > 0, "Motif du retour"]) == {"Fausse résolution IA découverte"}
     assert set(clients.loc[clients["Retours"] == 0, "Motif du retour"]) == {"—"}
@@ -407,8 +404,8 @@ def test_end_of_day_summary(service):
     assert "État observé à 19:57" in t  # état instantané : dernière décision, jamais présenté comme mesuré à 21:00
     assert "Dernier contrôle de la journée</b> : aucune demande après 19:57" in t or \
         "Dernier contrôle de la journée : aucune demande après 19:57" in t
-    assert "36 découvertes au total, dont 1 sur un contact de retour" in t
-    assert "dont 10 par l'IA, apparentes (non confirmées)" in t
+    # les cartes de l'onglet « Retours de clients » ne sont plus affichées (onglet retiré le 2026-11-04)
+    assert "sur un contact de retour" not in t and "apparentes (non confirmées)" not in t
     next(x for x in at.button if x.label == "📋 Consulter le bilan").click().run()
     assert not at.exception
     t = text(at)
